@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.1)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.2)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,7 +8,7 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH)를
      실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.1 레이아웃(§3)의 HUD 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
+  2. SPEC v1.2 레이아웃(§3)의 HUD 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
      - 4단계 하늘 밴드 + 천체(태양·달·구름·별)
      - 맵 6종 ListConfiguration / 목표 걸음수 12종 ListConfiguration
      - show_heart_rate·show_date BooleanConfiguration(표현식 사용)
@@ -64,27 +64,49 @@ LAYOUT = {
 EXTRA_BOXES = {
     "cloud_a": (70, 104, 72, 28),          # 새벽·낮 구름 1
     "cloud_b": (296, 124, 72, 28),         # 새벽·낮 구름 2
-    "sun_dawn": (74, 132, 36, 36),         # 새벽 태양 중심 (92, 150)
-    "sun_day_moon": (338, 86, 36, 36),     # 낮 태양·밤 달 중심 (356, 104)
-    "sun_sunset": (86, 140, 36, 36),       # 노을 태양 중심 (104, 158)
-    "flag_25": (156, 297, 28, 36),         # 체크포인트 깃발 1 중심 (170, 315)
-    "flag_50": (211, 248, 28, 36),         # 체크포인트 깃발 2 중심 (225, 266)
-    "flag_75": (264, 206, 28, 36),         # 체크포인트 깃발 3 중심 (278, 224)
-    "flag_50_star": (226, 238, 20, 20),    # 50% 작은 별
+    "flag_25": (242, 285, 28, 36),         # 체크포인트 깃발 1 — 깃대 밑(249, 319)이 25% 흙길 위, 중심 (256, 303)
+    "flag_50": (291, 260, 28, 36),         # 체크포인트 깃발 2 — 깃대 밑(298, 294)이 50% 흙길 위, 중심 (305, 278)
+    "flag_75": (283, 225, 28, 36),         # 체크포인트 깃발 3 — 깃대 밑(290, 259)이 75% 흙길 위, 중심 (297, 243)
+    "flag_50_star": (306, 250, 20, 20),    # 50% 작은 별 (깃발 2 오른쪽 위)
     "arrival_light": (360, 150, 20, 20),   # 75% 이상 도착지 불빛
-    "arrival_flag": (368, 104, 28, 36),    # 100% 도착 깃발
+    "arrival_flag": (368, 104, 28, 36),    # 100% 도착 깃발 (map_forest 지붕 위 깃발과 같은 자리)
     "confetti": (292, 110, 112, 88),       # 100% 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     "start_zone": (58, 288, 70, 68),       # §4 출발지 영역 (v1.1: 원형 안전)
     "goal_zone": (318, 132, 100, 106),     # §4 도착 건물 영역
 }
 
-# SPEC §8 캐릭터 경로 (달성률 %, 발 기준점 x, y)
+# SPEC §8 캐릭터 경로 (달성률 %, 발 기준점 x, y) — v1.2: map_forest.png 의 실제 S자 흙길
+# 중심선을 픽셀 단위로 측정한 좌표. 0%는 하단 HUD(y≥352) 바로 위 흙길, 100%는 통나무집
+# 문 앞(318, 231). 25%·50%·75% 지점이 체크포인트 깃발의 깃대 밑과 같다.
 WAYPOINTS = [
-    (0, 86, 360), (10, 122, 344), (20, 156, 326), (30, 184, 304), (40, 208, 284),
-    (50, 225, 266), (60, 244, 248), (70, 266, 232), (80, 290, 216), (90, 316, 200),
-    (100, 344, 186),
+    (0, 203, 350), (10, 221, 337), (20, 240, 325), (30, 258, 313), (40, 279, 304),
+    (50, 298, 294), (60, 310, 277), (70, 296, 262), (80, 284, 255), (90, 303, 246),
+    (100, 318, 231),
 ]
 CHARACTER_W, CHARACTER_H = 52, 64
+
+# SPEC §5 천체 궤도 (시각(분), 박스 좌상단 x, y) — 36×36 태양·달.
+# 시계 숫자(x 160~292, y 88~134)·날짜(y 128~158)·집 지붕 깃발(x≥348, y≥112)·다른 맵의
+# 건물 실루엣과 겹치지 않는 하늘 안전 영역(위쪽 띠 + 왼쪽 띠)만 지난다. 05:30~19:30은
+# 태양이 왼쪽에서 위쪽을 거쳐 오른쪽으로, 19:30~05:30은 달이 반대 방향으로 움직인다.
+SUN_ORBIT = [
+    (330, 52, 100),    # 05:30 새벽 시작 — 왼쪽 낮은 하늘
+    (450, 80, 68),     # 07:30 낮 시작 — 왼쪽 위
+    (540, 135, 44),    # 09:00 — 시계 숫자 위쪽 띠로 올라선다
+    (720, 207, 32),    # 12:00 정오 — 시간 숫자 한가운데 위
+    (900, 285, 40),    # 15:00 — 오른쪽 위
+    (990, 295, 56),    # 16:30 노을 시작 — 시계 숫자 오른쪽 위(지붕 깃발 위로는 내려가지 않는다)
+    (1170, 295, 68),   # 19:30 노을 끝
+]
+MOON_ORBIT = [
+    (1170, 294, 68),   # 19:30 밤 시작 — 오른쪽 위
+    (1230, 294, 48),   # 20:30 — 위쪽 띠로
+    (1350, 230, 36),   # 22:30
+    (1440, 207, 32),   # 00:00 자정 — 시간 숫자 한가운데 위
+    (1560, 130, 42),   # 02:00
+    (1650, 80, 68),    # 03:30 — 왼쪽 위
+    (1770, 52, 100),   # 05:30 밤 끝 — 왼쪽 낮은 하늘(태양 시작 자리)
+]
 
 # ---------------------------------------------------------------------------
 # 설정 목록 (SPEC §4·§7·§10)
@@ -144,6 +166,28 @@ def expr_p() -> str:
     return f"clamp([STEP_COUNT] * 100.0 / {expr_goal()}, 0, 100)"
 
 
+def _waypoint_segments(waypoints, axis: int):
+    """10% 단위 웨이포인트에서 (upper, base, slope, prev) 구간 목록과 마지막 구간을 만든다."""
+    segments = []
+    for i in range(len(waypoints) - 1):
+        p0, *v0 = waypoints[i]
+        p1, *v1 = waypoints[i + 1]
+        if p1 - p0 != 10:
+            raise ValueError(f"waypoint 간격은 10%여야 합니다: {p0}% → {p1}%")
+        slope = round((v1[axis] - v0[axis]) / (p1 - p0), 4)
+        segments.append((p1, v0[axis], slope, p0 if i > 0 else None))
+    return segments[:-1], segments[-1][1:]
+
+
+def _piecewise_value(p: float, segments, last) -> float:
+    """구간별 선형식을 숫자로 평가한다(verify_macros 검산용)."""
+    for upper, base, slope, prev in segments:
+        if p < upper:
+            return base + slope * (p - (prev if prev is not None else 0))
+    base, slope, prev = last
+    return base + slope * (p - prev)
+
+
 def _linear(base: float, slope: float, p_expr: str, prev: float | None) -> str:
     """구간 직선식. 부호는 SPEC 표기(360 - 1.6 * P)처럼 쓴다."""
     tail = f"{p_expr}" if prev is None else f"({p_expr} - {prev})"
@@ -164,25 +208,33 @@ def _piecewise(p_expr: str, segments, last) -> str:
 
 
 def expr_foot_x() -> str:
-    """SPEC §8 FOOT_X 매크로 (구간별 선형 보간)."""
-    p = expr_p()
-    segments = [
-        (10, 86, 3.6, None), (20, 122, 3.4, 10), (30, 156, 2.8, 20), (40, 184, 2.4, 30),
-        (50, 208, 1.7, 40), (60, 225, 1.9, 50), (70, 244, 2.2, 60), (80, 266, 2.4, 70),
-        (90, 290, 2.6, 80),
-    ]
-    return _piecewise(p, segments, (316, 2.8, 90))
+    """SPEC §8 FOOT_X 매크로 (WAYPOINTS 구간별 선형 보간)."""
+    segments, last = _waypoint_segments(WAYPOINTS, 0)
+    return _piecewise(expr_p(), segments, last)
 
 
 def expr_foot_y() -> str:
-    """SPEC §8 FOOT_Y 매크로 (구간별 선형 보간)."""
-    p = expr_p()
-    segments = [
-        (10, 360, -1.6, None), (20, 344, -1.8, 10), (30, 326, -2.2, 20), (40, 304, -2.0, 30),
-        (50, 284, -1.8, 40), (60, 266, -1.8, 50), (70, 248, -1.6, 60), (80, 232, -1.6, 70),
-        (90, 216, -1.6, 80),
-    ]
-    return _piecewise(p, segments, (200, -1.4, 90))
+    """SPEC §8 FOOT_Y 매크로 (WAYPOINTS 구간별 선형 보간)."""
+    segments, last = _waypoint_segments(WAYPOINTS, 1)
+    return _piecewise(expr_p(), segments, last)
+
+
+def orbit_expr(orbit, axis: int, time_expr: str) -> str:
+    """(분, x, y) 궤도 웨이포인트를 구간별 선형 삼항식으로 편다(FOOT_X·FOOT_Y와 같은 방식)."""
+    def segment(i: int) -> str:
+        t0, x0, y0 = orbit[i]
+        t1, x1, y1 = orbit[i + 1]
+        v0 = (x0, y0)[axis]
+        slope = round(((x1, y1)[axis] - v0) / (t1 - t0), 4)
+        if slope == 0:
+            return f"{v0}"
+        sign = "-" if slope < 0 else "+"
+        return f"{v0} {sign} {abs(slope)} * ({time_expr} - {t0})"
+
+    expr = ""
+    for i in range(len(orbit) - 2):
+        expr += f"{time_expr} < {orbit[i + 1][0]} ? {segment(i)} : "
+    return expr + segment(len(orbit) - 2)
 
 
 def expr_character_x() -> str:
@@ -378,37 +430,48 @@ def build_sky(scene: ET.Element) -> None:
               default=bands("night"))
 
 
+def orbit_part(parent: ET.Element, name: str, resource: str, orbit, time_expr: str) -> ET.Element:
+    """하늘 궤도(시각(분) → 박스 좌상단 x, y)를 따라 움직이는 36×36 천체 PartImage."""
+    part = part_image(parent, name, (orbit[0][1], orbit[0][2], 36, 36), resource)
+    for target, axis in (("x", 0), ("y", 1)):
+        move = tag(part, "Transform", target=target, value=orbit_expr(orbit, axis, time_expr))
+        tag(move, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
+    return part
+
+
 def build_celestial(scene: ET.Element) -> None:
-    """3. 별, 구름, 태양, 달 (SPEC §5)."""
-    comment(scene, "3. 별·구름·태양·달 — 36×36 천체, 별은 밤 100%·새벽 40%, 구름은 새벽·낮만")
+    """3. 별, 구름, 태양, 달 (SPEC §5).
+
+    태양(05:30~19:30)과 달(19:30~05:30)은 시간에 따라 궤도(SUN_ORBIT·MOON_ORBIT)를
+    움직인다 — 시계 숫자·날짜·집 지붕 깃발·다른 맵 건물 실루엣과 겹치지 않는 하늘
+    안전 영역만 지난다. 새벽·낮에는 구름 뒤로 태양이 그 위를 지난다.
+    """
+    comment(scene, "3. 별·구름·태양·달 — 36×36 천체, 별은 밤 100%·새벽 40%, 구름은 새벽·낮만. "
+                   "태양·달은 시간에 따라 하늘 안전 궤도(SUN_ORBIT·MOON_ORBIT)를 움직인다")
     minutes = "[HOUR_0_23] * 60 + [MINUTE]"
-    expressions = [
-        ("cel_dawn", f"{minutes} >= 330 && {minutes} < 450"),
-        ("cel_day", f"{minutes} >= 450 && {minutes} < 990"),
-        ("cel_sunset", f"{minutes} >= 990 && {minutes} < 1170"),
-    ]
+    # 밤 시간은 19:30(1170)부터 다음 날 05:30(330)까지 이어지도록 자정 이후는 +1440으로 쓴다.
+    night_minutes = f"({minutes} < 330 ? {minutes} + 1440 : {minutes})"
 
-    def dawn(parent: ET.Element) -> None:
-        part_image(parent, "sun_dawn", EXTRA_BOXES["sun_dawn"], "sun")
-        part_image(parent, "cloud_dawn_a", EXTRA_BOXES["cloud_a"], "cloud")
-        part_image(parent, "cloud_dawn_b", EXTRA_BOXES["cloud_b"], "cloud")
-        stars = part_image(parent, "stars_dawn", (0, 0, 450, 240), "stars", alpha=102)
+    def stars_dawn(parent: ET.Element) -> None:
+        part_image(parent, "stars_dawn", (0, 0, 450, 240), "stars", alpha=102)
 
-    def day(parent: ET.Element) -> None:
-        part_image(parent, "sun_day", EXTRA_BOXES["sun_day_moon"], "sun")
-        part_image(parent, "cloud_day_a", EXTRA_BOXES["cloud_a"], "cloud")
-        part_image(parent, "cloud_day_b", EXTRA_BOXES["cloud_b"], "cloud")
+    def clouds(parent: ET.Element) -> None:
+        part_image(parent, "cloud_a", EXTRA_BOXES["cloud_a"], "cloud")
+        part_image(parent, "cloud_b", EXTRA_BOXES["cloud_b"], "cloud")
 
-    def sunset(parent: ET.Element) -> None:
-        part_image(parent, "sun_sunset", EXTRA_BOXES["sun_sunset"], "sun")
+    def daylight(parent: ET.Element) -> None:
+        condition(parent, [("stars_dawn_on", f"{minutes} >= 330 && {minutes} < 450")],
+                  [("stars_dawn_on", stars_dawn)])
+        condition(parent, [("clouds_on", f"{minutes} >= 330 && {minutes} < 990")],
+                  [("clouds_on", clouds)])
+        orbit_part(parent, "sun", "sun", SUN_ORBIT, minutes)
 
     def night(parent: ET.Element) -> None:
-        part_image(parent, "moon_night", EXTRA_BOXES["sun_day_moon"], "moon")
         part_image(parent, "stars_night", (0, 0, 450, 240), "stars", alpha=255)
+        orbit_part(parent, "moon", "moon", MOON_ORBIT, night_minutes)
 
-    condition(scene, expressions,
-              [("cel_dawn", dawn), ("cel_day", day), ("cel_sunset", sunset)],
-              default=night)
+    condition(scene, [("cel_daylight", f"{minutes} >= 330 && {minutes} < 1170")],
+              [("cel_daylight", daylight)], default=night)
 
 
 def build_maps(scene: ET.Element) -> None:
@@ -700,10 +763,10 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.1).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.2).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.1)와 매크로(SPEC §7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.2)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
   레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
   → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 그림자와 텍스트
@@ -738,12 +801,15 @@ def bezel_margin(box) -> tuple[float, tuple[float, float, float]]:
 
 
 def safety_boxes() -> list[tuple[str, tuple]]:
-    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로."""
+    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 천체 궤도."""
     boxes = [(f"§3 {name}", LAYOUT[name]) for name in LAYOUT]
     boxes += [(f"scene {name}", box) for name, box in EXTRA_BOXES.items()]
     for percent, fx, fy in WAYPOINTS:
         boxes.append((f"character {percent}%",
                       (fx - CHARACTER_W // 2, fy - CHARACTER_H, CHARACTER_W, CHARACTER_H)))
+    for label, orbit in (("sun", SUN_ORBIT), ("moon", MOON_ORBIT)):
+        for minute, ox, oy in orbit:
+            boxes.append((f"celestial {label} {minute // 60:02d}:{minute % 60:02d}", (ox, oy, 36, 36)))
     return boxes
 
 
@@ -760,31 +826,17 @@ def circular_safety_report() -> tuple[list[tuple[str, float, tuple]], list[str]]
 
 
 def verify_macros() -> list[str]:
-    """매크로 전개 결과가 SPEC 예시 값과 일치하는지 수치로 확인한다."""
+    """매크로 전개 결과가 WAYPOINTS·SPEC 예시 값과 일치하는지 수치로 확인한다."""
     problems: list[str] = []
 
-    # SPEC §8 표의 10% 지점과 PIECEWISE 계수가 일치하는지 확인
-    fx_segments = [(10, 86, 3.6, None), (20, 122, 3.4, 10), (30, 156, 2.8, 20),
-                   (40, 184, 2.4, 30), (50, 208, 1.7, 40), (60, 225, 1.9, 50),
-                   (70, 244, 2.2, 60), (80, 266, 2.4, 70), (90, 290, 2.6, 80)]
-    fy_segments = [(10, 360, -1.6, None), (20, 344, -1.8, 10), (30, 326, -2.2, 20),
-                   (40, 304, -2.0, 30), (50, 284, -1.8, 40), (60, 266, -1.8, 50),
-                   (70, 248, -1.6, 60), (80, 232, -1.6, 70), (90, 216, -1.6, 80)]
-
-    def check_piecewise(name: str, segments, last, waypoints):
-        for upper, base, slope, prev in segments:
-            expected = base + (slope * (upper - prev if prev is not None else upper))
-            actual = dict((p, (x, y)) for p, x, y in waypoints)[upper]
-            got = actual[0] if name == "FOOT_X" else actual[1]
-            if abs(expected - got) > 1e-6:
-                problems.append(f"{name} {upper}%: {expected} != {got}")
-        if last[0] + last[1] * (100 - last[2]) != (344 if name == "FOOT_X" else 186):
-            problems.append(f"{name} 100% 값이 표와 다릅니다")
-
-    waypoints = [(p, x, y) for p, x, y in WAYPOINTS]
-    # FOOT_X 표(x)와 FOOT_Y 표(y)를 각각 비교
-    check_piecewise("FOOT_X", fx_segments, (316, 2.8, 90), waypoints)
-    check_piecewise("FOOT_Y", fy_segments, (200, -1.4, 90), waypoints)
+    # 10% 지점마다 구간별 선형식이 WAYPOINTS 좌표를 그대로 재현하는지 확인
+    for axis, name in ((0, "FOOT_X"), (1, "FOOT_Y")):
+        segments, last = _waypoint_segments(WAYPOINTS, axis)
+        for percent, fx, fy in WAYPOINTS:
+            expected = (fx, fy)[axis]
+            got = _piecewise_value(percent, segments, last)
+            if abs(got - expected) > 1e-6:
+                problems.append(f"{name} {percent}%: {got} != {expected}")
 
     # CHARACTER_X/Y = FOOT - (26, 64) — 0%·100% 박스가 경로와 맞는지
     for percent, fx, fy in (WAYPOINTS[0], WAYPOINTS[-1]):
@@ -813,7 +865,7 @@ def validate_schema(xml_path: Path, schema_path: Path) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.1)")
+    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.2)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="출력 watchface.xml 경로")
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 검증만 한다")
     parser.add_argument("--schema", type=Path, default=None,

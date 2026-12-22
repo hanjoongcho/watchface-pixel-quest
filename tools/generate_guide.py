@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.1 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.2 §3)
 
     python3 tools/generate_guide.py
 
@@ -83,7 +83,8 @@ def build_guide() -> Image.Image:
     for key in ("time", "date", "steps", "heart_icon", "heart_rate", "shoe_icon",
                 "progress_bg", "progress_fill", "finish_flag", "progress_text", "am_pm"):
         fill_box(gw.LAYOUT[key], HUD_COLORS[key], 60)
-    fill_box((225 - gw.CHARACTER_W // 2, 266 - gw.CHARACTER_H, gw.CHARACTER_W, gw.CHARACTER_H),
+    half = gw.WAYPOINTS[5]
+    fill_box((half[1] - gw.CHARACTER_W // 2, half[2] - gw.CHARACTER_H, gw.CHARACTER_W, gw.CHARACTER_H),
              "#00FFC8", 70)
     image = Image.alpha_composite(base, layer)
 
@@ -110,15 +111,14 @@ def build_guide() -> Image.Image:
     outline_box(gw.EXTRA_BOXES["start_zone"], "#50DC78", "START", label_pos=(62, 290))
     outline_box(gw.EXTRA_BOXES["goal_zone"], "#FFA050", "GOAL", label_pos=(322, 134))
 
-    # 천체
-    for name, color, label in [("sun_dawn", "#FFBE6E", "dawn sun (92,150)"),
-                               ("sun_day_moon", "#FFEB78", "day/moon (356,104)"),
-                               ("sun_sunset", "#FF7878", "sunset (104,158)")]:
-        x, y, w, h = gw.EXTRA_BOXES[name]
-        draw.ellipse([x, y, x + w, y + h], outline=rgba(color, 235), width=1)
-        cx, cy = x + w // 2, y + h // 2
-        draw.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=rgba(color, 255))
-        draw.text((x - 14, y + h + 1), label, font=font_small, fill=rgba(color, 255))
+    # 천체 — 태양(SUN_ORBIT)·달(MOON_ORBIT) 궤도 웨이포인트 36×36 박스
+    for orbit, color, label in ((gw.SUN_ORBIT, "#FFBE6E", "sun orbit"),
+                                (gw.MOON_ORBIT, "#FFEB78", "moon orbit")):
+        for minute, ox, oy in orbit:
+            draw.rectangle([ox, oy, ox + 36, oy + 36], outline=rgba(color, 160), width=1)
+        first_minute, fx, fy = orbit[0]
+        draw.text((fx - 8, fy + 38), f"{label} {first_minute // 60:02d}:{first_minute % 60:02d}",
+                  font=font_small, fill=rgba(color, 255))
     for key, label in (("cloud_a", "cloud 72×28"), ("cloud_b", "cloud 72×28")):
         outline_box(gw.EXTRA_BOXES[key], "#BDEEFF", label)
 
@@ -142,8 +142,8 @@ def build_guide() -> Image.Image:
                      outline=(255, 120, 0, 255))
         if percent in (0, 20, 40, 60, 80, 100):
             draw.text((fx - 9, fy + 4), f"{percent}%", font=font_small, fill=(255, 240, 150, 255))
-    outline_box((225 - gw.CHARACTER_W // 2, 266 - gw.CHARACTER_H, gw.CHARACTER_W, gw.CHARACTER_H),
-                "#00FFC8", "52×64", label_pos=(204, 204))
+    outline_box((half[1] - gw.CHARACTER_W // 2, half[2] - gw.CHARACTER_H, gw.CHARACTER_W, gw.CHARACTER_H),
+                "#00FFC8", "52×64 @50%", label_pos=(half[1] - 20, half[2] - gw.CHARACTER_H - 10))
 
     # HUD 박스 (SPEC §3 v1.1)
     outline_box(gw.LAYOUT["time"], HUD_COLORS["time"], "TIME 105,67 240×76")
@@ -168,7 +168,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.1 · 450×450", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.2 · 450×450", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)
