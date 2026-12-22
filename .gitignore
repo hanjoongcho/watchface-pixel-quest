@@ -1,0 +1,37 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.hprof
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing material — never commit a keystore
+*.jks
+*.keystore
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fetched Watch Face Format XSD
+.wff-schema/
+
+# Logs
+*.log
