@@ -36,7 +36,7 @@
     <string name="show_date_label">날짜 표시</string>
 
     <!-- 화면 읽기(TalkBack) 설명 -->
-    <string name="sr_steps">걸음수 %s / %s</string>
+    <string name="sr_steps">걸음수 %1$s / %2$s</string>
     <string name="sr_heart_rate">심박수 %s</string>
     <string name="sr_heart_rate_none">심박수 측정 불가</string>
     <string name="sr_progress">진행률 %s퍼센트</string>

@@ -12,9 +12,11 @@
 
 ## 현재 상태
 
-- 초기 저장소 골격 단계로, 아직 보관된 제3자 라이선스 파일은 없습니다.
+- **폰트 — GNU Unifont 15.1.01 (SIL Open Font License 1.1 / GPLv2+ with font embedding exception 이중 라이선스)**: `app/src/main/res/font/pixel_quest.ttf`. OFL 1.1에 따라 사용했으며, 사양서 §12가 요구하는 픽셀 스타일 숫자 폰트다. `watchface.xml`이 쓰는 글자(ASCII, 한글 요일 `월화수목금토일`, `오전`·`오후`)만 남기고 fontTools로 서브셋했다. 라이선스 원문과 저작권 표시는 [`OFL-1.1-Unifont.txt`](OFL-1.1-Unifont.txt)에 있다.
+- **맵 6종 · 캐릭터 프레임 · HUD 아이콘 · 천체 · 깃발 · 폭죽 · AOD 실루엣**: 이 저장소를 위해 새로 그린 오리지널 픽셀 아트다(제3자 에셋 없음). 원화는 `design/maps/`, `design/character/`, `design/hud/`에 두며, 최종 리소스는 SPEC v1.1 크기·투명 규칙으로 `app/src/main/res/drawable-nodpi/`에 내보낸다.
+- 사용하는 제3자 라이브러리(런타임): 없음 (WFF v2 리소스 전용, `hasCode="false"`).
 
 ## 추가 예정
 
-- [ ] 픽셀 숫자 폰트 — 선정 시 라이선스 원문과 저작권 표시 추가
-- [ ] 사용하는 제3자 아이콘·라이브러리가 생기면 해당 라이선스 원문 추가
+- [x] 픽셀 숫자 폰트 — Unifont(OFL 1.1) 선정, 라이선스 원문·저작권 표시 추가
+- [x] 사용하는 제3자 아이콘·라이브러리가 생기면 해당 라이선스 원문 추가 (현재 없음)

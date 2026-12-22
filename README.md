@@ -2,7 +2,7 @@
 
 레트로 픽셀 게임 스타일의 Wear OS **Watch Face Format(WFF)** 워치페이스. 오늘의 목표 걸음수 달성률에 따라 캐릭터가 좌하단 출발지에서 우상단 도착지까지 6개 월드를 걸어갑니다. 맵은 고정, 하늘만 시간에 따라 새벽·낮·노을·밤으로 변합니다.
 
-- **상태:** 1단계 완료 — 사양서 **v1.1**(원형 안전 보정 · A안 하단 게임 HUD) 확정, 최종 레이아웃 시안 **v4**, 가이드 이미지, `tools/generate_watchface.py`로 생성한 WFF 골격(`app/src/main/res/raw/watchface.xml`)까지 반영. 픽셀 에셋 제작 전
+- **상태:** 2단계 진행 중 — 사양서 **v1.1**(원형 안전 보정 · A안 하단 게임 HUD), 최종 레이아웃 시안 **v4**, 가이드 이미지, `tools/generate_watchface.py` 생성 WFF v2 XML과 함께 **픽셀 에셋 50개**(맵 6종 · 캐릭터 13프레임 · HUD 아이콘 · 천체 · 깃발 · 폭죽 6프레임 · AOD · `preview.png`) 및 Unifont 픽셀 폰트(`pixel_quest.ttf`, OFL 1.1)를 채웠고, Gradle(WFF v2) 프로젝트로 디버그 APK를 빌드할 수 있다. 남은 일은 실기기 검증과 스토어 스크린샷
 - **플랫폼:** Wear OS, Watch Face Format(WFF) v2 · 450 × 450 원형 디스플레이
 - **사양서:** [`SPEC.md`](SPEC.md) (제작 사양서 v1.1 정본)
 
@@ -43,14 +43,16 @@ v1.1 좌표를 원형 베젤(r=225) · 안전 여유 원(r=215) 위에 그린 �
 ```
 app/src/main/AndroidManifest.xml   WFF v2 번들 설정 (hasCode=false, format.version=2)
 app/src/main/res/raw/             watchface.xml — tools/generate_watchface.py가 생성 (직접 수정 금지)
-app/src/main/res/drawable-nodpi/  맵 6종 · 캐릭터 · 아이콘 PNG (제작 예정)
+app/src/main/res/drawable-nodpi/  맵 6종 · 캐릭터 · 아이콘 · 천체 · 폭죽 · AOD · preview.png (49 PNG)
+app/src/main/res/font/            pixel_quest.ttf (GNU Unifont 서브셋, OFL 1.1)
 app/src/main/res/values/          strings.xml (영어)
 app/src/main/res/values-ko/       strings.xml (한국어)
 app/src/main/res/xml/             watch_face_info.xml
+app/build.gradle.kts              AGP 9.0.0 · WFF v2 (enableKotlin=false, compileSdk 35, minSdk 34)
 tools/                            generate_watchface.py · generate_guide.py · check_assets.py
-design/maps/                      맵 원화
-design/character/                 캐릭터 원화
-design/hud/                       HUD 원화
+design/maps/                      맵 원화 6종 (*_source.png)
+design/character/                 캐릭터 스프라이트 시트 원화 (walk · run · celebrate)
+design/hud/                       HUD 아이콘 · 천체 · 깃발 · 폭죽 · 그림자 참고 시트
 design/concepts/                  컨셉 시안 2장 + 확정 시안 forest_mockup_v4.png
 design/guides/                    guide_450x450.png (v1.1 좌표 가이드)
 LICENSES/                         폰트 · 아이콘 · 라이브러리 라이선스 보관
@@ -62,22 +64,24 @@ SPEC.md                           제작 사양서 v1.1
 ```bash
 python3 tools/generate_watchface.py      # watchface.xml 생성 + XML 파싱 · 원형 안전(≥10px) · 매크로 수치 검증
 python3 tools/generate_guide.py          # design/guides/guide_450x450.png 다시 그리기
-python3 tools/check_assets.py            # 에셋 체크리스트 · 크기 · 투명 영역 · 파일명 검사 (미제작은 pending 경고)
+python3 tools/check_assets.py            # 에셋 체크리스트 · 크기 · 투명 영역 · 파일명 검사 (--strict: 배포 전용)
+./gradlew assembleDebug                  # WFF v2 디버그 APK 빌드 (app/build/outputs/apk/debug/app-debug.apk)
 ```
 
 - `generate_watchface.py`는 SPEC 7·8절의 `GOAL`·`P`·`FOOT_X`·`FOOT_Y`·`CHARACTER_X`·`CHARACTER_Y`·`PROGRESS_WIDTH` 매크로를 실제 WFF 식으로 펼치고, 4단계 하늘 · 6개 맵 · 12개 목표 · `show_heart_rate`/`show_date` · AOD 레이어까지 포함한 `watchface.xml`을 만든다.
 - `--schema path/to/watchface.xsd`를 주면 공식 WFF v2 XSD 검증도 실행한다.
-- 1단계 스캐폴드에서는 아직 그리지 않은 픽셀 에셋이 **pending**으로 리포트된다.
+- `check_assets.py --strict`는 채워진 50개 에셋(49 PNG + 폰트 1)의 크기 · 투명 규칙 · watchface.xml 참조를 모두 검사한다.
+- Gradle 빌드는 JDK 17 · Android SDK `platforms;android-35`가 필요하다(CI `.github/workflows/build-apk.yml`가 디버그 APK를 아티팩트로 올린다).
 
 ## 제작 단계 체크리스트 (사양서 19절)
 
 - [x] 1. 길 중심선과 HUD 안전 영역을 그린 450 × 450 가이드 이미지 — `design/guides/guide_450x450.png` + WFF 골격
-- [ ] 2. 숲 마을 맵 1종과 캐릭터 걷기 애니메이션
+- [x] 2. 숲 마을 맵 1종과 캐릭터 걷기 애니메이션 — 맵 6종·걷기/달리기/축하/대기 13프레임 제작 완료(실기기 확인 남음)
 - [ ] 3. 하늘 4단계와 시간 조건 구현 — WFF XML에 반영됨(실기기 확인 남음)
 - [ ] 4. 목표 설정, 진행률 계산, 캐릭터 이동, 진행바 구현 — WFF XML에 반영됨(실기기 확인 남음)
 - [ ] 5. 실제 워치에서 걸음수 · 시스템 목표 · 심박수 · AOD 검증
-- [ ] 6. 나머지 맵 5종 제작
-- [ ] 7. 체크포인트, 폭죽, 축하 애니메이션, 설정 아이콘
+- [x] 6. 나머지 맵 5종 제작 — 해변 등대 · 설산 오두막 · 사막 오아시스 · 우주 기지 · 벚꽃 마을
+- [x] 7. 체크포인트, 폭죽, 축하 애니메이션, 설정 아이콘 — 에셋 제작 완료(실기기 확인 남음)
 - [ ] 8. 한국어 · 영어 문자열과 접근성 설명 — 문자열 골격 반영, 실기기 TalkBack 확인 남음
 - [ ] 9. WFF validator, 메모리 평가, QA 매트릭스 통과
 - [ ] 10. 스토어용 스크린샷 (맵 6종 × 낮 · 노을 · 밤)

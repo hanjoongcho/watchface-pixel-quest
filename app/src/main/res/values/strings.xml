@@ -36,7 +36,7 @@
     <string name="show_date_label">Show date</string>
 
     <!-- 화면 읽기(TalkBack) 설명 -->
-    <string name="sr_steps">Steps %s of %s</string>
+    <string name="sr_steps">Steps %1$s of %2$s</string>
     <string name="sr_heart_rate">Heart rate %s</string>
     <string name="sr_heart_rate_none">Heart rate unavailable</string>
     <string name="sr_progress">Progress %s percent</string>
