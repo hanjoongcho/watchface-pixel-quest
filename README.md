@@ -2,9 +2,19 @@
 
 레트로 픽셀 게임 스타일의 Wear OS **Watch Face Format(WFF)** 워치페이스. 오늘의 목표 걸음수 달성률에 따라 캐릭터가 좌하단 출발지에서 우상단 도착지까지 6개 월드를 걸어갑니다. 맵은 고정, 하늘만 시간에 따라 새벽·낮·노을·밤으로 변합니다.
 
-- **상태:** 초기 세팅 완료 — 사양서 v1.0 확정, 에셋·XML 제작 전
-- **플랫폼:** Wear OS, Watch Face Format(WFF) · 450 × 450 원형 디스플레이
-- **사양서:** [`SPEC.md`](SPEC.md) (제작 사양서 v1.0 정본)
+- **상태:** 1단계 완료 — 사양서 **v1.1**(원형 안전 보정 · A안 하단 게임 HUD) 확정, 최종 레이아웃 시안 **v4**, 가이드 이미지, `tools/generate_watchface.py`로 생성한 WFF 골격(`app/src/main/res/raw/watchface.xml`)까지 반영. 픽셀 에셋 제작 전
+- **플랫폼:** Wear OS, Watch Face Format(WFF) v2 · 450 × 450 원형 디스플레이
+- **사양서:** [`SPEC.md`](SPEC.md) (제작 사양서 v1.1 정본)
+
+## 확정 레이아웃 시안 (v4 · A안)
+
+사용자가 확정한 최종 레이아웃이다. 상단은 `17:20` 시간 단독 중앙, 하단 진행바 바로 위 1줄 RPG 상태 바에 좌측 걸음수(`5,000 / 10,000`, 신발 아이콘 없음) · 우측 심박수(`❤️ 72`), 그 아래 진행바(신발 아이콘 + 녹색 채움 + 흰 깃발 아이콘)와 `50%`가 놓인다.
+
+![숲 마을 최종 시안 v4 (A안 하단 게임 HUD)](design/concepts/forest_mockup_v4.png)
+
+v1.1 좌표를 원형 베젤(r=225) · 안전 여유 원(r=215) 위에 그린 제작 가이드 `design/guides/guide_450x450.png`. 모든 박스는 베젤 안쪽 **최소 10px 여유**(r ≤ 215)를 수학적으로 검증했다.
+
+![v1.1 450×450 가이드 이미지](design/guides/guide_450x450.png)
 
 ## 컨셉 프리뷰
 
@@ -20,41 +30,55 @@
 - **하늘 4단계:** 새벽 05:30~07:29 / 낮 07:30~16:29 / 노을 16:30~19:29 / 밤 19:30~05:29. 맵과 분리된 레이어로 시간만 따라 바뀐다(우주 맵은 별 밝기·행성 빛만 변화).
 - **캐릭터 이동:** 목표 걸음수 대비 달성률 `0~100%`에 따라 경로 위를 이동. 걷기(6fps) / 심박 120 이상 달리기(10fps) / 100% 축하(폭죽) / AOD 정지 실루엣.
 - **목표 걸음수 (설정):** 시스템 목표(기본, `[STEP_GOAL]`) + 프리셋 11종(3,000 / 4,000 / 5,000 / 6,000 / 7,000 / 8,000 / 9,000 / 10,000 / 12,000 / 15,000 / 20,000보).
-- **HUD:** 걸음수 `5,000 / 10,000` · 심박수 `72` 또는 `--`(하트 색 5구간) · 시간(기기 12/24시간 설정) · 날짜(기본 숨김, 설정으로 표시) · 하단 진행바와 진행률 `50%`.
+- **HUD (v1.1):** 상단 시간 단독 중앙(`17:20`) · 하단 RPG 상태 바 좌측 걸음수 `5,000 / 10,000`(신발 아이콘 없음) · 우측 하트 아이콘 + 심박수 `72` 또는 `--`(하트 색 5구간) · 진행바 좌측 신발 아이콘 · 우측 흰 깃발 아이콘 · 아래 진행률 `50%`. 날짜는 기본 숨김(설정으로 표시).
 - **사용자 설정 4종:** 맵 스킨 · 목표 걸음수 · 심박수 표시(기본 ON) · 날짜 표시(기본 OFF).
 - **체크포인트 깃발 3개:** 25% / 50% / 75%에서 활성화, 100%에서 도착 깃발·폭죽·축하 애니메이션.
 - **v1에서 넣지 않는 것:** 컴플리케이션 슬롯, 날씨, 알림, 진동, 별도 컴패니언 앱, 날짜별 기록 저장.
-- **메모리 예상:** 인터랙티브 약 6.1MB(한도 100MB) / AOD 10MB 이하. AOD는 점등 픽셀 15% 이하 목표.
+- **메모리 예상:** 인터랙티브 약 5.9MB(한도 100MB) / AOD 10MB 이하. AOD는 점등 픽셀 15% 이하 목표.
 
 ## 저장소 구조
 
-사양서 17절 구조에 맞춘 초기 골격입니다. (빈 디렉터리는 `.gitkeep`으로 유지)
+사양서 17절 구조입니다.
 
 ```
+app/src/main/AndroidManifest.xml   WFF v2 번들 설정 (hasCode=false, format.version=2)
 app/src/main/res/raw/             watchface.xml — tools/generate_watchface.py가 생성 (직접 수정 금지)
-app/src/main/res/drawable-nodpi/  맵 6종 · 캐릭터 · 아이콘 PNG
+app/src/main/res/drawable-nodpi/  맵 6종 · 캐릭터 · 아이콘 PNG (제작 예정)
 app/src/main/res/values/          strings.xml (영어)
 app/src/main/res/values-ko/       strings.xml (한국어)
 app/src/main/res/xml/             watch_face_info.xml
-tools/                            generate_watchface.py · check_assets.py
+tools/                            generate_watchface.py · generate_guide.py · check_assets.py
 design/maps/                      맵 원화
 design/character/                 캐릭터 원화
 design/hud/                       HUD 원화
-design/concepts/                  컨셉 시안 2장 (최종 에셋 아님)
+design/concepts/                  컨셉 시안 2장 + 확정 시안 forest_mockup_v4.png
+design/guides/                    guide_450x450.png (v1.1 좌표 가이드)
 LICENSES/                         폰트 · 아이콘 · 라이브러리 라이선스 보관
-SPEC.md                           제작 사양서 v1.0
+SPEC.md                           제작 사양서 v1.1
 ```
+
+## 도구
+
+```bash
+python3 tools/generate_watchface.py      # watchface.xml 생성 + XML 파싱 · 원형 안전(≥10px) · 매크로 수치 검증
+python3 tools/generate_guide.py          # design/guides/guide_450x450.png 다시 그리기
+python3 tools/check_assets.py            # 에셋 체크리스트 · 크기 · 투명 영역 · 파일명 검사 (미제작은 pending 경고)
+```
+
+- `generate_watchface.py`는 SPEC 7·8절의 `GOAL`·`P`·`FOOT_X`·`FOOT_Y`·`CHARACTER_X`·`CHARACTER_Y`·`PROGRESS_WIDTH` 매크로를 실제 WFF 식으로 펼치고, 4단계 하늘 · 6개 맵 · 12개 목표 · `show_heart_rate`/`show_date` · AOD 레이어까지 포함한 `watchface.xml`을 만든다.
+- `--schema path/to/watchface.xsd`를 주면 공식 WFF v2 XSD 검증도 실행한다.
+- 1단계 스캐폴드에서는 아직 그리지 않은 픽셀 에셋이 **pending**으로 리포트된다.
 
 ## 제작 단계 체크리스트 (사양서 19절)
 
-- [ ] 1. 길 중심선과 HUD 안전 영역을 그린 450 × 450 가이드 이미지
+- [x] 1. 길 중심선과 HUD 안전 영역을 그린 450 × 450 가이드 이미지 — `design/guides/guide_450x450.png` + WFF 골격
 - [ ] 2. 숲 마을 맵 1종과 캐릭터 걷기 애니메이션
-- [ ] 3. 하늘 4단계와 시간 조건 구현
-- [ ] 4. 목표 설정, 진행률 계산, 캐릭터 이동, 진행바 구현
+- [ ] 3. 하늘 4단계와 시간 조건 구현 — WFF XML에 반영됨(실기기 확인 남음)
+- [ ] 4. 목표 설정, 진행률 계산, 캐릭터 이동, 진행바 구현 — WFF XML에 반영됨(실기기 확인 남음)
 - [ ] 5. 실제 워치에서 걸음수 · 시스템 목표 · 심박수 · AOD 검증
 - [ ] 6. 나머지 맵 5종 제작
 - [ ] 7. 체크포인트, 폭죽, 축하 애니메이션, 설정 아이콘
-- [ ] 8. 한국어 · 영어 문자열과 접근성 설명
+- [ ] 8. 한국어 · 영어 문자열과 접근성 설명 — 문자열 골격 반영, 실기기 TalkBack 확인 남음
 - [ ] 9. WFF validator, 메모리 평가, QA 매트릭스 통과
 - [ ] 10. 스토어용 스크린샷 (맵 6종 × 낮 · 노을 · 밤)
 
