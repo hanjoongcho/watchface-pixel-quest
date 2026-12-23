@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.6)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.7)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,7 +8,8 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH,
      BUBBLE_X, BUBBLE_Y)를 실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.6 레이아웃(§3, B안 v2 HUD · 날짜 26px·다국어 · 상단 <Arc> 배터리 게이지 ·
+  2. SPEC v1.7 레이아웃(§3, B안 v2 HUD · 날짜 26px·다국어 · 날짜 아래 중앙 심박수 행 ·
+     하단 걸음수 단독 중앙 · 상단 <Arc> 배터리 게이지 + 20px % 다크 필 ·
      캐릭터 머리 위 알림 말풍선)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
      - 4단계 하늘 밴드 + 천체(태양·달·구름·별)
      - 맵 6종 ListConfiguration / 목표 걸음수 12종 ListConfiguration
@@ -17,9 +18,10 @@
        100% 빨간 flag_on)과 폭죽(100%)
      - 캐릭터(걷기/달리기/축하) + Transform 이동(0.6초 EASE_IN_OUT, 15fps)
      - 상단 시간(PartText 12/24시간 분기, 68px)·AM/PM·날짜(26px, date_format 리소스로 한/영 자동, 4방향 그림자 PartText), 반투명 HUD 배지 필,
-       하단 RPG 상태 바(걸음수·심박수, +2,+2 그림자 1장), 진행바·진행률 — <Font>의 <Outline>/<Shadow>
+       하단 RPG 상태 바(걸음수 단독 중앙 정렬, +2,+2 그림자 1장), 날짜 아래 중앙 심박수 행(하트 24×24 + 24px 숫자,
+       4방향 ±2px 그림자 PartText 4장 + 미니 다크 필), 진행바·진행률 — <Font>의 <Outline>/<Shadow>
        대신 별도 그림자 PartText 레이어(0.1.2 Wear OS 5 중복 렌더링 버그 회피)
-     - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + % 숫자 18px, AOD 숨김)
+     - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + 20px % 숫자 4방향 그림자, 미니 다크 필, AOD 숨김)
      - 캐릭터 머리 위 알림 말풍선(Condition [UNREAD_NOTIFICATION_COUNT] > 0, FOOT_X-14/FOOT_Y-86 동행, AOD 숨김)
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
@@ -51,13 +53,17 @@ MIN_SAFE_MARGIN = 10.0  # 베젤(반지름 225) 안쪽 최소 여유. 모든 박
 
 FONT_FAMILY = "pixel_quest"
 
-# (x, y, width, height) — SPEC §3 표 그대로 (v1.5)
+# (x, y, width, height) — SPEC §3 표 그대로 (v1.7)
 LAYOUT = {
     "time": (105, 63, 240, 84),            # 17:20 단독, 중앙 정렬 (68px, 중심 225,105)
     "date": (105, 134, 240, 34),           # 설정에서 켠 경우만, 시간 아래 26px (중심 225,151 — v1.4와 같은 중심)
-    "steps": (87, 334, 200, 40),           # 하단 RPG 상태 바 좌측 (배지 필 y 332..376 안, 시각 cy 354)
-    "heart_icon": (292, 343, 24, 24),      # 심박 하트 아이콘 (5구간 색, 불투명 픽셀 중심 cy 354)
-    "heart_rate": (324, 334, 44, 40),      # 심박수 숫자 (우측, 하트 오른쪽)
+    "steps": (85, 334, 280, 40),           # v1.7 하단 RPG 상태 바 단독 중앙 정렬 (배지 필 77..373 안, 시각 cy 354)
+    # v1.7 심박수 행 — 날짜 박스(134..168) 아래 중앙 (시각 중심 cy 184.5)
+    #   2자리 이하(1~99·`--`)와 3자리(100~)를 따로 두어 하트+숫자 묶음이 항상 x=225 중앙에 온다
+    "heart_icon": (199, 174, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 24×22 중심 cy 184.5)
+    "heart_rate": (226, 167, 26, 32),      # 심박수 숫자 24px (2자리 이하) — 숫자 잉크 중심 x 239
+    "heart_icon_wide": (195, 174, 24, 24),  # 3자리(100~) 하트 아이콘
+    "heart_rate_wide": (220, 167, 38, 32),  # 3자리(100~) 심박수 숫자 24px
     "shoe_icon": (112, 380, 24, 24),       # 진행바 좌측 신발 아이콘
     "progress_bg": (149, 382, 152, 20),    # 진행바 배경
     "progress_fill": (151, 384, 148, 16),  # 진행바 채움 (최대 너비 148)
@@ -82,6 +88,9 @@ EXTRA_BOXES = {
     "confetti": (292, 110, 112, 88),       # 100% 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     "hud_badge_row": (77, 332, 296, 44),   # 하단 HUD 배지 필 (B안 v2, 반지름 22, AOD 숨김)
     "hud_badge_pct": (194, 406, 62, 30),   # 진행률 배지 필 (B안 v2, 반지름 12, AOD 숨김)
+    "hr_badge": (191, 170, 68, 30),        # v1.7 심박수 행 미니 다크 필 (2자리 이하, 반지름 15, AOD 숨김)
+    "hr_badge_wide": (187, 170, 78, 30),   # v1.7 심박수 행 미니 다크 필 (3자리, 반지름 15, AOD 숨김)
+    "battery_pct_pill": (86, 66, 56, 28),  # v1.7 배터리 % 미니 다크 필 (반지름 10, AOD 숨김) — 아크 왼쪽 끝(114, 54) 아래
     "start_zone": (58, 288, 70, 68),       # §4 출발지 영역 (v1.1: 원형 안전)
     "goal_zone": (318, 132, 100, 106),     # §4 도착 건물 영역
 }
@@ -163,8 +172,9 @@ COLOR_TEXT_AMBIENT = "#ff8a93a6"
 # Wear OS 5 WFF 엔진은 <Font> 안에 <Outline>·<Shadow> 자식을 넣으면 글자를 겹치지 않고
 # 가로로 두 번(흰 글씨 + 테두리 글씨) 그린다 — 0.1.2 실기기 스크린샷에서 확인.
 # 그래서 <Outline>/<Shadow>는 전부 제거하고, 뒤에 별도 PartText 그림자 레이어를 깐다.
-#   · 시간·날짜·AM/PM: 4방향 ±2px(AM/PM ±1px) 짙은 그림자 (-2,0)·(2,0)·(0,-2)·(0,2)로 외곽선 효과
-#   · 하단 다크 필 위 걸음수·심박수: (+2,+2) 그림자 1장, 진행률: (+1,+1) 그림자 1장
+#   · 시간·날짜·AM/PM·날짜 아래 심박수 행(v1.7): 4방향 ±2px(AM/PM ±1px) 짙은 그림자
+#     (-2,0)·(2,0)·(0,-2)·(0,2)로 외곽선 효과
+#   · 하단 다크 필 위 걸음수: (+2,+2) 그림자 1장, 진행률: (+1,+1) 그림자 1장
 COLOR_TEXT_SHADOW = "#cc0b1020"   # 짙은 네이비-블랙 그림자 (#0B1020 · 80%)
 TIME_SIZE = 68
 DATE_SIZE = 26
@@ -173,6 +183,12 @@ DATE_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
 AM_PM_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
 HUD_SHADOW_OFFSETS = (("se", 2, 2),)
 PCT_SHADOW_OFFSETS = (("se", 1, 1),)
+
+# v1.7 · 날짜 아래 중앙 심박수 행 — SPEC §3·§9·§11
+HEART_RATE_SIZE = 24
+HEART_RATE_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
+HEART_ROW_DY_NO_DATE = -34        # show_date OFF면 날짜 자리(시간 바로 아래)로 올라간다 (170 → 136)
+HEART_BADGE_RADIUS = 15           # h=30 꽉 찬 알약(반지름 15)
 
 # v1.6 · 상단 <Arc> 배터리 게이지 (B안) — SPEC §3·§11
 BATTERY_ARC_HALF = 33             # ±33° (10시 54분~1시 6분)
@@ -185,8 +201,12 @@ COLOR_BATTERY_TRACK = "#58cbd5e1"    # #CBD5E1 · 35% (88/255)
 COLOR_BATTERY_LOW = "#fff87171"      # ≤20% #F87171
 COLOR_BATTERY_MID = "#fffacc15"      # 21~50% #FACC15
 COLOR_BATTERY_HIGH = "#ff4ade80"     # 51~100% #4ADE80
-BATTERY_PCT_BOX = (90, 64, 48, 22)   # 좌측 아크 끝 아래, 중심 x 114
-BATTERY_PCT_SIZE = 18
+# v1.7 · % 숫자 가독성 — 20px 흰색(≤20%만 밝은 빨강 #FF9E9E) + 미니 다크 필(반지름 10, AOD 숨김)
+BATTERY_PCT_BOX = EXTRA_BOXES["battery_pct_pill"]   # (86, 66, 56 × 28) 중심 x 114 = 아크 왼쪽 끝
+BATTERY_PCT_SIZE = 20
+BATTERY_PCT_PILL_RADIUS = 10
+COLOR_BATTERY_PCT = "#ffffffff"      # 21~100% 흰색
+COLOR_BATTERY_PCT_LOW = "#ffff9e9e"  # ≤20% 밝은 빨강 (#FF9E9E)
 BATTERY_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
 
 # v1.6 · 캐릭터 머리 위 알림 말풍선 — SPEC §3·§11
@@ -762,42 +782,50 @@ def build_badges(scene: ET.Element) -> None:
 
 
 def build_steps(scene: ET.Element) -> None:
-    """11. 하단 RPG 상태 바 좌측: `5,000 / 10,000` (숫자 옆 신발 아이콘 없음)."""
-    comment(scene, "11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음), "
+    """11. 하단 RPG 상태 바 단독 중앙: `5,000 / 10,000` (v1.7 — 심박수는 날짜 아래로 이동)."""
+    comment(scene, "11. 하단 RPG 상태 바 — 걸음수 '5,000 / 10,000' 단독 중앙 정렬 (v1.7, 85,334 280×40), "
                    "(+2,+2) 그림자 PartText 1장")
     x, y, w, h = LAYOUT["steps"]
     steps_value = 'numberFormat("#,###", [STEP_COUNT])'
     goal_value = f'numberFormat("#,###", {expr_goal()})'
 
-    outlined_part_text(scene, "steps", (x, y, w, h), align="START", size=26, color=COLOR_TEXT,
+    outlined_part_text(scene, "steps", (x, y, w, h), align="CENTER", size=26, color=COLOR_TEXT,
                        template="%s / %s", params=[steps_value, goal_value],
                        shadow_offsets=HUD_SHADOW_OFFSETS,
                        sr=("sr_steps", [steps_value, goal_value]))
 
 
 def build_heart_rate(scene: ET.Element) -> None:
-    """11. 하단 RPG 상태 바 우측: 하트 아이콘(5구간 색) + 심박수 숫자 또는 `--`."""
-    comment(scene, "11. 하단 RPG 상태 바 우측 — 하트 아이콘(5구간 색) + 심박수 72 또는 --. "
-                   "BooleanConfiguration show_heart_rate(기본 TRUE), (+2,+2) 그림자 PartText 1장")
-    hx, hy, hw, hh = LAYOUT["heart_icon"]
-    tx, ty, tw, th = LAYOUT["heart_rate"]
+    """11. 날짜 아래 중앙: 하트 아이콘(5구간 색) + 심박수 24px 또는 `--` (v1.7).
+
+    날짜 박스(105, 134, 240×34) 바로 아래 중앙(시각 중심 y 184.5)에 하트 24×24 + 숫자 24px를
+    가로 중앙 정렬한다. 숫자가 3자리(100~, 노랑·빨강 구간)면 하트와 숫자 상자를 왼쪽으로 4px
+    넓혀 묶음 중심이 항상 x=225에 오게 한다(Condition [HEART_RATE] >= 100).
+    뒤에 미니 반투명 다크 필(반지름 15, AOD 숨김)을 깔아 설산 흰 눈·우주·노을 어디서나 읽히게 하고,
+    숫자는 4방향 ±2px(#cc0b1020) 그림자 PartText 4장을 깐다.
+    show_date가 OFF면 Group heart_rate_row의 <Transform target="y">가 -34만큼 올려
+    시간 바로 아래(날짜 자리)에 놓인다.
+    """
+    comment(scene, "11. 날짜 아래 중앙 심박수 행 (v1.7) — 하트 24×24 + 24px 숫자(4방향 ±2px #cc0b1020 그림자 4장), "
+                   "뒤에 미니 다크 필 #990F172A/#66CBD5E1(반지름 15, AOD 숨김). "
+                   "Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -34")
     heart_value = "round([HEART_RATE])"
 
-    def zone(zone_key: str, value_template: str | None, value_param: str | None,
-             static_value: str | None):
+    def zone_builder(zone_key: str, icon_box, text_box, value_template: str | None,
+                     value_param: str | None, static_value: str | None):
         icon_res, text_color = HEART_ZONES[zone_key]
 
         def build(parent: ET.Element) -> None:
-            part_image(parent, f"heart_{zone_key}", (hx, hy, hw, hh), icon_res)
+            part_image(parent, f"heart_{zone_key}", icon_box, icon_res)
             sr = ("sr_heart_rate", [value_param]) if value_param else ("sr_heart_rate_none", None)
-            outlined_part_text(parent, f"heart_rate_{zone_key}", (tx, ty, tw, th),
-                               align="START", size=26, color=text_color,
+            outlined_part_text(parent, f"heart_rate_{zone_key}", text_box,
+                               align="CENTER", size=HEART_RATE_SIZE, color=text_color,
                                template=value_template,
                                params=[value_param] if value_param else None,
-                               static=static_value, shadow_offsets=HUD_SHADOW_OFFSETS, sr=sr)
+                               static=static_value, shadow_offsets=HEART_RATE_SHADOW_OFFSETS, sr=sr)
         return build
 
-    def zones(parent: ET.Element) -> None:
+    def zones(parent: ET.Element, icon_box, text_box) -> None:
         condition(
             parent,
             [
@@ -807,16 +835,42 @@ def build_heart_rate(scene: ET.Element) -> None:
                 ("hr_yellow", "[HEART_RATE] < 120"),
             ],
             [
-                ("hr_none", zone("gray", None, None, "--")),
-                ("hr_blue", zone("blue", "%d", heart_value, None)),
-                ("hr_green", zone("green", "%d", heart_value, None)),
-                ("hr_yellow", zone("yellow", "%d", heart_value, None)),
+                ("hr_none", zone_builder("gray", icon_box, text_box, None, None, "--")),
+                ("hr_blue", zone_builder("blue", icon_box, text_box, "%d", heart_value, None)),
+                ("hr_green", zone_builder("green", icon_box, text_box, "%d", heart_value, None)),
+                ("hr_yellow", zone_builder("yellow", icon_box, text_box, "%d", heart_value, None)),
             ],
-            default=zone("red", "%d", heart_value, None),
+            default=zone_builder("red", icon_box, text_box, "%d", heart_value, None),
         )
 
+    def row(parent: ET.Element, suffix: str, icon_box, text_box) -> None:
+        bx, by, bw, bh = EXTRA_BOXES[f"hr_badge{suffix}"]
+        draw = tag(parent, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS,
+                   name=f"hr_badge{suffix}")
+        variant_ambient(draw, 0)
+        rect = tag(draw, "RoundRectangle", x=bx, y=by, width=bw, height=bh,
+                   cornerRadiusX=HEART_BADGE_RADIUS, cornerRadiusY=HEART_BADGE_RADIUS)
+        tag(rect, "Fill", color=COLOR_BADGE_FILL)
+        tag(rect, "Stroke", color=COLOR_BADGE_STROKE, thickness=1)
+        zones(parent, icon_box, text_box)
+
+    def show(parent: ET.Element) -> None:
+        group = tag(parent, "Group", name="heart_rate_row", x=0, y=0,
+                    width=CANVAS, height=CANVAS)
+        tag(group, "Transform", target="y",
+            value=f'[CONFIGURATION.show_date] == "TRUE" ? 0 : {HEART_ROW_DY_NO_DATE}')
+
+        def wide(p: ET.Element) -> None:
+            row(p, "_wide", LAYOUT["heart_icon_wide"], LAYOUT["heart_rate_wide"])
+
+        def narrow(p: ET.Element) -> None:
+            row(p, "", LAYOUT["heart_icon"], LAYOUT["heart_rate"])
+
+        condition(group, [("hr_three_digits", "[HEART_RATE] >= 100")],
+                  [("hr_three_digits", wide)], default=narrow)
+
     condition(scene, [("show_heart_rate_on", "[CONFIGURATION.show_heart_rate]")],
-              [("show_heart_rate_on", zones)])
+              [("show_heart_rate_on", show)])
 
 
 def build_progress(scene: ET.Element) -> None:
@@ -864,11 +918,14 @@ def build_battery_gauge(scene: ET.Element) -> None:
     트랙(R203.5 · 9px #58cbd5e1) 위에 배터리 잔량만큼 채움 아크(R203.5 · 9px,
     <Transform target="endAngle">)를 얹는다. 채움과 % 숫자는 같은 3단계 색
     (≤20% #F87171 · 21~50% #FACC15 · 51~100% #4ADE80)이고, AOD에서는 전부 숨긴다.
-    % 숫자는 18px, 박스 (90, 64, 48 × 22) CENTER, #cc0b1020 4방향 ±1px 그림자 PartText 4장.
+    v1.7: % 숫자는 20px — 21~100% 흰색 #FFFFFF, ≤20%만 밝은 빨강 #FF9E9E. 아크 왼쪽 끝(114, 54)
+    아래 미니 다크 필(86, 66, 56 × 28, 반지름 10, #990F172A / #66CBD5E1, AOD 숨김) 위에 놓고
+    #cc0b1020 4방향 ±1px 그림자 PartText 4장을 깐다.
     """
-    comment(scene, "13. 상단 <Arc> 배터리 게이지 (v1.6 B안) — 중심 225,225 ±33°, "
+    comment(scene, "13. 상단 <Arc> 배터리 게이지 (v1.7 B안) — 중심 225,225 ±33°, "
                    "테두리 R204·14px #960b1020 / 트랙 R203.5·9px #58cbd5e1 / "
-                   "채움 3단계(#F87171≤20 · #FACC15 21~50 · #4ADE80 51~100), 왼쪽 % 18px, AOD 숨김")
+                   "채움 3단계(#F87171≤20 · #FACC15 21~50 · #4ADE80 51~100), "
+                   "% 20px(흰색, ≤20%만 #FF9E9E) + 미니 다크 필 86,66 56×28 r10, AOD 숨김")
 
     base = tag(scene, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS,
                name="battery_arc_base")
@@ -883,7 +940,16 @@ def build_battery_gauge(scene: ET.Element) -> None:
                 startAngle=-BATTERY_ARC_HALF, endAngle=BATTERY_ARC_HALF)
     tag(track, "Stroke", color=COLOR_BATTERY_TRACK, thickness=BATTERY_TRACK_W, cap="ROUND")
 
-    def tier(key: str, color: str):
+    # v1.7 미니 다크 필 — % 숫자 뒤 (아크 왼쪽 끝 아래, AOD 숨김)
+    px, py, pw, ph = BATTERY_PCT_BOX
+    pill = tag(scene, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name="battery_pct_pill")
+    variant_ambient(pill, 0)
+    pill_rect = tag(pill, "RoundRectangle", x=px, y=py, width=pw, height=ph,
+                    cornerRadiusX=BATTERY_PCT_PILL_RADIUS, cornerRadiusY=BATTERY_PCT_PILL_RADIUS)
+    tag(pill_rect, "Fill", color=COLOR_BADGE_FILL)
+    tag(pill_rect, "Stroke", color=COLOR_BADGE_STROKE, thickness=1)
+
+    def tier(key: str, color: str, text_color: str):
         def draw(parent: ET.Element) -> None:
             fill = tag(parent, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS,
                        name=f"battery_arc_fill_{key}")
@@ -896,7 +962,7 @@ def build_battery_gauge(scene: ET.Element) -> None:
             tag(arc, "Stroke", color=color, thickness=BATTERY_TRACK_W, cap="ROUND")
 
             outlined_part_text(parent, f"battery_pct_{key}", BATTERY_PCT_BOX, align="CENTER",
-                               size=BATTERY_PCT_SIZE, color=color, template="%d%%",
+                               size=BATTERY_PCT_SIZE, color=text_color, template="%d%%",
                                params=["[BATTERY_PERCENT]"], shadow_offsets=BATTERY_SHADOW_OFFSETS,
                                sr=("sr_battery", ["[BATTERY_PERCENT]"]))
         return draw
@@ -904,9 +970,9 @@ def build_battery_gauge(scene: ET.Element) -> None:
     condition(scene,
               [("battery_low", "[BATTERY_PERCENT] <= 20"),
                ("battery_mid", "[BATTERY_PERCENT] > 20 && [BATTERY_PERCENT] <= 50")],
-              [("battery_low", tier("low", COLOR_BATTERY_LOW)),
-               ("battery_mid", tier("mid", COLOR_BATTERY_MID))],
-              default=tier("high", COLOR_BATTERY_HIGH))
+              [("battery_low", tier("low", COLOR_BATTERY_LOW, COLOR_BATTERY_PCT_LOW)),
+               ("battery_mid", tier("mid", COLOR_BATTERY_MID, COLOR_BATTERY_PCT))],
+              default=tier("high", COLOR_BATTERY_HIGH, COLOR_BATTERY_PCT))
 
 
 def build_notification_bubble(scene: ET.Element) -> None:
@@ -972,15 +1038,15 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.6).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.7).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.6)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.7)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
   레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
   → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
-  → HUD 외곽선·그림자 텍스트 → 진행바·진행률 → AOD 텍스트
-  → 상단 <Arc> 배터리 게이지 → 캐릭터 머리 위 알림 말풍선.
+  → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
+  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 캐릭터 머리 위 알림 말풍선.
 -->
 
 """
@@ -1014,7 +1080,6 @@ def safety_boxes() -> list[tuple[str, tuple]]:
     """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 천체 궤도 + 알림 말풍선."""
     boxes = [(f"§3 {name}", LAYOUT[name]) for name in LAYOUT]
     boxes += [(f"scene {name}", box) for name, box in EXTRA_BOXES.items()]
-    boxes.append(("§3 battery_pct", BATTERY_PCT_BOX))
     for percent, fx, fy in WAYPOINTS:
         boxes.append((f"character {percent}%",
                       (fx - CHARACTER_W // 2, fy - CHARACTER_H, CHARACTER_W, CHARACTER_H)))
@@ -1143,8 +1208,11 @@ def verify_text_layout() -> tuple[list[str], dict]:
             ("12월 23일 (수)", DATE_SIZE, date_box, "CENTER"),
             ("12월 28일 (토)", DATE_SIZE, date_box, "CENTER"),
             ("AM", 16, LAYOUT["am_pm"], "START"),
-            ("20,000 / 20,000", 26, LAYOUT["steps"], "START"),
-            ("100", 26, LAYOUT["heart_rate"], "START"),
+            ("99,999 / 20,000", 26, LAYOUT["steps"], "CENTER"),
+            ("123,456 / 20,000", 26, LAYOUT["steps"], "CENTER"),
+            ("--", HEART_RATE_SIZE, LAYOUT["heart_rate"], "CENTER"),
+            ("99", HEART_RATE_SIZE, LAYOUT["heart_rate"], "CENTER"),
+            ("100", HEART_RATE_SIZE, LAYOUT["heart_rate_wide"], "CENTER"),
             ("100%", 20, LAYOUT["progress_text"], "CENTER"),
             ("100%", BATTERY_PCT_SIZE, BATTERY_PCT_BOX, "CENTER"),
             ("999", BUBBLE_COUNT_SIZE, (0, 0, BUBBLE_W, BUBBLE_COUNT_BOX[3]), "CENTER")):
@@ -1173,6 +1241,47 @@ def verify_text_layout() -> tuple[list[str], dict]:
                 problems.append(f"시간 {tname} 잉크가 날짜 {dname} 잉크와 겹침: {trect} vs {drect}")
     if overlap(time_rects["12:59"], amp_rect):
         problems.append(f"12시간제 시간 잉크가 AM/PM 잉크와 겹침: {time_rects['12:59']} vs {amp_rect}")
+
+    # 2b) v1.7 심박수 행(하트+숫자 잉크+미니 필) — 날짜 ON(170~200)·OFF(136~166) 두 자리에서
+    #     시간·날짜 잉크와 안 겹치는지, 두 자리 모두 베젤 여유 ≥ 10px인지 확인한다.
+    hr_texts = (("--", LAYOUT["heart_rate"]), ("99", LAYOUT["heart_rate"]),
+                ("100", LAYOUT["heart_rate_wide"]), ("139", LAYOUT["heart_rate_wide"]),
+                ("72", LAYOUT["heart_rate"]))
+    for dy, label in ((0, "날짜 ON"), (HEART_ROW_DY_NO_DATE, "날짜 OFF")):
+        for key in ("hr_badge", "hr_badge_wide"):
+            bx, by, bw, bh = EXTRA_BOXES[key]
+            pill_rect = (bx, by + dy, bx + bw, by + dy + bh)
+            margin, _worst = bezel_margin((bx, by + dy, bw, bh))
+            if margin < MIN_SAFE_MARGIN:
+                problems.append(f"심박수 필 {key} ({label}) 베젤 여유 {margin:.2f}px — 최소 10px 미달")
+            for tname, trect in time_rects.items():
+                if overlap(pill_rect, trect):
+                    problems.append(f"심박수 필 {key} ({label})가 시간 {tname} 잉크와 겹침")
+            if dy == 0:
+                for dname, drect in date_rects.items():
+                    if overlap(pill_rect, drect):
+                        problems.append(f"심박수 필 {key} ({label})가 날짜 {dname} 잉크와 겹침")
+        for text, box in hr_texts:
+            box_shifted = offset_box(box, 0, dy)
+            bbox, _ = _text_ink_rect(text, HEART_RATE_SIZE, box_shifted, "CENTER")
+            ink = _expand_rect(bbox, HEART_RATE_SHADOW_OFFSETS)
+            for tname, trect in time_rects.items():
+                if overlap(ink, trect):
+                    problems.append(f"심박수 {text!r} ({label}) 잉크가 시간 {tname} 잉크와 겹침")
+            if dy == 0:
+                for dname, drect in date_rects.items():
+                    if overlap(ink, drect):
+                        problems.append(f"심박수 {text!r} ({label}) 잉크가 날짜 {dname} 잉크와 겹침")
+    # 배터리 % 필이 시간 잉크와 안 겹치는지 (박스 기준)
+    for pname, pbox in (("battery_pct_pill", EXTRA_BOXES["battery_pct_pill"]),):
+        px, py, pw, ph = pbox
+        pill_rect = (px, py, px + pw, py + ph)
+        for tname, trect in time_rects.items():
+            if overlap(pill_rect, trect):
+                problems.append(f"{pname}가 시간 {tname} 잉크와 겹침")
+        margin, _worst = bezel_margin(pbox)
+        if margin < MIN_SAFE_MARGIN:
+            problems.append(f"{pname} 베젤 여유 {margin:.2f}px — 최소 10px 미달")
 
     # 3) 24시간 전체(1분 간격) 천체(태양·달)의 실제 불투명 픽셀이 시간·날짜 잉크(그림자 포함)와
     #    한 픽셀도 안 겹치는지 확인한다. 궤도 36×36 박스는 투명 모서리가 있어,
@@ -1204,6 +1313,12 @@ def verify_text_layout() -> tuple[list[str], dict]:
     for text in ("Dec 23, Wed", "12월 23일 (수)"):
         text_masks[f"date {text}"] = text_mask(text, DATE_SIZE, date_box, "CENTER", DATE_SHADOW_OFFSETS)
     text_masks["am_pm"] = text_mask("AM", 16, LAYOUT["am_pm"], "START", AM_PM_SHADOW_OFFSETS)
+    # v1.7 심박수 행 숫자(날짜 ON/OFF 두 자리) — 시간·날짜·AM/PM처럼 천체 궤도와 안 겹쳐야 한다
+    for dy, label in ((0, "date_on"), (HEART_ROW_DY_NO_DATE, "date_off")):
+        for text, box in (("72", LAYOUT["heart_rate"]), ("100", LAYOUT["heart_rate_wide"]),
+                          ("139", LAYOUT["heart_rate_wide"])):
+            text_masks[f"hr {text} {label}"] = text_mask(
+                text, HEART_RATE_SIZE, offset_box(box, 0, dy), "CENTER", HEART_RATE_SHADOW_OFFSETS)
 
     def load_alpha(name: str) -> np.ndarray:
         path = ROOT / "app/src/main/res/drawable-nodpi" / f"{name}.png"
@@ -1212,6 +1327,17 @@ def verify_text_layout() -> tuple[list[str], dict]:
 
     sprites = {"sun": load_alpha("sun"), "moon": load_alpha("moon")}
     collisions = []
+    # v1.7 필 박스 판정: 심박수 필은 천체와 0건이어야 하고, 배터리 % 필은 아침 태양·새벽 달이
+    # 뒤로 지나는 구간(03)이라 정보로만 보고한다(필이 상위 레이어라 글자는 항상 가려지지 않는다).
+    hr_pills = []
+    for dy, label in ((0, "date_on"), (HEART_ROW_DY_NO_DATE, "date_off")):
+        for key in ("hr_badge", "hr_badge_wide"):
+            bx, by, bw, bh = EXTRA_BOXES[key]
+            hr_pills.append((f"{key} {label}", bx, by + dy, bx + bw, by + dy + bh))
+    b_x, b_y, b_w, b_h = EXTRA_BOXES["battery_pct_pill"]
+    battery_pill_box = (b_x, b_y, b_x + b_w, b_y + b_h)
+    battery_pill_hits: dict[int, tuple[str, int]] = {}  # 분 → (천체, 겹친 픽셀 최대)
+
     for minute in range(1440):
         if 330 <= minute < 1170:
             ox, oy = orbit_position(SUN_ORBIT, minute)
@@ -1233,11 +1359,49 @@ def verify_text_layout() -> tuple[list[str], dict]:
                             f"{minute // 60:02d}:{minute % 60:02d} {label} ({ox:.1f},{oy:.1f})"
                             f" ↔ {tname}")
                         break
+                for pname, x0, y0, x1, y1 in hr_pills:
+                    inside = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+                    if inside.any():
+                        collisions.append(
+                            f"{minute // 60:02d}:{minute % 60:02d} {label} ({ox:.1f},{oy:.1f})"
+                            f" ↔ {pname} 필")
+                        break
+                inside = ((xx >= battery_pill_box[0]) & (xx < battery_pill_box[2])
+                          & (yy >= battery_pill_box[1]) & (yy < battery_pill_box[3]))
+                if inside.any():
+                    prev = battery_pill_hits.get(minute)
+                    n = int(inside.sum())
+                    if prev is None or n > prev[1]:
+                        battery_pill_hits[minute] = (label, n)
     if collisions:
         problems.append(f"천체 궤도와 텍스트 잉크 픽셀 충돌 {len(collisions)}건: " + collisions[0])
 
+    def _ranges(celestial: str) -> str:
+        mins = sorted(m for m, (c, _n) in battery_pill_hits.items() if c == celestial)
+        if not mins:
+            return f"{celestial} 0분"
+        max_px = max(n for m, (c, n) in battery_pill_hits.items() if c == celestial)
+        spans = []
+        start = prev = mins[0]
+        for m in mins[1:]:
+            if m == prev + 1:
+                prev = m
+            else:
+                spans.append((start, prev))
+                start = prev = m
+        spans.append((start, prev))
+        span_text = ", ".join(f"{a // 60:02d}:{a % 60:02d}~{b // 60:02d}:{b % 60:02d}" for a, b in spans)
+        return f"{celestial} {span_text} (최대 {max_px}px)"
+
+    if battery_pill_hits:
+        battery_note = ("배터리 % 필 ↔ 천체: " + _ranges("sun") + " · " + _ranges("moon")
+                        + " — 상위 레이어로 덮음(0.1.3과 같은 위치)")
+    else:
+        battery_note = "배터리 % 필 ↔ 천체: 0분"
+
     info = {"time_rect": time_rects["23:59"], "date_rect": date_rects["Dec 23, Wed"],
-            "am_pm_rect": amp_rect, "orbit_collisions": len(collisions)}
+            "am_pm_rect": amp_rect, "orbit_collisions": len(collisions),
+            "battery_pill_celestial": battery_note}
     return problems, info
 
 
@@ -1295,6 +1459,7 @@ def main() -> int:
         print(f"텍스트 레이아웃 검증 실패: {problem}", file=sys.stderr)
     print(f"텍스트 잉크(그림자 포함) — 시간 {text_info['time_rect']} · 날짜 {text_info['date_rect']} · "
           f"AM/PM {text_info['am_pm_rect']} · 천체 궤도 충돌 {text_info['orbit_collisions']}건")
+    print(f"  {text_info['battery_pill_celestial']}")
     for failure in failures:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 

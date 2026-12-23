@@ -68,8 +68,8 @@ All six share the same road, checkpoint flags and destination — only the terra
 - **Character states** — walking at 6 fps, running at 10 fps once heart rate reaches 120 bpm, celebrating with confetti at 100%, and a still silhouette in ambient mode.
 - **Four-stage sky** — dawn 05:30–07:29, day 07:30–16:29, sunset 16:30–19:29 and night 19:30–05:29, with the sun (05:30–19:30) and moon (19:30–05:30) following an orbit kept clear of the clock and the flags.
 - **Checkpoints** — flags light up at 25%, 50% and 75%; the gray arrival flag standing in front of the destination building turns red at 100%, with confetti and the celebration animation.
-- **HUD** — the time alone at top centre (following the watch's 12/24-hour setting), and a bottom RPG status bar with `5,000 / 10,000` on the left and a heart with `72` (or `--`) on the right. The heart colour marks the heart-rate band: blue 1–59, green 60–99, yellow 100–119, red 120+, grey when unavailable.
-- **Top battery gauge** — an `<Arc>` gauge along the top rim (±33°) fills with the battery level, with a `%` figure on its left: red at 20% or below, yellow 21–50%, green 51% and above.
+- **HUD** — the time alone at top centre (following the watch's 12/24-hour setting), the heart-rate row (a heart with `72`, or `--`) centred under the date — or right under the clock when the date is off — and a bottom RPG status bar with `5,000 / 10,000` centred on its own. The heart colour marks the heart-rate band: blue 1–59, green 60–99, yellow 100–119, red 120+, grey when unavailable.
+- **Top battery gauge** — an `<Arc>` gauge along the top rim (±33°) fills with the battery level; below its left end a `%` figure sits on a small dark pill in white (red at 20% or below).
 - **Notification bubble** — when there are unread notifications, a small yellow pixel speech bubble floats over the character's head with the count and follows the character; it stays hidden when there are none.
 - **Ambient mode** — black background with only the dotted path, still silhouette, arrival flag, dim clock and progress; lit pixels target 15% or less.
 - **Languages** — Korean and English watch strings and TalkBack descriptions.
@@ -116,7 +116,7 @@ More detail lives in [`SPEC.md`](SPEC.md) (Korean — the design source of truth
 | Page | What it covers |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | Product decisions, the 450 × 450 layout with px sizes, the six maps, the four-stage sky and orbits, character states and path, the step-goal formula and checkpoints, heart-rate bands, user configurations, layers, assets, AOD, memory, accessibility, licensing and the QA matrix |
-| [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | The v1.6 coordinate guide drawn over the circular bezel (r = 225) and the safe circle (r = 215) |
+| [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | The v1.7 coordinate guide drawn over the circular bezel (r = 225) and the safe circle (r = 215) |
 | [`tools/`](tools/) | `generate_watchface.py` (builds and validates `res/raw/watchface.xml`), `generate_guide.py` and `check_assets.py` |
 | [`LICENSES/`](LICENSES/README.md) | Font, icon and library licences — currently GNU Unifont (OFL 1.1) and no third-party assets |
 

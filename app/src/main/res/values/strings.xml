@@ -2,7 +2,7 @@
 <!--
   Pixel Quest 워치페이스 리소스 (영어 기본).
   watchface.xml의 displayName · screenReaderText · ScreenReader stringId가 가리키는 이름들이다.
-  (SPEC v1.6 §10·§15)
+  (SPEC v1.7 §10·§15)
 -->
 <resources>
     <string name="watch_face_name">Pixel Quest</string>
