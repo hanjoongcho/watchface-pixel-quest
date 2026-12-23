@@ -132,7 +132,7 @@ def build_guide() -> Image.Image:
         draw.text((x - 2, y - 10), label, font=font_small, fill=(255, 170, 170, 255))
     outline_box(gw.EXTRA_BOXES["flag_50_star"], "#FFD166")
     outline_box(gw.EXTRA_BOXES["arrival_light"], "#FFD166", "light", label_pos=(360, 171))
-    outline_box(gw.EXTRA_BOXES["arrival_flag"], "#FF5A5A", "flag", label_pos=(340, 270))
+    outline_box(gw.EXTRA_BOXES["arrival_flag"], "#FF5A5A", "flag", label_pos=(333, 235))
     outline_box(gw.EXTRA_BOXES["confetti"], "#FF78FF", "CONFETTI 112×88 (v1.1)",
                 label_pos=(294, 112))
 

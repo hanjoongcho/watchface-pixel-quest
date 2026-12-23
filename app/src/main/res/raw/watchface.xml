@@ -277,7 +277,7 @@
         <Expression name="p_ge_75_light"><![CDATA[clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == "0" ? [STEP_GOAL] : [CONFIGURATION.step_goal] == "1" ? 3000 : [CONFIGURATION.step_goal] == "2" ? 4000 : [CONFIGURATION.step_goal] == "3" ? 5000 : [CONFIGURATION.step_goal] == "4" ? 6000 : [CONFIGURATION.step_goal] == "5" ? 7000 : [CONFIGURATION.step_goal] == "6" ? 8000 : [CONFIGURATION.step_goal] == "7" ? 9000 : [CONFIGURATION.step_goal] == "8" ? 10000 : [CONFIGURATION.step_goal] == "9" ? 12000 : [CONFIGURATION.step_goal] == "10" ? 15000 : 20000), 0, 100) >= 75]]></Expression>
       </Expressions>
       <Compare expression="p_ge_75_light">
-        <PartImage x="360" y="150" width="20" height="20" name="arrival_light">
+        <PartImage x="338" y="168" width="20" height="20" name="arrival_light">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Image resource="star" />
         </PartImage>
@@ -288,7 +288,7 @@
         <Expression name="p_ge_100_finish"><![CDATA[clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == "0" ? [STEP_GOAL] : [CONFIGURATION.step_goal] == "1" ? 3000 : [CONFIGURATION.step_goal] == "2" ? 4000 : [CONFIGURATION.step_goal] == "3" ? 5000 : [CONFIGURATION.step_goal] == "4" ? 6000 : [CONFIGURATION.step_goal] == "5" ? 7000 : [CONFIGURATION.step_goal] == "6" ? 8000 : [CONFIGURATION.step_goal] == "7" ? 9000 : [CONFIGURATION.step_goal] == "8" ? 10000 : [CONFIGURATION.step_goal] == "9" ? 12000 : [CONFIGURATION.step_goal] == "10" ? 15000 : 20000), 0, 100) >= 100]]></Expression>
       </Expressions>
       <Compare expression="p_ge_100_finish">
-        <PartImage x="338" y="232" width="28" height="36" name="arrival_flag_on">
+        <PartImage x="331" y="196" width="28" height="36" name="arrival_flag_on">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Image resource="flag_on" />
         </PartImage>
@@ -307,7 +307,7 @@
         </PartAnimatedImage>
       </Compare>
       <Default>
-        <PartImage x="338" y="232" width="28" height="36" name="arrival_flag_off">
+        <PartImage x="331" y="196" width="28" height="36" name="arrival_flag_off">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Image resource="flag_off" />
         </PartImage>
