@@ -6,72 +6,73 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](./LICENSE)
 [![Spec](https://img.shields.io/badge/docs-SPEC-blue)](./SPEC.md)
 
-**갤럭시 워치 7**을 위한 레트로 픽셀 RPG 워치페이스입니다. **맵 스킨 여섯 가지** — **숲 마을**, **해변 등대**, **설산 오두막**, **사막 오아시스**, **우주 기지**, **벚꽃 마을** — 를 워치의 **꾸미기(Customize)** 에서 고릅니다. **Wear OS 5 이상**을 위한 **Watch Face Format(WFF) v2**로 만들었고, 그림은 워치가 직접 그립니다. APK 안에는 XML과 픽셀 아트 맵 여섯 장, 캐릭터 프레임, 아이콘, 폰트 하나가 전부이고 실행 코드는 없습니다. 오늘의 목표 걸음수가 여정이 됩니다. 어느 맵에서든 캐릭터가 같은 길을 따라 좌하단 출발지에서 우상단 도착지로 걸어가고, 세 개의 체크포인트 깃발을 지나 100%에서는 폭죽과 함께 도착합니다. 하늘은 새벽·낮·노을·밤 네 단계로 시간에 따라 바뀌고 맵은 그대로 남습니다. 화면에는 시간, 걸음수와 목표, 심박수, 진행바가 있고, AOD에서는 어두운 시계와 점선 길, 실루엣, 진행률만 남습니다.
+**갤럭시 워치 7**을 위한 레트로 픽셀 RPG 워치페이스입니다. **맵 스킨 여섯 가지** — **숲 마을**, **해변 등대**, **설산 오두막**, **사막 오아시스**, **우주 기지**, **벚꽃 마을** — 를 워치의 **꾸미기(Customize)** 에서 고릅니다. **Wear OS 5 이상**을 위한 **Watch Face Format(WFF) v2**로 만들었고, 그림은 워치가 직접 그립니다 — APK 안에는 XML, 픽셀 아트 맵 여섯 장, 캐릭터 프레임, 아이콘, 폰트 하나가 전부이고 실행 코드는 없습니다. 오늘의 걸음 목표가 어느 맵에서든 같은 길을 걷는 여정이 되고, 하늘은 새벽·낮·노을·밤 네 단계로 바뀌며 맵은 그대로 남습니다.
 
-현재 버전은 **0.1.1** (`versionCode 2`)입니다.
-
-<p align="center">
-  <img src="docs/images/preview-forest-watch.png" width="320" alt="Pixel Quest — 숲 마을 17:20 노을, 50%, 심박수 72, 갤럭시 워치 7">
-</p>
+현재 버전은 **0.1.3** (`versionCode 4`)입니다.
 
 ## 여섯 개의 맵
 
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="docs/images/preview-forest.png" width="240" alt="숲 마을 — 08:16 낮"><br>
-      <sub><b>숲 마을</b> · 08:16 낮 · 50%</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/images/preview-beach.png" width="240" alt="해변 등대 — 06:20 새벽"><br>
-      <sub><b>해변 등대</b> · 06:20 새벽 · 25%</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/images/preview-snow.png" width="240" alt="설산 오두막 — 21:30 밤"><br>
-      <sub><b>설산 오두막</b> · 21:30 밤 · 75%</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <img src="docs/images/preview-desert.png" width="240" alt="사막 오아시스 — 18:10 노을"><br>
-      <sub><b>사막 오아시스</b> · 18:10 노을 · 90% · 달리기</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/images/preview-space.png" width="240" alt="우주 기지 — 23:10 밤"><br>
-      <sub><b>우주 기지</b> · 23:10 밤 · 40%</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/images/preview-blossom.png" width="240" alt="벚꽃 마을 — 12:30 낮"><br>
-      <sub><b>벚꽃 마을</b> · 12:30 낮 · 100%</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" colspan="3">
-      <img src="docs/images/preview-aod-watch.png" width="240" alt="Pixel Quest AOD — 17:20, 50%"><br>
-      <sub><b>AOD (앰비언트)</b> · 17:20 · 50%</sub>
-    </td>
-  </tr>
-</table>
+각 맵을 하늘 4단계 — **새벽 06:20**(25%), **낮 12:15**(50%), **노을 17:40**(75%), **밤 22:30**(100%) — 로 왼쪽부터 차례로 보여 줍니다. 어느 맵에서든 캐릭터가 같은 길을 따라 좌하단 출발지에서 우상단 도착지로 걸어가고, 세 개의 체크포인트 깃발을 지나 100%에서 폭죽과 함께 도착합니다. 데모샷은 HUD 전체가 보이도록 날짜 표시를 켠 상태입니다.
 
-- **숲 마을** (`0`, 기본) — 초록 언덕, 개울 위 나무다리, 길 끝의 빨간 지붕 오두막.
-- **해변 등대** (`1`) — 모래사장, 나무 부두, 길을 지키는 빨간 줄무늬 등대.
-- **설산 오두막** (`2`) — 눈 덮인 소나무, 얼어붙은 연못, 창문 불빛이 켜진 통나무집.
-- **사막 오아시스** (`3`) — 선인장, 오아시스 물가의 야자수, 천막 캠프.
-- **우주 기지** (`4`) — 수정이 솟은 보라색 지형, 로켓 착륙장, 돔 기지. 시간에 따라 별 밝기와 행성 빛만 바뀝니다.
-- **벚꽃 마을** (`5`) — 분홍 벚나무, 연못, 기와지붕 집.
+### 숲 마을 (기본)
 
-여섯 맵 모두 같은 길, 체크포인트 깃발, 도착지를 공유하고 지형과 색, 도착 건물만 다릅니다.
+초록 언덕, 개울 위 나무다리, 길 끝의 빨간 지붕 오두막.
+
+![Pixel Quest — 숲 마을: 새벽 06:20, 낮 12:15, 노을 17:40, 밤 22:30](docs/images/demo-forest.png)
+
+### 해변 등대
+
+모래사장, 나무 부두, 길을 지키는 빨간 줄무늬 등대.
+
+![Pixel Quest — 해변 등대: 새벽 06:20, 낮 12:15, 노을 17:40, 밤 22:30](docs/images/demo-beach.png)
+
+### 설산 오두막
+
+눈 덮인 소나무, 얼어붙은 연못, 창문 불빛이 켜진 통나무집.
+
+![Pixel Quest — 설산 오두막: 새벽 06:20, 낮 12:15, 노을 17:40, 밤 22:30](docs/images/demo-snow.png)
+
+### 사막 오아시스
+
+선인장, 오아시스 물가의 야자수, 천막 캠프.
+
+![Pixel Quest — 사막 오아시스: 새벽 06:20, 낮 12:15, 노을 17:40, 밤 22:30](docs/images/demo-desert.png)
+
+### 우주 기지
+
+수정이 솟은 보라색 지형, 로켓 착륙장, 돔 기지 — 별밤 배경이 맵 아트에 들어 있어 네 시간대 모두 밤처럼 보입니다.
+
+![Pixel Quest — 우주 기지: 새벽 06:20, 낮 12:15, 노을 17:40, 밤 22:30](docs/images/demo-space.png)
+
+### 벚꽃 마을
+
+분홍 벚나무, 연못, 기와지붕 집.
+
+![Pixel Quest — 벚꽃 마을: 새벽 06:20, 낮 12:15, 노을 17:40, 밤 22:30](docs/images/demo-blossom.png)
+
+여섯 맵 모두 같은 길, 체크포인트 깃발 세 개, 도착 건물 문 앞의 도착 깃발과 같은 도착지를 공유하고 지형과 색, 도착 건물만 다릅니다.
+
+## AOD (Always-On Display)
+
+<p align="center">
+  <img src="docs/images/preview-aod-watch.png" width="320" alt="Pixel Quest AOD — 17:20, 50%">
+</p>
+
+AOD(앰비언트 모드)에서는 검은 바탕에 점선 길, 정지 실루엣, 도착 깃발, 어두운 시간과 진행률만 남습니다 — 켜진 픽셀 15% 이하를 목표로 합니다. 배터리 게이지와 `%` 필, 날짜, 심박수 행, 걸음수, 알림 말풍선은 숨겨집니다.
 
 ## 핵심 특징
 
 - **걸음수로 걷는 여정** — 목표에 다가갈수록 캐릭터가 `0%`(하단 HUD 바로 위)에서 `100%`(도착 건물 문 앞)까지 길을 따라 이동하고, 진행바가 함께 차면서 아래에 반올림한 진행률이 표시됩니다.
 - **캐릭터 상태** — 걷기 6fps, 심박수 120 이상일 때 달리기 10fps, 100%에서 폭죽과 축하 애니메이션, AOD에서는 정지 실루엣.
-- **하늘 4단계** — 새벽 05:30–07:29, 낮 07:30–16:29, 노을 16:30–19:29, 밤 19:30–05:29. 태양(05:30–19:30)과 달(19:30–05:30)은 시계 숫자와 깃발을 피한 궤도를 돕니다.
-- **체크포인트** — 25% · 50% · 75%에서 깃발이 켜지고, 도착 건물 앞에 서 있는 회색 도착 깃발이 100%에서 빨갛게 변하며 폭죽과 축하 애니메이션이 나타납니다.
-- **HUD** — 상단 중앙에는 시간만 표시하고(기기의 12/24시간 설정을 따릅니다), 하단 RPG 상태 바 왼쪽에는 `5,000 / 10,000`, 오른쪽에는 하트와 `72`(또는 `--`)가 놓입니다. 하트 색이 심박 구간을 나타냅니다: 파랑 1–59, 초록 60–99, 노랑 100–119, 빨강 120 이상, 측정 불가면 회색.
+- **하늘 4단계** — 새벽 05:30–07:29, 낮 07:30–16:29, 노을 16:30–19:29, 밤 19:30–05:29. 태양(05:30–19:30)과 달(19:30–05:30)은 시계 숫자와 깃발을 피한 궤도를 돕니다. 우주 기지는 별밤 배경을 맵에 그대로 담습니다.
+- **체크포인트** — 25% · 50% · 75%에서 깃발이 켜지고, 모든 맵의 도착 건물 앞에 서 있는 회색 도착 깃발이 100%에서 빨갛게 변하며 폭죽과 축하 애니메이션이 나타납니다.
+- **HUD** — 상단 중앙에는 시간만 68px 픽셀 글씨로 표시하고(기기의 12/24시간 설정을 따릅니다), 날짜를 켜면 시간 아래 26px로 한국어·영어 날짜가 놓입니다. 날짜 아래 중앙에는 심박수 행(24px 하트와 `72` 또는 `--`)이 미니 다크 필 위에 오며 날짜를 끄면 시간 바로 아래로 올라갑니다. 하트 색이 심박 구간을 나타냅니다: 파랑 1–59, 초록 60–99, 노랑 100–119, 빨강 120 이상, 측정 불가면 회색.
+- **걸음수** — 하단 RPG 상태 바에는 `5,000 / 10,000`이 26px 글씨로 다크 필 위에 단독 중앙 정렬로 놓이고, 아래에 진행바와 진행률이 이어집니다.
+- **상단 배터리 게이지** — 상단 테두리를 따라 도는 `<Arc>` 게이지(±33°)가 배터리 잔량만큼 세 가지 색으로 차오릅니다: 20% 이하 빨강, 21–50% 노랑, 51% 이상 초록. 왼쪽 끝 아래 미니 다크 필 위에 20px `%` 숫자가 흰색으로 표시됩니다(20% 이하는 밝은 빨강).
+- **알림 말풍선** — 읽지 않은 알림이 있으면 캐릭터 머리 위에 노란 픽셀 말풍선이 떠서 개수를 보여주고 캐릭터를 따라다닙니다. 알림이 없으면 나타나지 않습니다.
 - **AOD(앰비언트 모드)** — 검은 바탕에 점선 길, 정지 실루엣, 도착 깃발, 어두운 시간과 진행률만 남습니다. 켜진 픽셀 15% 이하를 목표로 합니다.
-- **언어** — 한국어·영어 시계 문자열과 TalkBack 설명.
-- **v1에서 넣지 않는 것** — 컴플리케이션 슬롯, 날씨, 알림, 진동, 별도 컴패니언 앱, 날짜별 기록.
+- **언어** — 한국어·영어 시계 문자열, 날짜 형식, TalkBack 설명.
+- **v1에서 넣지 않는 것** — 컴플리케이션 슬롯, 날씨, 알림 내용 표시, 진동, 별도 컴패니언 앱, 날짜별 기록.
 
 ## 사용자 설정
 
@@ -88,7 +89,7 @@
 
 [![Download APK](https://img.shields.io/badge/Download-APK-FF6B35)](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)
 
-- 최신 APK는 [GitHub Releases](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)의 [`watchface-pixel-quest-0.1.1.apk`](https://github.com/hanjoongcho/watchface-pixel-quest/releases/download/v0.1.1/watchface-pixel-quest-0.1.1.apk)(1.89 MiB)입니다. 최신 릴리스는 [v0.1.1](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.1)이고, 첫 정식 서명 릴리스이기도 합니다.
+- 최신 APK는 [GitHub Releases](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)의 [`watchface-pixel-quest-0.1.3.apk`](https://github.com/hanjoongcho/watchface-pixel-quest/releases/download/v0.1.3/watchface-pixel-quest-0.1.3.apk)입니다. 최신 릴리스는 [v0.1.3](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.3)이고, 첫 정식 서명 릴리스는 [v0.1.1](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.1)입니다.
 - 릴리스는 SemVer `v*` 태그로 배포합니다. 태그를 푸시하면 GitHub Actions가 서명된 릴리스 APK를 빌드해 GitHub Release에 첨부하고, **Actions → Release APK → Run workflow**로 직접 실행할 수도 있습니다.
 - 필요한 것: 갤럭시 워치 7, 또는 **Wear OS 5 이상** 아무 워치 (WFF 버전 2, `minSdk 34`).
 
@@ -100,7 +101,7 @@
    ```bash
    adb pair 192.168.0.42:37251      # 페어링 IP:포트, 이어서 6자리 코드 입력
    adb connect 192.168.0.42:40001   # 무선 디버깅 화면의 IP:포트
-   adb install -r watchface-pixel-quest-0.1.1.apk
+   adb install -r watchface-pixel-quest-0.1.3.apk
    ```
 
 3. **워치에서**: 현재 워치페이스를 길게 누르고 끝까지 스와이프 → **워치페이스 추가** → **Pixel Quest**를 고른 뒤, **꾸미기**에서 맵·목표 걸음수·심박수·날짜를 정합니다.
@@ -114,7 +115,7 @@
 | 페이지 | 내용 |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | 제품 결정, px 크기를 담은 450 × 450 레이아웃, 맵 6종, 하늘 4단계와 천체 궤도, 캐릭터 상태와 경로, 목표 걸음수 공식과 체크포인트, 심박 구간, 사용자 설정, 레이어, 에셋, AOD, 메모리, 접근성, 라이선스, QA 매트릭스 |
-| [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | 원형 베젤(r = 225)과 안전 원(r = 215) 위에 그린 v1.2 좌표 가이드 |
+| [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | 원형 베젤(r = 225)과 안전 원(r = 215) 위에 그린 v1.7 좌표 가이드 |
 | [`tools/`](tools/) | `generate_watchface.py`(`res/raw/watchface.xml` 생성·검증), `generate_guide.py`, `check_assets.py` |
 | [`LICENSES/`](LICENSES/README.md) | 폰트·아이콘·라이브러리 라이선스 — 현재 GNU Unifont(OFL 1.1)이고 제3자 에셋은 없음 |
 

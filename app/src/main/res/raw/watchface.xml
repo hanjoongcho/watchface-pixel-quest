@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.5).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.7).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.5)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.7)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
   레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
   → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
-  → HUD 외곽선·그림자 텍스트 → 진행바·진행률 → AOD 텍스트.
+  → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
+  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 캐릭터 머리 위 알림 말풍선.
 -->
 
 <WatchFace width="450" height="450" clipShape="CIRCLE">
@@ -648,10 +649,10 @@
         </PartText>
       </Compare>
     </Condition>
-    <!-- 11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음), (+2,+2) 그림자 PartText 1장 -->
-    <PartText x="89" y="336" width="200" height="40" name="steps_sh_se">
+    <!-- 11. 하단 RPG 상태 바 — 걸음수 '5,000 / 10,000' 단독 중앙 정렬 (v1.7, 85,334 280×40), (+2,+2) 그림자 PartText 1장 -->
+    <PartText x="87" y="336" width="280" height="40" name="steps_sh_se">
       <Variant mode="AMBIENT" target="alpha" value="0" />
-      <Text align="START">
+      <Text align="CENTER">
         <Font family="pixel_quest" size="26" color="#cc0b1020">
           <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
             <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
@@ -659,9 +660,9 @@
         </Font>
       </Text>
     </PartText>
-    <PartText x="87" y="334" width="200" height="40" name="steps">
+    <PartText x="85" y="334" width="280" height="40" name="steps">
       <Variant mode="AMBIENT" target="alpha" value="0" />
-      <Text align="START">
+      <Text align="CENTER">
         <Font family="pixel_quest" size="26" color="#ffffffff">
           <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
             <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
@@ -673,147 +674,560 @@
         <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
       </ScreenReader>
     </PartText>
-    <!-- 11. 하단 RPG 상태 바 우측 — 하트 아이콘(5구간 색) + 심박수 72 또는 —. BooleanConfiguration show_heart_rate(기본 TRUE), (+2,+2) 그림자 PartText 1장 -->
+    <!-- 11. 날짜 아래 중앙 심박수 행 (v1.7) — 하트 24×24 + 24px 숫자(4방향 ±2px #cc0b1020 그림자 4장), 뒤에 미니 다크 필 #990F172A/#66CBD5E1(반지름 15, AOD 숨김). Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -34 -->
     <Condition>
       <Expressions>
         <Expression name="show_heart_rate_on"><![CDATA[[CONFIGURATION.show_heart_rate]]]></Expression>
       </Expressions>
       <Compare expression="show_heart_rate_on">
-        <Condition>
-          <Expressions>
-            <Expression name="hr_none"><![CDATA[[HEART_RATE] < 1]]></Expression>
-            <Expression name="hr_blue"><![CDATA[[HEART_RATE] < 60]]></Expression>
-            <Expression name="hr_green"><![CDATA[[HEART_RATE] < 100]]></Expression>
-            <Expression name="hr_yellow"><![CDATA[[HEART_RATE] < 120]]></Expression>
-          </Expressions>
-          <Compare expression="hr_none">
-            <PartImage x="292" y="343" width="24" height="24" name="heart_gray">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Image resource="icon_heart_gray" />
-            </PartImage>
-            <PartText x="326" y="336" width="44" height="40" name="heart_rate_gray_sh_se">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#cc0b1020">--</Font>
-              </Text>
-            </PartText>
-            <PartText x="324" y="334" width="44" height="40" name="heart_rate_gray">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#ffc7ced8">--</Font>
-              </Text>
-              <ScreenReader stringId="sr_heart_rate_none" />
-            </PartText>
-          </Compare>
-          <Compare expression="hr_blue">
-            <PartImage x="292" y="343" width="24" height="24" name="heart_blue">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Image resource="icon_heart_blue" />
-            </PartImage>
-            <PartText x="326" y="336" width="44" height="40" name="heart_rate_blue_sh_se">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#cc0b1020">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="324" y="334" width="44" height="40" name="heart_rate_blue">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_heart_rate">
-                <Parameter expression="round([HEART_RATE])" />
-              </ScreenReader>
-            </PartText>
-          </Compare>
-          <Compare expression="hr_green">
-            <PartImage x="292" y="343" width="24" height="24" name="heart_green">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Image resource="icon_heart_green" />
-            </PartImage>
-            <PartText x="326" y="336" width="44" height="40" name="heart_rate_green_sh_se">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#cc0b1020">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="324" y="334" width="44" height="40" name="heart_rate_green">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_heart_rate">
-                <Parameter expression="round([HEART_RATE])" />
-              </ScreenReader>
-            </PartText>
-          </Compare>
-          <Compare expression="hr_yellow">
-            <PartImage x="292" y="343" width="24" height="24" name="heart_yellow">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Image resource="icon_heart_yellow" />
-            </PartImage>
-            <PartText x="326" y="336" width="44" height="40" name="heart_rate_yellow_sh_se">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#cc0b1020">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="324" y="334" width="44" height="40" name="heart_rate_yellow">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_heart_rate">
-                <Parameter expression="round([HEART_RATE])" />
-              </ScreenReader>
-            </PartText>
-          </Compare>
-          <Default>
-            <PartImage x="292" y="343" width="24" height="24" name="heart_red">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Image resource="icon_heart_red" />
-            </PartImage>
-            <PartText x="326" y="336" width="44" height="40" name="heart_rate_red_sh_se">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#cc0b1020">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="324" y="334" width="44" height="40" name="heart_rate_red">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="START">
-                <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Template>%d<Parameter expression="round([HEART_RATE])" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_heart_rate">
-                <Parameter expression="round([HEART_RATE])" />
-              </ScreenReader>
-            </PartText>
-          </Default>
-        </Condition>
+        <Group name="heart_rate_row" x="0" y="0" width="450" height="450">
+          <Transform target="y" value="[CONFIGURATION.show_date] == &quot;TRUE&quot; ? 0 : -34" />
+          <Condition>
+            <Expressions>
+              <Expression name="hr_three_digits"><![CDATA[[HEART_RATE] >= 100]]></Expression>
+            </Expressions>
+            <Compare expression="hr_three_digits">
+              <PartDraw x="0" y="0" width="450" height="450" name="hr_badge_wide">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <RoundRectangle x="187" y="170" width="78" height="30" cornerRadiusX="15" cornerRadiusY="15">
+                  <Fill color="#990F172A" />
+                  <Stroke color="#66CBD5E1" thickness="1" />
+                </RoundRectangle>
+              </PartDraw>
+              <Condition>
+                <Expressions>
+                  <Expression name="hr_none"><![CDATA[[HEART_RATE] < 1]]></Expression>
+                  <Expression name="hr_blue"><![CDATA[[HEART_RATE] < 60]]></Expression>
+                  <Expression name="hr_green"><![CDATA[[HEART_RATE] < 100]]></Expression>
+                  <Expression name="hr_yellow"><![CDATA[[HEART_RATE] < 120]]></Expression>
+                </Expressions>
+                <Compare expression="hr_none">
+                  <PartImage x="195" y="174" width="24" height="24" name="heart_gray">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_gray" />
+                  </PartImage>
+                  <PartText x="218" y="167" width="38" height="32" name="heart_rate_gray_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="222" y="167" width="38" height="32" name="heart_rate_gray_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="165" width="38" height="32" name="heart_rate_gray_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="169" width="38" height="32" name="heart_rate_gray_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="167" width="38" height="32" name="heart_rate_gray">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffc7ced8">--</Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate_none" />
+                  </PartText>
+                </Compare>
+                <Compare expression="hr_blue">
+                  <PartImage x="195" y="174" width="24" height="24" name="heart_blue">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_blue" />
+                  </PartImage>
+                  <PartText x="218" y="167" width="38" height="32" name="heart_rate_blue_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="222" y="167" width="38" height="32" name="heart_rate_blue_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="165" width="38" height="32" name="heart_rate_blue_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="169" width="38" height="32" name="heart_rate_blue_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="167" width="38" height="32" name="heart_rate_blue">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Compare>
+                <Compare expression="hr_green">
+                  <PartImage x="195" y="174" width="24" height="24" name="heart_green">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_green" />
+                  </PartImage>
+                  <PartText x="218" y="167" width="38" height="32" name="heart_rate_green_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="222" y="167" width="38" height="32" name="heart_rate_green_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="165" width="38" height="32" name="heart_rate_green_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="169" width="38" height="32" name="heart_rate_green_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="167" width="38" height="32" name="heart_rate_green">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Compare>
+                <Compare expression="hr_yellow">
+                  <PartImage x="195" y="174" width="24" height="24" name="heart_yellow">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_yellow" />
+                  </PartImage>
+                  <PartText x="218" y="167" width="38" height="32" name="heart_rate_yellow_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="222" y="167" width="38" height="32" name="heart_rate_yellow_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="165" width="38" height="32" name="heart_rate_yellow_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="169" width="38" height="32" name="heart_rate_yellow_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="167" width="38" height="32" name="heart_rate_yellow">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Compare>
+                <Default>
+                  <PartImage x="195" y="174" width="24" height="24" name="heart_red">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_red" />
+                  </PartImage>
+                  <PartText x="218" y="167" width="38" height="32" name="heart_rate_red_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="222" y="167" width="38" height="32" name="heart_rate_red_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="165" width="38" height="32" name="heart_rate_red_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="169" width="38" height="32" name="heart_rate_red_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="220" y="167" width="38" height="32" name="heart_rate_red">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Default>
+              </Condition>
+            </Compare>
+            <Default>
+              <PartDraw x="0" y="0" width="450" height="450" name="hr_badge">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <RoundRectangle x="191" y="170" width="68" height="30" cornerRadiusX="15" cornerRadiusY="15">
+                  <Fill color="#990F172A" />
+                  <Stroke color="#66CBD5E1" thickness="1" />
+                </RoundRectangle>
+              </PartDraw>
+              <Condition>
+                <Expressions>
+                  <Expression name="hr_none"><![CDATA[[HEART_RATE] < 1]]></Expression>
+                  <Expression name="hr_blue"><![CDATA[[HEART_RATE] < 60]]></Expression>
+                  <Expression name="hr_green"><![CDATA[[HEART_RATE] < 100]]></Expression>
+                  <Expression name="hr_yellow"><![CDATA[[HEART_RATE] < 120]]></Expression>
+                </Expressions>
+                <Compare expression="hr_none">
+                  <PartImage x="199" y="174" width="24" height="24" name="heart_gray">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_gray" />
+                  </PartImage>
+                  <PartText x="224" y="167" width="26" height="32" name="heart_rate_gray_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="228" y="167" width="26" height="32" name="heart_rate_gray_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="165" width="26" height="32" name="heart_rate_gray_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="169" width="26" height="32" name="heart_rate_gray_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="167" width="26" height="32" name="heart_rate_gray">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffc7ced8">--</Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate_none" />
+                  </PartText>
+                </Compare>
+                <Compare expression="hr_blue">
+                  <PartImage x="199" y="174" width="24" height="24" name="heart_blue">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_blue" />
+                  </PartImage>
+                  <PartText x="224" y="167" width="26" height="32" name="heart_rate_blue_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="228" y="167" width="26" height="32" name="heart_rate_blue_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="165" width="26" height="32" name="heart_rate_blue_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="169" width="26" height="32" name="heart_rate_blue_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="167" width="26" height="32" name="heart_rate_blue">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Compare>
+                <Compare expression="hr_green">
+                  <PartImage x="199" y="174" width="24" height="24" name="heart_green">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_green" />
+                  </PartImage>
+                  <PartText x="224" y="167" width="26" height="32" name="heart_rate_green_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="228" y="167" width="26" height="32" name="heart_rate_green_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="165" width="26" height="32" name="heart_rate_green_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="169" width="26" height="32" name="heart_rate_green_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="167" width="26" height="32" name="heart_rate_green">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Compare>
+                <Compare expression="hr_yellow">
+                  <PartImage x="199" y="174" width="24" height="24" name="heart_yellow">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_yellow" />
+                  </PartImage>
+                  <PartText x="224" y="167" width="26" height="32" name="heart_rate_yellow_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="228" y="167" width="26" height="32" name="heart_rate_yellow_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="165" width="26" height="32" name="heart_rate_yellow_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="169" width="26" height="32" name="heart_rate_yellow_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="167" width="26" height="32" name="heart_rate_yellow">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Compare>
+                <Default>
+                  <PartImage x="199" y="174" width="24" height="24" name="heart_red">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="icon_heart_red" />
+                  </PartImage>
+                  <PartText x="224" y="167" width="26" height="32" name="heart_rate_red_sh_w">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="228" y="167" width="26" height="32" name="heart_rate_red_sh_e">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="165" width="26" height="32" name="heart_rate_red_sh_n">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="169" width="26" height="32" name="heart_rate_red_sh_s">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                  </PartText>
+                  <PartText x="226" y="167" width="26" height="32" name="heart_rate_red">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Text align="CENTER">
+                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                        <Template>%d<Parameter expression="round([HEART_RATE])" />
+                        </Template>
+                      </Font>
+                    </Text>
+                    <ScreenReader stringId="sr_heart_rate">
+                      <Parameter expression="round([HEART_RATE])" />
+                    </ScreenReader>
+                  </PartText>
+                </Default>
+              </Condition>
+            </Default>
+          </Condition>
+        </Group>
       </Compare>
     </Condition>
     <!-- 12. 진행바 — 좌측 신발 아이콘 + 녹색 채움 + 우측 흰 깃발 아이콘, 아래 50% -->
@@ -871,5 +1285,238 @@
         </Font>
       </Text>
     </PartText>
+    <!-- 13. 상단 <Arc> 배터리 게이지 (v1.7 B안) — 중심 225,225 ±33°, 테두리 R204·14px #960b1020 / 트랙 R203.5·9px #58cbd5e1 / 채움 3단계(#F87171≤20 · #FACC15 21~50 · #4ADE80 51~100), % 20px(흰색, ≤20%만 #FF9E9E) + 미니 다크 필 86,66 56×28 r10, AOD 숨김 -->
+    <PartDraw x="0" y="0" width="450" height="450" name="battery_arc_base">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Arc centerX="225.0" centerY="225.0" width="408" height="408" startAngle="-33" endAngle="33">
+        <Stroke color="#960b1020" thickness="14" cap="ROUND" />
+      </Arc>
+      <Arc centerX="225.0" centerY="225.0" width="407" height="407" startAngle="-33" endAngle="33">
+        <Stroke color="#58cbd5e1" thickness="9" cap="ROUND" />
+      </Arc>
+    </PartDraw>
+    <PartDraw x="0" y="0" width="450" height="450" name="battery_pct_pill">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <RoundRectangle x="86" y="66" width="56" height="28" cornerRadiusX="10" cornerRadiusY="10">
+        <Fill color="#990F172A" />
+        <Stroke color="#66CBD5E1" thickness="1" />
+      </RoundRectangle>
+    </PartDraw>
+    <Condition>
+      <Expressions>
+        <Expression name="battery_low"><![CDATA[[BATTERY_PERCENT] <= 20]]></Expression>
+        <Expression name="battery_mid"><![CDATA[[BATTERY_PERCENT] > 20 && [BATTERY_PERCENT] <= 50]]></Expression>
+      </Expressions>
+      <Compare expression="battery_low">
+        <PartDraw x="0" y="0" width="450" height="450" name="battery_arc_fill_low">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Arc centerX="225.0" centerY="225.0" width="407" height="407" startAngle="-33" endAngle="-33">
+            <Transform target="endAngle" value="-33 + 66 * clamp([BATTERY_PERCENT], 0, 100) / 100.0">
+              <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
+            </Transform>
+            <Stroke color="#fff87171" thickness="9" cap="ROUND" />
+          </Arc>
+        </PartDraw>
+        <PartText x="85" y="66" width="56" height="28" name="battery_pct_low_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="87" y="66" width="56" height="28" name="battery_pct_low_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="65" width="56" height="28" name="battery_pct_low_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="67" width="56" height="28" name="battery_pct_low_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="66" width="56" height="28" name="battery_pct_low">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#ffff9e9e">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+          <ScreenReader stringId="sr_battery">
+            <Parameter expression="[BATTERY_PERCENT]" />
+          </ScreenReader>
+        </PartText>
+      </Compare>
+      <Compare expression="battery_mid">
+        <PartDraw x="0" y="0" width="450" height="450" name="battery_arc_fill_mid">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Arc centerX="225.0" centerY="225.0" width="407" height="407" startAngle="-33" endAngle="-33">
+            <Transform target="endAngle" value="-33 + 66 * clamp([BATTERY_PERCENT], 0, 100) / 100.0">
+              <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
+            </Transform>
+            <Stroke color="#fffacc15" thickness="9" cap="ROUND" />
+          </Arc>
+        </PartDraw>
+        <PartText x="85" y="66" width="56" height="28" name="battery_pct_mid_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="87" y="66" width="56" height="28" name="battery_pct_mid_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="65" width="56" height="28" name="battery_pct_mid_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="67" width="56" height="28" name="battery_pct_mid_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="66" width="56" height="28" name="battery_pct_mid">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#ffffffff">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+          <ScreenReader stringId="sr_battery">
+            <Parameter expression="[BATTERY_PERCENT]" />
+          </ScreenReader>
+        </PartText>
+      </Compare>
+      <Default>
+        <PartDraw x="0" y="0" width="450" height="450" name="battery_arc_fill_high">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Arc centerX="225.0" centerY="225.0" width="407" height="407" startAngle="-33" endAngle="-33">
+            <Transform target="endAngle" value="-33 + 66 * clamp([BATTERY_PERCENT], 0, 100) / 100.0">
+              <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
+            </Transform>
+            <Stroke color="#ff4ade80" thickness="9" cap="ROUND" />
+          </Arc>
+        </PartDraw>
+        <PartText x="85" y="66" width="56" height="28" name="battery_pct_high_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="87" y="66" width="56" height="28" name="battery_pct_high_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="65" width="56" height="28" name="battery_pct_high_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="67" width="56" height="28" name="battery_pct_high_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="86" y="66" width="56" height="28" name="battery_pct_high">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="20" color="#ffffffff">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+          <ScreenReader stringId="sr_battery">
+            <Parameter expression="[BATTERY_PERCENT]" />
+          </ScreenReader>
+        </PartText>
+      </Default>
+    </Condition>
+    <!-- 14. 캐릭터 머리 위 알림 말풍선 (v1.6) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, Group (189, 264, 28×22) + Transform x=FOOT_X-14 / y=FOOT_Y-86 (0.6초 EASE_IN_OUT 15fps), 숫자 16px #12161D, AOD 숨김, 최상단 레이어 -->
+    <Condition>
+      <Expressions>
+        <Expression name="has_unread_notifications"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 0]]></Expression>
+      </Expressions>
+      <Compare expression="has_unread_notifications">
+        <Group name="notification_bubble" x="189" y="264" width="28" height="22">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="x" value="((clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 10 ? 203 + 1.8 * clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 20 ? 221 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 10) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 30 ? 240 + 1.8 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 20) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 40 ? 258 + 2.1 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 30) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 50 ? 279 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 40) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 60 ? 298 + 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 50) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 70 ? 310 - 1.4 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 60) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 80 ? 296 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 70) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 90 ? 284 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 80) : 303 + 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 90)) - 14)">
+            <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
+          </Transform>
+          <Transform target="y" value="((clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 10 ? 350 - 1.3 * clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 20 ? 337 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 10) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 30 ? 325 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 20) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 40 ? 313 - 0.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 30) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 50 ? 304 - 1.0 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 40) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 60 ? 294 - 1.7 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 50) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 70 ? 277 - 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 60) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 80 ? 262 - 0.7 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 70) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 90 ? 255 - 0.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 80) : 246 - 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 90)) - 86)">
+            <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
+          </Transform>
+          <PartImage x="0" y="0" width="28" height="22" name="bubble_icon">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Image resource="bubble_notification" />
+          </PartImage>
+          <PartText x="0" y="0" width="28" height="18" name="notification_count">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Text align="CENTER">
+              <Font family="pixel_quest" size="16" color="#ff12161d">
+                <Template>%d<Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
+                </Template>
+              </Font>
+            </Text>
+            <ScreenReader stringId="sr_notifications">
+              <Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
+            </ScreenReader>
+          </PartText>
+        </Group>
+      </Compare>
+    </Condition>
   </Scene>
 </WatchFace>

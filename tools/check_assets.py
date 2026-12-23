@@ -76,6 +76,8 @@ ASSETS: list[dict] = [
     # AOD (SPEC §13)
     A("aod_character.png", (52, 64), "sprite", "AOD"),
     A("aod_path.png", (450, 450), "aod_low_ink", "AOD"),
+    # v1.6 알림 말풍선 (캐릭터 머리 위 [UNREAD_NOTIFICATION_COUNT] > 0일 때만 표시)
+    A("bubble_notification.png", (28, 22), "sprite", "알림"),
     # 피커·런처 미리보기 (watch_face_info.xml / AndroidManifest.xml)
     A("preview.png", (450, 450), "opaque", "미리보기"),
 ]
