@@ -2,7 +2,7 @@
 <!--
   Pixel Quest 워치페이스 리소스 (영어 기본).
   watchface.xml의 displayName · screenReaderText · ScreenReader stringId가 가리키는 이름들이다.
-  (SPEC v1.3 §10·§15)
+  (SPEC v1.5 §10·§15)
 -->
 <resources>
     <string name="watch_face_name">Pixel Quest</string>
@@ -34,6 +34,10 @@
     <!-- 사용자 설정 3·4: 심박수 표시(기본 ON) · 날짜 표시(기본 OFF) -->
     <string name="show_heart_rate_label">Show heart rate</string>
     <string name="show_date_label">Show date</string>
+
+    <!-- 날짜 표기 형식 — watchface.xml의 date Template이 이 리소스 이름을 형식 문자열로 불러온다.
+         인자: %1$s=[MONTH_S], %2$d=[DAY], %3$s=[DAY_OF_WEEK_S]. 기기 언어로 리소스가 골라진다. -->
+    <string name="date_format">%1$s %2$d, %3$s</string>
 
     <!-- 화면 읽기(TalkBack) 설명 -->
     <string name="sr_time">Time %1$s:%2$s</string>

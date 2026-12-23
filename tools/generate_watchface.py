@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.3)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.5)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,14 +8,14 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH)를
      실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.3 레이아웃(§3, B안 v2 HUD)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
+  2. SPEC v1.5 레이아웃(§3, B안 v2 HUD · 날짜 26px·다국어)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
      - 4단계 하늘 밴드 + 천체(태양·달·구름·별)
      - 맵 6종 ListConfiguration / 목표 걸음수 12종 ListConfiguration
      - show_heart_rate·show_date BooleanConfiguration(표현식 사용)
      - 체크포인트 깃발(25/50/75%) · 도착 불빛(75%) · 도착 깃발(0~99% 회색 flag_off,
        100% 빨간 flag_on)과 폭죽(100%)
      - 캐릭터(걷기/달리기/축하) + Transform 이동(0.6초 EASE_IN_OUT, 15fps)
-     - 상단 시간(PartText 12/24시간 분기, 68px)·AM/PM·날짜(4방향 그림자 PartText), 반투명 HUD 배지 필,
+     - 상단 시간(PartText 12/24시간 분기, 68px)·AM/PM·날짜(26px, date_format 리소스로 한/영 자동, 4방향 그림자 PartText), 반투명 HUD 배지 필,
        하단 RPG 상태 바(걸음수·심박수, +2,+2 그림자 1장), 진행바·진행률 — <Font>의 <Outline>/<Shadow>
        대신 별도 그림자 PartText 레이어(0.1.2 Wear OS 5 중복 렌더링 버그 회피)
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
@@ -48,10 +48,10 @@ MIN_SAFE_MARGIN = 10.0  # 베젤(반지름 225) 안쪽 최소 여유. 모든 박
 
 FONT_FAMILY = "pixel_quest"
 
-# (x, y, width, height) — SPEC §3 표 그대로 (v1.3 B안 v2 HUD)
+# (x, y, width, height) — SPEC §3 표 그대로 (v1.5)
 LAYOUT = {
     "time": (105, 63, 240, 84),            # 17:20 단독, 중앙 정렬 (68px, 중심 225,105)
-    "date": (140, 138, 170, 26),           # 설정에서 켠 경우만, 시간 아래 (중심 y 151, 0.1.2보다 8px 아래)
+    "date": (105, 134, 240, 34),           # 설정에서 켠 경우만, 시간 아래 26px (중심 225,151 — v1.4와 같은 중심)
     "steps": (87, 334, 200, 40),           # 하단 RPG 상태 바 좌측 (배지 필 y 332..376 안, 시각 cy 354)
     "heart_icon": (292, 343, 24, 24),      # 심박 하트 아이콘 (5구간 색, 불투명 픽셀 중심 cy 354)
     "heart_rate": (324, 334, 44, 40),      # 심박수 숫자 (우측, 하트 오른쪽)
@@ -164,6 +164,7 @@ COLOR_TEXT_AMBIENT = "#ff8a93a6"
 #   · 하단 다크 필 위 걸음수·심박수: (+2,+2) 그림자 1장, 진행률: (+1,+1) 그림자 1장
 COLOR_TEXT_SHADOW = "#cc0b1020"   # 짙은 네이비-블랙 그림자 (#0B1020 · 80%)
 TIME_SIZE = 68
+DATE_SIZE = 26
 TIME_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
 DATE_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
 AM_PM_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
@@ -335,7 +336,6 @@ def screen_reader(part: ET.Element, string_id: str, params: list[str] | None = N
 def part_text(parent: ET.Element, name: str, box, *, align: str = "CENTER", size=26,
               color: str = COLOR_TEXT, template: str | None = None, params: list[str] | None = None,
               static: str | None = None, amb_alpha: int | None = 0, alpha: int | None = None,
-              localization: str | None = None,
               sr: tuple[str, list[str] | None] | None = None) -> ET.Element:
     x, y, w, h = box
     attrs = {"x": x, "y": y, "width": w, "height": h, "name": name}
@@ -346,8 +346,6 @@ def part_text(parent: ET.Element, name: str, box, *, align: str = "CENTER", size
         variant_ambient(part, amb_alpha)
     text = tag(part, "Text", align=align)
     font_el(text, size, color, template=template, params=params, static=static)
-    if localization:
-        tag(part, "Localization", locales=localization)
     if sr:
         screen_reader(part, sr[0], sr[1])
     return part
@@ -363,7 +361,6 @@ def outlined_part_text(parent: ET.Element, name: str, box, *, shadow_offsets,
                        color: str = COLOR_TEXT, template: str | None = None,
                        params: list[str] | None = None, static: str | None = None,
                        amb_alpha: int | None = 0, alpha: int | None = None,
-                       localization: str | None = None,
                        sr: tuple[str, list[str] | None] | None = None) -> ET.Element:
     """뒤에 그림자 PartText 레이어를 깔고 그 위에 본문 PartText를 그린다.
 
@@ -374,10 +371,10 @@ def outlined_part_text(parent: ET.Element, name: str, box, *, shadow_offsets,
     for suffix, dx, dy in shadow_offsets:
         part_text(parent, f"{name}_sh_{suffix}", offset_box(box, dx, dy), align=align,
                   size=size, color=shadow_color, template=template, params=params,
-                  static=static, amb_alpha=0, localization=localization)
+                  static=static, amb_alpha=0)
     return part_text(parent, name, box, align=align, size=size, color=color,
                      template=template, params=params, static=static,
-                     amb_alpha=amb_alpha, alpha=alpha, localization=localization, sr=sr)
+                     amb_alpha=amb_alpha, alpha=alpha, sr=sr)
 
 
 def part_image(parent: ET.Element, name: str, box, resource: str, *, amb_alpha: int | None = 0,
@@ -683,26 +680,27 @@ def build_time(scene: ET.Element) -> None:
 
 
 def build_date(scene: ET.Element) -> None:
-    """10. 날짜 — 설정(show_date)이 켜진 경우만 시간 아래, 언어별 표기. 4방향 그림자 포함."""
-    comment(scene, "10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래, ko/en 표기, "
-                   "4방향(#cc0b1020, ±2px) 그림자 PartText 4장")
+    """10. 날짜 — 설정(show_date)이 켜진 경우만 시간 아래, 기기 언어에 맞춰 자동 표기.
+
+    Template의 형식 문자열은 res/values/strings.xml 의 `date_format` 리소스 이름을 그대로 쓴다.
+      · values/strings.xml    (영어 기본): `%1$s %2$d, %3$s`  → `Dec 23, Wed`
+      · values-ko/strings.xml (한국어)   : `%1$s %2$d일 (%3$s)` → `12월 23일 (수)`
+    [MONTH_S]·[DAY_OF_WEEK_S]는 Localization을 고정하지 않아 기기 로케일을 따른다
+    (한국어 기기: `12월`, `수` / 영어 기기: `Dec`, `Wed`).
+    WFF의 언어 비교식([LANGUAGE_CODE] == "ko")은 Wear OS 5 실기기에서 동작하지 않아
+    Condition 분기 대신 Android 리소스 한정자(values-ko)로 언어를 고른다.
+    4방향(#cc0b1020, ±2px) 그림자 PartText 4장.
+    """
+    comment(scene, "10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래 26px, "
+                   "date_format 문자열 리소스(영어 'Dec 23, Wed' / 한국어 '12월 23일 (수)')로 "
+                   "기기 언어 자동 표기, 4방향(#cc0b1020, ±2px) 그림자 PartText 4장")
     x, y, w, h = LAYOUT["date"]
 
-    def ko(parent: ET.Element) -> None:
-        outlined_part_text(parent, "date_ko", (x, y, w, h), align="CENTER", size=18,
-                           color=COLOR_TEXT, template="%d월 %d일 %s",
-                           params=["[MONTH]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="ko_KR",
-                           shadow_offsets=DATE_SHADOW_OFFSETS)
-
-    def en(parent: ET.Element) -> None:
-        outlined_part_text(parent, "date_en", (x, y, w, h), align="CENTER", size=18,
-                           color=COLOR_TEXT, template="%s %d, %s",
-                           params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="en_US",
-                           shadow_offsets=DATE_SHADOW_OFFSETS)
-
     def show(parent: ET.Element) -> None:
-        condition(parent, [("lang_ko", '[LANGUAGE_CODE] == "ko"')],
-                  [("lang_ko", ko)], default=en)
+        outlined_part_text(parent, "date", (x, y, w, h), align="CENTER", size=DATE_SIZE,
+                           color=COLOR_TEXT, template="date_format",
+                           params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"],
+                           shadow_offsets=DATE_SHADOW_OFFSETS)
 
     condition(scene, [("show_date_on", "[CONFIGURATION.show_date]")],
               [("show_date_on", show)])
@@ -846,10 +844,10 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.3).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.5).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.3)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.5)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
   레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
   → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
@@ -996,8 +994,9 @@ def verify_text_layout() -> tuple[list[str], dict]:
             ("23:59", TIME_SIZE, time_box, "CENTER"),
             ("12:59", TIME_SIZE, time_box, "CENTER"),
             ("11:13", TIME_SIZE, time_box, "CENTER"),
-            ("Dec 23, Wed", 18, date_box, "CENTER"),
-            ("12월 22일 화", 18, date_box, "CENTER"),
+            ("Dec 23, Wed", DATE_SIZE, date_box, "CENTER"),
+            ("12월 23일 (수)", DATE_SIZE, date_box, "CENTER"),
+            ("12월 28일 (토)", DATE_SIZE, date_box, "CENTER"),
             ("AM", 16, LAYOUT["am_pm"], "START"),
             ("20,000 / 20,000", 26, LAYOUT["steps"], "START"),
             ("100", 26, LAYOUT["heart_rate"], "START"),
@@ -1012,8 +1011,8 @@ def verify_text_layout() -> tuple[list[str], dict]:
         bbox, _ = _text_ink_rect(text, TIME_SIZE, time_box, "CENTER")
         time_rects[text] = _expand_rect(bbox, TIME_SHADOW_OFFSETS)
     date_rects = {}
-    for text in ("Dec 23, Wed", "12월 22일 화"):
-        bbox, _ = _text_ink_rect(text, 18, date_box, "CENTER")
+    for text in ("Dec 23, Wed", "12월 23일 (수)"):
+        bbox, _ = _text_ink_rect(text, DATE_SIZE, date_box, "CENTER")
         date_rects[text] = _expand_rect(bbox, DATE_SHADOW_OFFSETS)
     amp_bbox, _ = _text_ink_rect("AM", 16, LAYOUT["am_pm"], "START")
     amp_rect = _expand_rect(amp_bbox, AM_PM_SHADOW_OFFSETS)
@@ -1055,8 +1054,8 @@ def verify_text_layout() -> tuple[list[str], dict]:
     text_masks = {}
     for text in ("00:00", "23:59", "12:59", "11:13", "19:30"):
         text_masks[f"time {text}"] = text_mask(text, TIME_SIZE, time_box, "CENTER", TIME_SHADOW_OFFSETS)
-    for text in ("Dec 23, Wed", "12월 22일 화"):
-        text_masks[f"date {text}"] = text_mask(text, 18, date_box, "CENTER", DATE_SHADOW_OFFSETS)
+    for text in ("Dec 23, Wed", "12월 23일 (수)"):
+        text_masks[f"date {text}"] = text_mask(text, DATE_SIZE, date_box, "CENTER", DATE_SHADOW_OFFSETS)
     text_masks["am_pm"] = text_mask("AM", 16, LAYOUT["am_pm"], "START", AM_PM_SHADOW_OFFSETS)
 
     def load_alpha(name: str) -> np.ndarray:

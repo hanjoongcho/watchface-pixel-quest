@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.3 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.5 §3)
 
     python3 tools/generate_guide.py
 
@@ -155,7 +155,8 @@ def build_guide() -> Image.Image:
     ax_, ay_, aw_, ah_ = gw.LAYOUT["am_pm"]
     outline_box(gw.LAYOUT["time"], HUD_COLORS["time"],
                 f"TIME {tx_},{ty_} {tw_}×{th_} {gw.TIME_SIZE}px")
-    outline_box(gw.LAYOUT["date"], HUD_COLORS["date"], f"DATE {dx_},{dy_} {dw_}×{dh_}")
+    outline_box(gw.LAYOUT["date"], HUD_COLORS["date"],
+                f"DATE {dx_},{dy_} {dw_}×{dh_} {gw.DATE_SIZE}px")
     outline_box(gw.LAYOUT["am_pm"], HUD_COLORS["am_pm"], f"AM/PM {ax_},{ay_}")
     outline_box(gw.LAYOUT["steps"], HUD_COLORS["steps"], "STEPS 87,334 200×40")
     outline_box(gw.LAYOUT["heart_icon"], HUD_COLORS["heart_icon"])
@@ -176,7 +177,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.3 · 450×450", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.5 · 450×450", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)

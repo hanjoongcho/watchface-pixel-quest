@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.3).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.5).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.3)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.5)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
   레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
   → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
@@ -585,141 +585,67 @@
         </PartText>
       </Compare>
     </Condition>
-    <!-- 10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래, ko/en 표기, 4방향(#cc0b1020, ±2px) 그림자 PartText 4장 -->
+    <!-- 10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래 26px, date_format 문자열 리소스(영어 'Dec 23, Wed' / 한국어 '12월 23일 (수)')로 기기 언어 자동 표기, 4방향(#cc0b1020, ±2px) 그림자 PartText 4장 -->
     <Condition>
       <Expressions>
         <Expression name="show_date_on"><![CDATA[[CONFIGURATION.show_date]]]></Expression>
       </Expressions>
       <Compare expression="show_date_on">
-        <Condition>
-          <Expressions>
-            <Expression name="lang_ko"><![CDATA[[LANGUAGE_CODE] == "ko"]]></Expression>
-          </Expressions>
-          <Compare expression="lang_ko">
-            <PartText x="138" y="138" width="170" height="26" name="date_ko_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="ko_KR" />
-            </PartText>
-            <PartText x="142" y="138" width="170" height="26" name="date_ko_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="ko_KR" />
-            </PartText>
-            <PartText x="140" y="136" width="170" height="26" name="date_ko_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="ko_KR" />
-            </PartText>
-            <PartText x="140" y="140" width="170" height="26" name="date_ko_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="ko_KR" />
-            </PartText>
-            <PartText x="140" y="138" width="170" height="26" name="date_ko">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#ffffffff">
-                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="ko_KR" />
-            </PartText>
-          </Compare>
-          <Default>
-            <PartText x="138" y="138" width="170" height="26" name="date_en_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="en_US" />
-            </PartText>
-            <PartText x="142" y="138" width="170" height="26" name="date_en_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="en_US" />
-            </PartText>
-            <PartText x="140" y="136" width="170" height="26" name="date_en_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="en_US" />
-            </PartText>
-            <PartText x="140" y="140" width="170" height="26" name="date_en_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#cc0b1020">
-                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="en_US" />
-            </PartText>
-            <PartText x="140" y="138" width="170" height="26" name="date_en">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="pixel_quest" size="18" color="#ffffffff">
-                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
-                    <Parameter expression="[DAY]" />
-                    <Parameter expression="[DAY_OF_WEEK_S]" />
-                  </Template>
-                </Font>
-              </Text>
-              <Localization locales="en_US" />
-            </PartText>
-          </Default>
-        </Condition>
+        <PartText x="103" y="134" width="240" height="34" name="date_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="26" color="#cc0b1020">
+              <Template>date_format<Parameter expression="[MONTH_S]" />
+                <Parameter expression="[DAY]" />
+                <Parameter expression="[DAY_OF_WEEK_S]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="107" y="134" width="240" height="34" name="date_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="26" color="#cc0b1020">
+              <Template>date_format<Parameter expression="[MONTH_S]" />
+                <Parameter expression="[DAY]" />
+                <Parameter expression="[DAY_OF_WEEK_S]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="132" width="240" height="34" name="date_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="26" color="#cc0b1020">
+              <Template>date_format<Parameter expression="[MONTH_S]" />
+                <Parameter expression="[DAY]" />
+                <Parameter expression="[DAY_OF_WEEK_S]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="136" width="240" height="34" name="date_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="26" color="#cc0b1020">
+              <Template>date_format<Parameter expression="[MONTH_S]" />
+                <Parameter expression="[DAY]" />
+                <Parameter expression="[DAY_OF_WEEK_S]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="134" width="240" height="34" name="date">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="26" color="#ffffffff">
+              <Template>date_format<Parameter expression="[MONTH_S]" />
+                <Parameter expression="[DAY]" />
+                <Parameter expression="[DAY_OF_WEEK_S]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
       </Compare>
     </Condition>
     <!-- 11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음), (+2,+2) 그림자 PartText 1장 -->
