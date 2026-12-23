@@ -1,0 +1,136 @@
+**한국어** | [English](README.md) | [사양서](SPEC.md)
+
+# 🎮 Pixel Quest — 워치페이스 하나, 여섯 개의 픽셀 세계
+
+[![GitHub Release](https://img.shields.io/github/v/release/hanjoongcho/watchface-pixel-quest?sort=semver&label=release)](https://github.com/hanjoongcho/watchface-pixel-quest/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](./LICENSE)
+[![Spec](https://img.shields.io/badge/docs-SPEC-blue)](./SPEC.md)
+
+**갤럭시 워치 7**을 위한 레트로 픽셀 RPG 워치페이스입니다. **맵 스킨 여섯 가지** — **숲 마을**, **해변 등대**, **설산 오두막**, **사막 오아시스**, **우주 기지**, **벚꽃 마을** — 를 워치의 **꾸미기(Customize)** 에서 고릅니다. **Wear OS 5 이상**을 위한 **Watch Face Format(WFF) v2**로 만들었고, 그림은 워치가 직접 그립니다. APK 안에는 XML과 픽셀 아트 맵 여섯 장, 캐릭터 프레임, 아이콘, 폰트 하나가 전부이고 실행 코드는 없습니다. 오늘의 목표 걸음수가 여정이 됩니다. 어느 맵에서든 캐릭터가 같은 길을 따라 좌하단 출발지에서 우상단 도착지로 걸어가고, 세 개의 체크포인트 깃발을 지나 100%에서는 폭죽과 함께 도착합니다. 하늘은 새벽·낮·노을·밤 네 단계로 시간에 따라 바뀌고 맵은 그대로 남습니다. 화면에는 시간, 걸음수와 목표, 심박수, 진행바가 있고, AOD에서는 어두운 시계와 점선 길, 실루엣, 진행률만 남습니다.
+
+현재 버전은 **0.1.1** (`versionCode 2`)입니다.
+
+<p align="center">
+  <img src="docs/images/preview-forest-watch.png" width="320" alt="Pixel Quest — 숲 마을 17:20 노을, 50%, 심박수 72, 갤럭시 워치 7">
+</p>
+
+## 여섯 개의 맵
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-forest.png" width="240" alt="숲 마을 — 08:16 낮"><br>
+      <sub><b>숲 마을</b> · 08:16 낮 · 50%</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-beach.png" width="240" alt="해변 등대 — 06:20 새벽"><br>
+      <sub><b>해변 등대</b> · 06:20 새벽 · 25%</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-snow.png" width="240" alt="설산 오두막 — 21:30 밤"><br>
+      <sub><b>설산 오두막</b> · 21:30 밤 · 75%</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-desert.png" width="240" alt="사막 오아시스 — 18:10 노을"><br>
+      <sub><b>사막 오아시스</b> · 18:10 노을 · 90% · 달리기</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-space.png" width="240" alt="우주 기지 — 23:10 밤"><br>
+      <sub><b>우주 기지</b> · 23:10 밤 · 40%</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-blossom.png" width="240" alt="벚꽃 마을 — 12:30 낮"><br>
+      <sub><b>벚꽃 마을</b> · 12:30 낮 · 100%</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3">
+      <img src="docs/images/preview-aod-watch.png" width="240" alt="Pixel Quest AOD — 17:20, 50%"><br>
+      <sub><b>AOD (앰비언트)</b> · 17:20 · 50%</sub>
+    </td>
+  </tr>
+</table>
+
+- **숲 마을** (`0`, 기본) — 초록 언덕, 개울 위 나무다리, 길 끝의 빨간 지붕 오두막.
+- **해변 등대** (`1`) — 모래사장, 나무 부두, 길을 지키는 빨간 줄무늬 등대.
+- **설산 오두막** (`2`) — 눈 덮인 소나무, 얼어붙은 연못, 창문 불빛이 켜진 통나무집.
+- **사막 오아시스** (`3`) — 선인장, 오아시스 물가의 야자수, 천막 캠프.
+- **우주 기지** (`4`) — 수정이 솟은 보라색 지형, 로켓 착륙장, 돔 기지. 시간에 따라 별 밝기와 행성 빛만 바뀝니다.
+- **벚꽃 마을** (`5`) — 분홍 벚나무, 연못, 기와지붕 집.
+
+여섯 맵 모두 같은 길, 체크포인트 깃발, 도착지를 공유하고 지형과 색, 도착 건물만 다릅니다.
+
+## 핵심 특징
+
+- **걸음수로 걷는 여정** — 목표에 다가갈수록 캐릭터가 `0%`(하단 HUD 바로 위)에서 `100%`(도착 건물 문 앞)까지 길을 따라 이동하고, 진행바가 함께 차면서 아래에 반올림한 진행률이 표시됩니다.
+- **캐릭터 상태** — 걷기 6fps, 심박수 120 이상일 때 달리기 10fps, 100%에서 폭죽과 축하 애니메이션, AOD에서는 정지 실루엣.
+- **하늘 4단계** — 새벽 05:30–07:29, 낮 07:30–16:29, 노을 16:30–19:29, 밤 19:30–05:29. 태양(05:30–19:30)과 달(19:30–05:30)은 시계 숫자와 깃발을 피한 궤도를 돕니다.
+- **체크포인트** — 25% · 50% · 75%에서 깃발이 켜지고, 100%에서 도착 깃발과 폭죽, 축하 애니메이션이 나타납니다.
+- **HUD** — 상단 중앙에는 시간만 표시하고(기기의 12/24시간 설정을 따릅니다), 하단 RPG 상태 바 왼쪽에는 `5,000 / 10,000`, 오른쪽에는 하트와 `72`(또는 `--`)가 놓입니다. 하트 색이 심박 구간을 나타냅니다: 파랑 1–59, 초록 60–99, 노랑 100–119, 빨강 120 이상, 측정 불가면 회색.
+- **AOD(앰비언트 모드)** — 검은 바탕에 점선 길, 정지 실루엣, 도착 깃발, 어두운 시간과 진행률만 남습니다. 켜진 픽셀 15% 이하를 목표로 합니다.
+- **언어** — 한국어·영어 시계 문자열과 TalkBack 설명.
+- **v1에서 넣지 않는 것** — 컴플리케이션 슬롯, 날씨, 알림, 진동, 별도 컴패니언 앱, 날짜별 기록.
+
+## 사용자 설정
+
+워치의 **꾸미기(Customize)** 에서 다음 순서로 고릅니다:
+
+| 설정 | 선택지 | 기본값 |
+| --- | --- | --- |
+| 맵 스킨 | 숲 마을, 해변 등대, 설산 오두막, 사막 오아시스, 우주 기지, 벚꽃 마을 | 숲 마을 (`0`) |
+| 목표 걸음수 | 시스템 목표 (`[STEP_GOAL]`) 또는 3,000 / 4,000 / 5,000 / 6,000 / 7,000 / 8,000 / 9,000 / 10,000 / 12,000 / 15,000 / 20,000보 | 시스템 목표 (`0`) |
+| 심박수 표시 | 켜기 / 끄기 | 켜기 |
+| 날짜 표시 | 켜기 / 끄기 | 끄기 |
+
+## 다운로드
+
+[![Download APK](https://img.shields.io/badge/Download-APK-FF6B35)](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)
+
+- 최신 APK는 [GitHub Releases](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)의 [`watchface-pixel-quest-0.1.1.apk`](https://github.com/hanjoongcho/watchface-pixel-quest/releases/download/v0.1.1/watchface-pixel-quest-0.1.1.apk)(1.89 MiB)입니다. 최신 릴리스는 [v0.1.1](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.1)이고, 첫 정식 서명 릴리스이기도 합니다.
+- 릴리스는 SemVer `v*` 태그로 배포합니다. 태그를 푸시하면 GitHub Actions가 서명된 릴리스 APK를 빌드해 GitHub Release에 첨부하고, **Actions → Release APK → Run workflow**로 직접 실행할 수도 있습니다.
+- 필요한 것: 갤럭시 워치 7, 또는 **Wear OS 5 이상** 아무 워치 (WFF 버전 2, `minSdk 34`).
+
+## 워치에 설치하기
+
+1. **워치에서**: `설정 → 워치 정보 → 소프트웨어 정보`에서 **소프트웨어 버전**을 다섯 번 탭한 뒤, `설정 → 개발자 옵션 → 무선 디버깅`을 켜고 **새 기기와 페어링**(코드가 나오는 화면은 열어 둡니다).
+2. **같은 Wi-Fi의 PC에서**:
+
+   ```bash
+   adb pair 192.168.0.42:37251      # 페어링 IP:포트, 이어서 6자리 코드 입력
+   adb connect 192.168.0.42:40001   # 무선 디버깅 화면의 IP:포트
+   adb install -r watchface-pixel-quest-0.1.1.apk
+   ```
+
+3. **워치에서**: 현재 워치페이스를 길게 누르고 끝까지 스와이프 → **워치페이스 추가** → **Pixel Quest**를 고른 뒤, **꾸미기**에서 맵·목표 걸음수·심박수·날짜를 정합니다.
+
+폰만 있을 때의 설치 방법(무선 ADB 앱 또는 워치의 **다운로드됨** 목록), 페어링 포트와 연결 포트의 차이, 업데이트까지 같은 방식이며 Octocat의 [워치 설치 가이드](https://github.com/hanjoongcho/watchface-octocat/wiki/워치-설치-가이드)에 정리되어 있습니다.
+
+## 문서
+
+자세한 내용은 [`SPEC.md`](SPEC.md)(한국어, 제작 사양서 정본)와 `design/`·`docs/` 폴더에 있습니다: 모든 좌표·색·에셋 크기, WFF v2 XML과 포맷 규칙, 검사 도구, 제작 가이드. 이 README는 소개와 다운로드·설치만 담습니다.
+
+| 페이지 | 내용 |
+| --- | --- |
+| [`SPEC.md`](SPEC.md) | 제품 결정, px 크기를 담은 450 × 450 레이아웃, 맵 6종, 하늘 4단계와 천체 궤도, 캐릭터 상태와 경로, 목표 걸음수 공식과 체크포인트, 심박 구간, 사용자 설정, 레이어, 에셋, AOD, 메모리, 접근성, 라이선스, QA 매트릭스 |
+| [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | 원형 베젤(r = 225)과 안전 원(r = 215) 위에 그린 v1.2 좌표 가이드 |
+| [`tools/`](tools/) | `generate_watchface.py`(`res/raw/watchface.xml` 생성·검증), `generate_guide.py`, `check_assets.py` |
+| [`LICENSES/`](LICENSES/README.md) | 폰트·아이콘·라이브러리 라이선스 — 현재 GNU Unifont(OFL 1.1)이고 제3자 에셋은 없음 |
+
+## 직접 빌드하기
+
+```bash
+python3 tools/generate_watchface.py     # res/raw/watchface.xml 다시 생성 — XML 직접 수정 금지
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Gradle 빌드에는 JDK 17과 Android SDK `platforms;android-35`가 필요합니다.
+
+## 크레딧
+
+- **폰트:** GNU Unifont 15.1.01, SIL Open Font License 1.1 / GPLv2+ with font embedding exception — [`LICENSES/OFL-1.1-Unifont.txt`](LICENSES/OFL-1.1-Unifont.txt). APK의 사본은 워치페이스가 쓰는 글자만 남겨 서브셋했습니다.
+- **픽셀 아트:** 맵, 캐릭터 프레임, HUD 아이콘, 태양, 달, 깃발, 폭죽, AOD 실루엣은 모두 이 저장소를 위해 새로 그린 오리지널 아트입니다 — 제3자 에셋 없음.
+- **개인정보:** 개인정보를 수집하지 않습니다. 걸음수와 심박수는 기기 안에서 표시 목적으로만 사용합니다.
+- **코드와 XML:** 이 저장소와 같은 GPL-3.0.
