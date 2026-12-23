@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.5 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.6 §3)
 
     python3 tools/generate_guide.py
 
 design/guides/guide_450x450.png 를 만든다. 레이아웃 좌표는 tools/generate_watchface.py 의
 LAYOUT · EXTRA_BOXES · WAYPOINTS 를 그대로 가져오므로, 가이드와 watchface.xml 은
-항상 같은 v1.3 좌표를 쓴다.
+항상 같은 v1.6 좌표를 쓴다.
 
 그리는 내용:
   · 원형 베젤 r=225(흰 원), 안전 여유 10px 선 r=215(노란 원)
   · 하늘 4밴드 경계(70/60/55/55)와 격자 50px
-  · HUD·진행바 박스와 배지 필(§3 v1.3), 천체, 체크포인트 깃발, 도착지, 캐릭터 경로와 50% 캐릭터
+  · HUD·진행바 박스와 배지 필(§3 v1.6), 상단 <Arc> 배터리 게이지·% 숫자, 알림 말풍선 경로
+  · 천체, 체크포인트 깃발, 도착지, 캐릭터 경로와 50% 캐릭터
   · 끝으로 원형 안전 여유를 수학적으로 다시 계산해 출력한다(0px 잘림 확인).
 """
 
@@ -82,6 +83,13 @@ def build_guide() -> Image.Image:
     fill_box(gw.EXTRA_BOXES["confetti"], "#FF78FF", 46)
     for key in ("hud_badge_row", "hud_badge_pct"):
         fill_box(gw.EXTRA_BOXES[key], "#0F172A", 120)
+    fill_box(gw.BATTERY_PCT_BOX, "#4ADE80", 70)
+    bubble_boxes = []
+    for pct, fx, fy in gw.WAYPOINTS:
+        if pct in (0, 50, 100):
+            box = (fx + gw.BUBBLE_DX, fy + gw.BUBBLE_DY, gw.BUBBLE_W, gw.BUBBLE_H)
+            bubble_boxes.append((pct, box))
+            fill_box(box, "#FDE047", 80)
     for key in ("time", "date", "steps", "heart_icon", "heart_rate", "shoe_icon",
                 "progress_bg", "progress_fill", "finish_flag", "progress_text", "am_pm"):
         fill_box(gw.LAYOUT[key], HUD_COLORS[key], 60)
@@ -170,6 +178,22 @@ def build_guide() -> Image.Image:
     outline_box(gw.LAYOUT["finish_flag"], HUD_COLORS["finish_flag"], "314,380", label_pos=(300, 405))
     outline_box(gw.LAYOUT["progress_text"], HUD_COLORS["progress_text"], "50% 190,409 70×24")
 
+    # v1.6 상단 <Arc> 배터리 게이지 — 중심(225,225) ±33°, 트랙 R203.5 9px / 테두리 R204 14px
+    cx_ = cy_ = gw.CENTER
+    for radius, color, width in ((gw.BATTERY_TRACK_R, "#58CBD5E1", 2),
+                                 (gw.BATTERY_BORDER_R, "#960B1020", 1)):
+        draw.arc([cx_ - radius, cy_ - radius, cx_ + radius, cy_ + radius],
+                 -gw.BATTERY_ARC_HALF - 90, gw.BATTERY_ARC_HALF - 90,
+                 fill=rgba(color, 220), width=width)
+    draw.text((150, 16), "BATTERY ARC ±33° R203.5 9px (border R204 14px)", font=font_small,
+              fill=(255, 255, 255, 240))
+    bx_, by_, bw_, bh_ = gw.BATTERY_PCT_BOX
+    outline_box(gw.BATTERY_PCT_BOX, "#4ADE80", f"BAT % 18px {bx_},{by_} {bw_}×{bh_}")
+
+    # v1.6 알림 말풍선 — (FOOT_X-14, FOOT_Y-86, 28×22), 0% · 50% · 100% 자리
+    for pct, box in bubble_boxes:
+        outline_box(box, "#FDE047", f"BUBBLE {pct}% 28×22", label_pos=(box[0] + 2, box[1] + 2))
+
     # 안전 여유 원(r=215)과 베젤(r=225)
     cx = cy = gw.CENTER
     safe_r = gw.BEZEL_RADIUS - gw.MIN_SAFE_MARGIN
@@ -177,7 +201,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.5 · 450×450", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.6 · 450×450", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)

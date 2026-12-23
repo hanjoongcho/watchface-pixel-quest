@@ -2,7 +2,7 @@
 <!--
   Pixel Quest 워치페이스 리소스 (한국어).
   watchface.xml의 displayName · screenReaderText · ScreenReader stringId가 가리키는 이름들이다.
-  (SPEC v1.5 §10·§15)
+  (SPEC v1.6 §10·§15)
 -->
 <resources>
     <string name="watch_face_name">Pixel Quest</string>
@@ -45,4 +45,6 @@
     <string name="sr_heart_rate">심박수 %s</string>
     <string name="sr_heart_rate_none">심박수 측정 불가</string>
     <string name="sr_progress">진행률 %s퍼센트</string>
+    <string name="sr_battery">배터리 %s퍼센트</string>
+    <string name="sr_notifications">안 읽은 알림 %s개</string>
 </resources>

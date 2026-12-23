@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.5)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.6)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
     python3 tools/generate_watchface.py --schema path/to/watchface.xsd   # WFF v2 XSD 검증 포함
 
 이 스크립트가 하는 일:
-  1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH)를
-     실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.5 레이아웃(§3, B안 v2 HUD · 날짜 26px·다국어)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
+  1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH,
+     BUBBLE_X, BUBBLE_Y)를 실제 WFF 표현식으로 펼친다.
+  2. SPEC v1.6 레이아웃(§3, B안 v2 HUD · 날짜 26px·다국어 · 상단 <Arc> 배터리 게이지 ·
+     캐릭터 머리 위 알림 말풍선)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
      - 4단계 하늘 밴드 + 천체(태양·달·구름·별)
      - 맵 6종 ListConfiguration / 목표 걸음수 12종 ListConfiguration
      - show_heart_rate·show_date BooleanConfiguration(표현식 사용)
@@ -18,6 +19,8 @@
      - 상단 시간(PartText 12/24시간 분기, 68px)·AM/PM·날짜(26px, date_format 리소스로 한/영 자동, 4방향 그림자 PartText), 반투명 HUD 배지 필,
        하단 RPG 상태 바(걸음수·심박수, +2,+2 그림자 1장), 진행바·진행률 — <Font>의 <Outline>/<Shadow>
        대신 별도 그림자 PartText 레이어(0.1.2 Wear OS 5 중복 렌더링 버그 회피)
+     - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + % 숫자 18px, AOD 숨김)
+     - 캐릭터 머리 위 알림 말풍선(Condition [UNREAD_NOTIFICATION_COUNT] > 0, FOOT_X-14/FOOT_Y-86 동행, AOD 숨김)
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -171,6 +174,28 @@ AM_PM_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
 HUD_SHADOW_OFFSETS = (("se", 2, 2),)
 PCT_SHADOW_OFFSETS = (("se", 1, 1),)
 
+# v1.6 · 상단 <Arc> 배터리 게이지 (B안) — SPEC §3·§11
+BATTERY_ARC_HALF = 33             # ±33° (10시 54분~1시 6분)
+BATTERY_TRACK_R = 203.5           # 트랙·채움 스트로크 중심선 반지름 → width=height=407
+BATTERY_TRACK_W = 9
+BATTERY_BORDER_R = 204            # 어두운 테두리 중심선 반지름 → width=height=408
+BATTERY_BORDER_W = 14
+COLOR_BATTERY_BORDER = "#960b1020"   # #0B1020 · 59% (150/255)
+COLOR_BATTERY_TRACK = "#58cbd5e1"    # #CBD5E1 · 35% (88/255)
+COLOR_BATTERY_LOW = "#fff87171"      # ≤20% #F87171
+COLOR_BATTERY_MID = "#fffacc15"      # 21~50% #FACC15
+COLOR_BATTERY_HIGH = "#ff4ade80"     # 51~100% #4ADE80
+BATTERY_PCT_BOX = (90, 64, 48, 22)   # 좌측 아크 끝 아래, 중심 x 114
+BATTERY_PCT_SIZE = 18
+BATTERY_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
+
+# v1.6 · 캐릭터 머리 위 알림 말풍선 — SPEC §3·§11
+BUBBLE_W, BUBBLE_H = 28, 22
+BUBBLE_COUNT_BOX = (0, 0, BUBBLE_W, 18)
+BUBBLE_COUNT_SIZE = 16
+COLOR_BUBBLE_INK = "#ff12161d"
+BUBBLE_DX, BUBBLE_DY = -14, -86    # 말풍선 박스 좌상단 = (FOOT_X - 14, FOOT_Y - 86)
+
 # ---------------------------------------------------------------------------
 # SPEC §7·§8 매크로 → WFF 표현식
 # ---------------------------------------------------------------------------
@@ -276,6 +301,22 @@ def expr_character_y() -> str:
 def expr_progress_width() -> str:
     """SPEC §8 PROGRESS_WIDTH = 148 * P / 100 (v1.1 진행바 내부 최대 너비 148)."""
     return f"148 * ({expr_p()}) / 100"
+
+
+def expr_bubble_x() -> str:
+    """SPEC §8 BUBBLE_X = FOOT_X - 14 (v1.6 알림 말풍선이 캐릭터와 함께 이동)."""
+    return f"(({expr_foot_x()}) - {abs(BUBBLE_DX)})"
+
+
+def expr_bubble_y() -> str:
+    """SPEC §8 BUBBLE_Y = FOOT_Y - 86 (말풍선 꼬리 끝이 머리 꼭대기 위에 온다)."""
+    return f"(({expr_foot_y()}) - {abs(BUBBLE_DY)})"
+
+
+def expr_battery_end_angle() -> str:
+    """v1.6 상단 <Arc> 배터리 채움 endAngle = -33 + 66 * clamp([BATTERY_PERCENT], 0, 100) / 100."""
+    return (f"-{BATTERY_ARC_HALF} + {2 * BATTERY_ARC_HALF} * "
+            f"clamp([BATTERY_PERCENT], 0, 100) / 100.0")
 
 
 # ---------------------------------------------------------------------------
@@ -816,6 +857,91 @@ def build_progress(scene: ET.Element) -> None:
               amb_alpha=255, alpha=0)
 
 
+def build_battery_gauge(scene: ET.Element) -> None:
+    """13. 상단 <Arc> 배터리 게이지 (v1.6 B안) — SPEC §3·§11.
+
+    중심 (225, 225), ±33°(10시 54분~1시 6분). 어두운 테두리(R204 · 14px #960b1020)와
+    트랙(R203.5 · 9px #58cbd5e1) 위에 배터리 잔량만큼 채움 아크(R203.5 · 9px,
+    <Transform target="endAngle">)를 얹는다. 채움과 % 숫자는 같은 3단계 색
+    (≤20% #F87171 · 21~50% #FACC15 · 51~100% #4ADE80)이고, AOD에서는 전부 숨긴다.
+    % 숫자는 18px, 박스 (90, 64, 48 × 22) CENTER, #cc0b1020 4방향 ±1px 그림자 PartText 4장.
+    """
+    comment(scene, "13. 상단 <Arc> 배터리 게이지 (v1.6 B안) — 중심 225,225 ±33°, "
+                   "테두리 R204·14px #960b1020 / 트랙 R203.5·9px #58cbd5e1 / "
+                   "채움 3단계(#F87171≤20 · #FACC15 21~50 · #4ADE80 51~100), 왼쪽 % 18px, AOD 숨김")
+
+    base = tag(scene, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS,
+               name="battery_arc_base")
+    variant_ambient(base, 0)
+    border = tag(base, "Arc", centerX=CENTER, centerY=CENTER,
+                 width=int(BATTERY_BORDER_R * 2), height=int(BATTERY_BORDER_R * 2),
+                 startAngle=-BATTERY_ARC_HALF, endAngle=BATTERY_ARC_HALF)
+    tag(border, "Stroke", color=COLOR_BATTERY_BORDER, thickness=BATTERY_BORDER_W,
+        cap="ROUND")
+    track = tag(base, "Arc", centerX=CENTER, centerY=CENTER,
+                width=int(BATTERY_TRACK_R * 2), height=int(BATTERY_TRACK_R * 2),
+                startAngle=-BATTERY_ARC_HALF, endAngle=BATTERY_ARC_HALF)
+    tag(track, "Stroke", color=COLOR_BATTERY_TRACK, thickness=BATTERY_TRACK_W, cap="ROUND")
+
+    def tier(key: str, color: str):
+        def draw(parent: ET.Element) -> None:
+            fill = tag(parent, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS,
+                       name=f"battery_arc_fill_{key}")
+            variant_ambient(fill, 0)
+            arc = tag(fill, "Arc", centerX=CENTER, centerY=CENTER,
+                      width=int(BATTERY_TRACK_R * 2), height=int(BATTERY_TRACK_R * 2),
+                      startAngle=-BATTERY_ARC_HALF, endAngle=-BATTERY_ARC_HALF)
+            move = tag(arc, "Transform", target="endAngle", value=expr_battery_end_angle())
+            tag(move, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
+            tag(arc, "Stroke", color=color, thickness=BATTERY_TRACK_W, cap="ROUND")
+
+            outlined_part_text(parent, f"battery_pct_{key}", BATTERY_PCT_BOX, align="CENTER",
+                               size=BATTERY_PCT_SIZE, color=color, template="%d%%",
+                               params=["[BATTERY_PERCENT]"], shadow_offsets=BATTERY_SHADOW_OFFSETS,
+                               sr=("sr_battery", ["[BATTERY_PERCENT]"]))
+        return draw
+
+    condition(scene,
+              [("battery_low", "[BATTERY_PERCENT] <= 20"),
+               ("battery_mid", "[BATTERY_PERCENT] > 20 && [BATTERY_PERCENT] <= 50")],
+              [("battery_low", tier("low", COLOR_BATTERY_LOW)),
+               ("battery_mid", tier("mid", COLOR_BATTERY_MID))],
+              default=tier("high", COLOR_BATTERY_HIGH))
+
+
+def build_notification_bubble(scene: ET.Element) -> None:
+    """14. 캐릭터 머리 위 미니 픽셀 알림 말풍선 (v1.6) — SPEC §3·§11.
+
+    Condition [UNREAD_NOTIFICATION_COUNT] > 0 안에만 두고 Default는 없다 — 0개면 완전히 숨는다.
+    Group 초기 박스 (189, 264, 28×22)에 <Transform target="x"> FOOT_X - 14 / <Transform target="y">
+    FOOT_Y - 86(캐릭터와 같은 0.6초 EASE_IN_OUT · 15fps)을 붙여 캐릭터 머리 위를 따라다닌다.
+    말풍선 안 숫자는 16px #12161D CENTER, 그림자 없음. AOD에서는 숨기고 scene 최상단에 둔다.
+    """
+    comment(scene, "14. 캐릭터 머리 위 알림 말풍선 (v1.6) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, "
+                   "Group (189, 264, 28×22) + Transform x=FOOT_X-14 / y=FOOT_Y-86 (0.6초 EASE_IN_OUT 15fps), "
+                   "숫자 16px #12161D, AOD 숨김, 최상단 레이어")
+    cond = tag(scene, "Condition")
+    exprs = tag(cond, "Expressions")
+    expr_el(exprs, "has_unread_notifications", "[UNREAD_NOTIFICATION_COUNT] > 0")
+    cmp_ = tag(cond, "Compare", expression="has_unread_notifications")
+
+    base_x = WAYPOINTS[0][1] + BUBBLE_DX    # 203 - 14 = 189
+    base_y = WAYPOINTS[0][2] + BUBBLE_DY    # 350 - 86 = 264
+    group = tag(cmp_, "Group", name="notification_bubble", x=base_x, y=base_y,
+                width=BUBBLE_W, height=BUBBLE_H)
+    variant_ambient(group, 0)
+    move_x = tag(group, "Transform", target="x", value=expr_bubble_x())
+    tag(move_x, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
+    move_y = tag(group, "Transform", target="y", value=expr_bubble_y())
+    tag(move_y, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
+
+    part_image(group, "bubble_icon", (0, 0, BUBBLE_W, BUBBLE_H), "bubble_notification")
+    part_text(group, "notification_count", BUBBLE_COUNT_BOX, align="CENTER",
+              size=BUBBLE_COUNT_SIZE, color=COLOR_BUBBLE_INK, template="%d",
+              params=["[UNREAD_NOTIFICATION_COUNT]"], amb_alpha=0,
+              sr=("sr_notifications", ["[UNREAD_NOTIFICATION_COUNT]"]))
+
+
 def build_watchface() -> ET.Element:
     wf = ET.Element("WatchFace", {"width": str(CANVAS), "height": str(CANVAS),
                                   "clipShape": "CIRCLE"})
@@ -836,6 +962,8 @@ def build_watchface() -> ET.Element:
     build_steps(scene)
     build_heart_rate(scene)
     build_progress(scene)
+    build_battery_gauge(scene)
+    build_notification_bubble(scene)
     return wf
 
 
@@ -844,14 +972,15 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.5).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.6).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.5)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.6)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
   레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
   → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
-  → HUD 외곽선·그림자 텍스트 → 진행바·진행률 → AOD 텍스트.
+  → HUD 외곽선·그림자 텍스트 → 진행바·진행률 → AOD 텍스트
+  → 상단 <Arc> 배터리 게이지 → 캐릭터 머리 위 알림 말풍선.
 -->
 
 """
@@ -882,16 +1011,32 @@ def bezel_margin(box) -> tuple[float, tuple[float, float, float]]:
 
 
 def safety_boxes() -> list[tuple[str, tuple]]:
-    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 천체 궤도."""
+    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 천체 궤도 + 알림 말풍선."""
     boxes = [(f"§3 {name}", LAYOUT[name]) for name in LAYOUT]
     boxes += [(f"scene {name}", box) for name, box in EXTRA_BOXES.items()]
+    boxes.append(("§3 battery_pct", BATTERY_PCT_BOX))
     for percent, fx, fy in WAYPOINTS:
         boxes.append((f"character {percent}%",
                       (fx - CHARACTER_W // 2, fy - CHARACTER_H, CHARACTER_W, CHARACTER_H)))
+        boxes.append((f"bubble {percent}%",
+                      (fx + BUBBLE_DX, fy + BUBBLE_DY, BUBBLE_W, BUBBLE_H)))
     for label, orbit in (("sun", SUN_ORBIT), ("moon", MOON_ORBIT)):
         for minute, ox, oy in orbit:
             boxes.append((f"celestial {label} {minute // 60:02d}:{minute % 60:02d}", (ox, oy, 36, 36)))
     return boxes
+
+
+def verify_battery_arc() -> list[str]:
+    """v1.6 상단 <Arc> 배터리 게이지의 바깥 반지름이 원형 안전 한계(베젤 - 10px) 안인지 확인한다."""
+    problems: list[str] = []
+    for label, radius, thickness in (("테두리", BATTERY_BORDER_R, BATTERY_BORDER_W),
+                                     ("트랙·채움", BATTERY_TRACK_R, BATTERY_TRACK_W)):
+        outer = radius + thickness / 2
+        margin = BEZEL_RADIUS - outer
+        if margin < MIN_SAFE_MARGIN:
+            problems.append(f"배터리 아크 {label} 바깥 반지름 {outer:.1f} — 베젤 여유 {margin:.2f}px "
+                            f"(최소 {MIN_SAFE_MARGIN:.0f}px 미달)")
+    return problems
 
 
 def circular_safety_report() -> tuple[list[tuple[str, float, tuple]], list[str]]:
@@ -1000,7 +1145,9 @@ def verify_text_layout() -> tuple[list[str], dict]:
             ("AM", 16, LAYOUT["am_pm"], "START"),
             ("20,000 / 20,000", 26, LAYOUT["steps"], "START"),
             ("100", 26, LAYOUT["heart_rate"], "START"),
-            ("100%", 20, LAYOUT["progress_text"], "CENTER")):
+            ("100%", 20, LAYOUT["progress_text"], "CENTER"),
+            ("100%", BATTERY_PCT_SIZE, BATTERY_PCT_BOX, "CENTER"),
+            ("999", BUBBLE_COUNT_SIZE, (0, 0, BUBBLE_W, BUBBLE_COUNT_BOX[3]), "CENTER")):
         _bbox, advance = _text_ink_rect(text, size, box, align)
         if advance > box[2] + 1e-6:
             problems.append(f"{text!r} advance {advance:.1f}px > 상자 폭 {box[2]}px — 잘림")
@@ -1140,6 +1287,9 @@ def main() -> int:
     font_effect_problems = verify_no_font_effects(xml_text)
     for problem in font_effect_problems:
         print(f"글꼴 효과 검증 실패: {problem}", file=sys.stderr)
+    battery_problems = verify_battery_arc()
+    for problem in battery_problems:
+        print(f"배터리 아크 검증 실패: {problem}", file=sys.stderr)
     text_problems, text_info = verify_text_layout()
     for problem in text_problems:
         print(f"텍스트 레이아웃 검증 실패: {problem}", file=sys.stderr)
@@ -1148,7 +1298,7 @@ def main() -> int:
     for failure in failures:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 
-    if failures or macro_problems or font_effect_problems or text_problems:
+    if failures or macro_problems or font_effect_problems or battery_problems or text_problems:
         return 1
 
     # 4) 파일 쓰기
