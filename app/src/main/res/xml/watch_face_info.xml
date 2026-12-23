@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Watch face metadata. The runtime reads this file from res/xml/watch_face_info.xml.
+
+  Editable is true because the face has four user configurations in res/raw/watchface.xml
+  (map, step_goal, show_heart_rate, show_date). Without it the favorites list hides the
+  edit button and the user settings are out of reach.
+
+  Category is deliberately left out: categories are defined by each watch manufacturer,
+  and the default is the safe choice for a side-loaded fan watch face.
+-->
+<WatchFaceInfo>
+    <Preview value="@drawable/preview" />
+    <AvailableInRetail value="false" />
+    <Editable value="true" />
+    <MultipleInstancesAllowed value="true" />
+</WatchFaceInfo>

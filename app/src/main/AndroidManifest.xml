@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스.
+
+  Watch Face Format 번들은 코드가 없는 리소스 전용이다: Activity도 Service도 없고,
+  시스템의 워치페이스 런타임이 res/raw/watchface.xml을 읽어 그린다.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <!-- hasCode must stay false for the Watch Face Format -->
+    <application
+        android:label="@string/watch_face_name"
+        android:hasCode="false"
+        tools:ignore="MissingApplicationIcon">
+
+        <!-- Lets the watch install and use this face without a paired phone app -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <!-- Watch Face Format version 2 = Wear OS 5 (Galaxy Watch 7 and later) -->
+        <property
+            android:name="com.google.wear.watchface.format.version"
+            android:value="2" />
+
+        <!-- Legacy preview hooks, used by launchers that predate watch_face_info.xml -->
+        <meta-data
+            android:name="com.google.android.wearable.watchface.preview"
+            android:resource="@drawable/preview" />
+        <meta-data
+            android:name="com.google.android.wearable.watchface.preview_circular"
+            android:resource="@drawable/preview" />
+    </application>
+</manifest>

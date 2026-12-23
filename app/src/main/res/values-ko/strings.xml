@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pixel Quest 워치페이스 리소스 (한국어).
+  watchface.xml의 displayName · screenReaderText · ScreenReader stringId가 가리키는 이름들이다.
+  (SPEC v1.1 §10·§15)
+-->
+<resources>
+    <string name="watch_face_name">Pixel Quest</string>
+
+    <!-- 사용자 설정 1: 맵 스킨 6종 -->
+    <string name="map_label">맵 스킨</string>
+    <string name="map_forest_label">숲 마을</string>
+    <string name="map_beach_label">해변 등대</string>
+    <string name="map_snow_label">설산 오두막</string>
+    <string name="map_desert_label">사막 오아시스</string>
+    <string name="map_space_label">우주 기지</string>
+    <string name="map_blossom_label">벚꽃 마을</string>
+
+    <!-- 사용자 설정 2: 목표 걸음수 (시스템 목표 + 프리셋 11종) -->
+    <string name="step_goal_label">목표 걸음수</string>
+    <string name="goal_system_label">시스템 목표</string>
+    <string name="goal_3000_label">3,000보</string>
+    <string name="goal_4000_label">4,000보</string>
+    <string name="goal_5000_label">5,000보</string>
+    <string name="goal_6000_label">6,000보</string>
+    <string name="goal_7000_label">7,000보</string>
+    <string name="goal_8000_label">8,000보</string>
+    <string name="goal_9000_label">9,000보</string>
+    <string name="goal_10000_label">10,000보</string>
+    <string name="goal_12000_label">12,000보</string>
+    <string name="goal_15000_label">15,000보</string>
+    <string name="goal_20000_label">20,000보</string>
+
+    <!-- 사용자 설정 3·4: 심박수 표시(기본 ON) · 날짜 표시(기본 OFF) -->
+    <string name="show_heart_rate_label">심박수 표시</string>
+    <string name="show_date_label">날짜 표시</string>
+
+    <!-- 화면 읽기(TalkBack) 설명 -->
+    <string name="sr_steps">걸음수 %1$s / %2$s</string>
+    <string name="sr_heart_rate">심박수 %s</string>
+    <string name="sr_heart_rate_none">심박수 측정 불가</string>
+    <string name="sr_progress">진행률 %s퍼센트</string>
+</resources>
