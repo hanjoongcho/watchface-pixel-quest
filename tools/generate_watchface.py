@@ -15,8 +15,9 @@
      - 체크포인트 깃발(25/50/75%) · 도착 불빛(75%) · 도착 깃발(0~99% 회색 flag_off,
        100% 빨간 flag_on)과 폭죽(100%)
      - 캐릭터(걷기/달리기/축하) + Transform 이동(0.6초 EASE_IN_OUT, 15fps)
-     - 상단 시간(PartText 12/24시간 분기)·AM/PM·날짜, 반투명 HUD 배지 필,
-       하단 RPG 상태 바(걸음수·심박수), 진행바·진행률 — 외곽선 + 그림자
+     - 상단 시간(PartText 12/24시간 분기, 68px)·AM/PM·날짜(4방향 그림자 PartText), 반투명 HUD 배지 필,
+       하단 RPG 상태 바(걸음수·심박수, +2,+2 그림자 1장), 진행바·진행률 — <Font>의 <Outline>/<Shadow>
+       대신 별도 그림자 PartText 레이어(0.1.2 Wear OS 5 중복 렌더링 버그 회피)
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -49,8 +50,8 @@ FONT_FAMILY = "pixel_quest"
 
 # (x, y, width, height) — SPEC §3 표 그대로 (v1.3 B안 v2 HUD)
 LAYOUT = {
-    "time": (105, 67, 240, 76),            # 17:20 단독, 중앙 정렬
-    "date": (140, 130, 170, 26),           # 설정에서 켠 경우만, 시간 아래
+    "time": (105, 63, 240, 84),            # 17:20 단독, 중앙 정렬 (68px, 중심 225,105)
+    "date": (140, 138, 170, 26),           # 설정에서 켠 경우만, 시간 아래 (중심 y 151, 0.1.2보다 8px 아래)
     "steps": (87, 334, 200, 40),           # 하단 RPG 상태 바 좌측 (배지 필 y 332..376 안, 시각 cy 354)
     "heart_icon": (292, 343, 24, 24),      # 심박 하트 아이콘 (5구간 색, 불투명 픽셀 중심 cy 354)
     "heart_rate": (324, 334, 44, 40),      # 심박수 숫자 (우측, 하트 오른쪽)
@@ -59,7 +60,7 @@ LAYOUT = {
     "progress_fill": (151, 384, 148, 16),  # 진행바 채움 (최대 너비 148)
     "finish_flag": (314, 380, 24, 24),     # 진행바 우측 흰 깃발 아이콘
     "progress_text": (190, 409, 70, 24),   # 진행률 텍스트 (50%, 배지 필 y 406..436 안)
-    "am_pm": (300, 88, 44, 24),            # 12시간제일 때만 시간 오른쪽
+    "am_pm": (311, 88, 44, 24),            # 12시간제일 때만 시간 오른쪽 (68px 시간 잉크 오른쪽 끝 305 밖)
 }
 
 # §3 표 밖이지만 화면에 고정 좌표로 그리는 박스 (같은 원형 안전 검증 대상)
@@ -102,11 +103,11 @@ SUN_ORBIT = [
     (540, 135, 44),    # 09:00 — 시계 숫자 위쪽 띠로 올라선다
     (720, 207, 32),    # 12:00 정오 — 시간 숫자 한가운데 위
     (900, 285, 40),    # 15:00 — 오른쪽 위
-    (990, 295, 56),    # 16:30 노을 시작 — 시계 숫자 오른쪽 위(지붕 깃발 위로는 내려가지 않는다)
-    (1170, 295, 68),   # 19:30 노을 끝
+    (990, 295, 46),    # 16:30 노을 시작 — 68px 시계 잉크 상단(y 85) 위로: 천체 박스 하단 82
+    (1170, 295, 46),   # 19:30 노을 끝
 ]
 MOON_ORBIT = [
-    (1170, 294, 68),   # 19:30 밤 시작 — 오른쪽 위
+    (1170, 294, 46),   # 19:30 밤 시작 — 오른쪽 위(68px 시계 위로)
     (1230, 294, 48),   # 20:30 — 위쪽 띠로
     (1350, 230, 36),   # 22:30
     (1440, 207, 32),   # 00:00 자정 — 시간 숫자 한가운데 위
@@ -155,11 +156,19 @@ COLOR_BADGE_FILL = "#990F172A"   # HUD 배지 필 (#0F172A · 60%)
 COLOR_BADGE_STROKE = "#66CBD5E1" # HUD 배지 테두리 (#CBD5E1 · 40%)
 COLOR_TEXT_AMBIENT = "#ff8a93a6"
 
-# 글자 스타일 (WFF <Font> 안의 <Shadow> + <Outline>, v1.3 B안 v2 가독성 시안 수치)
-# (color, offsetX, offsetY, radius)
-STYLE_TIME = {"outline": (COLOR_OUTLINE, 3.0), "shadow": (COLOR_SHADOW, 2.0, 2.0, 1.0)}
-STYLE_HUD = {"outline": (COLOR_OUTLINE, 2.5), "shadow": (COLOR_SHADOW, 2.0, 2.0, 1.0)}
-STYLE_SMALL = {"outline": (COLOR_OUTLINE, 2.0), "shadow": (COLOR_SHADOW, 1.5, 1.5, 0.8)}
+# 글자 그림자 (v1.4 · 0.1.2 실기기 피드백)
+# Wear OS 5 WFF 엔진은 <Font> 안에 <Outline>·<Shadow> 자식을 넣으면 글자를 겹치지 않고
+# 가로로 두 번(흰 글씨 + 테두리 글씨) 그린다 — 0.1.2 실기기 스크린샷에서 확인.
+# 그래서 <Outline>/<Shadow>는 전부 제거하고, 뒤에 별도 PartText 그림자 레이어를 깐다.
+#   · 시간·날짜·AM/PM: 4방향 ±2px(AM/PM ±1px) 짙은 그림자 (-2,0)·(2,0)·(0,-2)·(0,2)로 외곽선 효과
+#   · 하단 다크 필 위 걸음수·심박수: (+2,+2) 그림자 1장, 진행률: (+1,+1) 그림자 1장
+COLOR_TEXT_SHADOW = "#cc0b1020"   # 짙은 네이비-블랙 그림자 (#0B1020 · 80%)
+TIME_SIZE = 68
+TIME_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
+DATE_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
+AM_PM_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
+HUD_SHADOW_OFFSETS = (("se", 2, 2),)
+PCT_SHADOW_OFFSETS = (("se", 1, 1),)
 
 # ---------------------------------------------------------------------------
 # SPEC §7·§8 매크로 → WFF 표현식
@@ -300,36 +309,20 @@ def variant_ambient(node: ET.Element, alpha: int) -> None:
 
 
 def font_el(text_el: ET.Element, size, color: str, template: str | None = None,
-            params: list[str] | None = None, static: str | None = None,
-            outline: tuple[str, float] | None = None,
-            shadow: tuple[str, float, float, float] | None = None) -> ET.Element:
-    """<Font> 안에 글자 내용(정적 문자열 또는 <Template>)을 만든다.
+            params: list[str] | None = None, static: str | None = None) -> ET.Element:
+    """<Font> 안에 글자 내용(정적 문자열 또는 <Template>)만 만든다.
 
-    WFF의 <Font>는 내용을 담는 자식(Shadow·Outline·Template)을 각각 따로 가진다.
-    Outline·Shadow를 쓰면 그 안에 Template(또는 정적 문자열)을 넣고, 그림자가
-    외곽선 글자 아래에 깔리도록 Shadow → Outline 순서로 둔다.
+    <Outline>·<Shadow> 자식은 Wear OS 5에서 글자를 두 번 그리는 버그가 있어 쓰지 않는다.
+    외곽선·그림자 효과는 뒤에 깔리는 별도 PartText 그림자 레이어(outlined_part_text)로 낸다.
     """
     font = tag(text_el, "Font", family=FONT_FAMILY, size=size, color=color)
-
-    def content(parent: ET.Element) -> None:
-        if template is not None:
-            tmpl = tag(parent, "Template")
-            tmpl.text = template
-            for param in params or []:
-                tag(tmpl, "Parameter", expression=param)
-        elif static is not None:
-            parent.text = static
-
-    if shadow is not None:
-        sh_color, ox, oy, radius = shadow
-        sh = tag(font, "Shadow", color=sh_color, offsetX=ox, offsetY=oy, radius=radius)
-        content(sh)
-    if outline is not None:
-        o_color, o_width = outline
-        out = tag(font, "Outline", color=o_color, width=o_width)
-        content(out)
-    if shadow is None and outline is None:
-        content(font)
+    if template is not None:
+        tmpl = tag(font, "Template")
+        tmpl.text = template
+        for param in params or []:
+            tag(tmpl, "Parameter", expression=param)
+    elif static is not None:
+        font.text = static
     return font
 
 
@@ -343,8 +336,6 @@ def part_text(parent: ET.Element, name: str, box, *, align: str = "CENTER", size
               color: str = COLOR_TEXT, template: str | None = None, params: list[str] | None = None,
               static: str | None = None, amb_alpha: int | None = 0, alpha: int | None = None,
               localization: str | None = None,
-              outline: tuple[str, float] | None = None,
-              shadow: tuple[str, float, float, float] | None = None,
               sr: tuple[str, list[str] | None] | None = None) -> ET.Element:
     x, y, w, h = box
     attrs = {"x": x, "y": y, "width": w, "height": h, "name": name}
@@ -354,13 +345,39 @@ def part_text(parent: ET.Element, name: str, box, *, align: str = "CENTER", size
     if amb_alpha is not None:
         variant_ambient(part, amb_alpha)
     text = tag(part, "Text", align=align)
-    font_el(text, size, color, template=template, params=params, static=static,
-            outline=outline, shadow=shadow)
+    font_el(text, size, color, template=template, params=params, static=static)
     if localization:
         tag(part, "Localization", locales=localization)
     if sr:
         screen_reader(part, sr[0], sr[1])
     return part
+
+
+def offset_box(box, dx: float, dy: float):
+    x, y, w, h = box
+    return (x + dx, y + dy, w, h)
+
+
+def outlined_part_text(parent: ET.Element, name: str, box, *, shadow_offsets,
+                       shadow_color: str = COLOR_TEXT_SHADOW, align: str = "CENTER", size=26,
+                       color: str = COLOR_TEXT, template: str | None = None,
+                       params: list[str] | None = None, static: str | None = None,
+                       amb_alpha: int | None = 0, alpha: int | None = None,
+                       localization: str | None = None,
+                       sr: tuple[str, list[str] | None] | None = None) -> ET.Element:
+    """뒤에 그림자 PartText 레이어를 깔고 그 위에 본문 PartText를 그린다.
+
+    그림자 레이어는 같은 글자·같은 상자 크기를 offset만큼 민 별도 PartText라
+    겹쳐 그려져도 한 글자만 나온다(WFF <Font><Outline>/<Shadow> 중복 버그 회피).
+    그림자 레이어는 AOD에서 숨긴다(amb_alpha=0).
+    """
+    for suffix, dx, dy in shadow_offsets:
+        part_text(parent, f"{name}_sh_{suffix}", offset_box(box, dx, dy), align=align,
+                  size=size, color=shadow_color, template=template, params=params,
+                  static=static, amb_alpha=0, localization=localization)
+    return part_text(parent, name, box, align=align, size=size, color=color,
+                     template=template, params=params, static=static,
+                     amb_alpha=amb_alpha, alpha=alpha, localization=localization, sr=sr)
 
 
 def part_image(parent: ET.Element, name: str, box, resource: str, *, amb_alpha: int | None = 0,
@@ -624,25 +641,26 @@ def build_character(scene: ET.Element) -> None:
 def build_time(scene: ET.Element) -> None:
     """10. 상단 시간 — 단독 중앙. 12/24시간은 기기 설정([IS_24_HOUR_MODE])을 따른다.
 
-    WFF v2 XSD에서 TimeText > Font에는 Outline·Shadow 자식이 없으므로, PartText로 만들고
-    24시간제·12시간제 두 분기를 Condition으로 고른다. 글자는 Outline(#ff0b1020, 3px) + Shadow.
+    WFF v2 XSD에서 TimeText > Font에는 Outline·Shadow 자식이 없어, PartText로 만들고
+    24시간제·12시간제 두 분기를 Condition으로 고른다. 68px 흰 글씨(그림자 #cc0b1020,
+    4방향 ±2px PartText 4장을 뒤에) — <Font><Outline>/<Shadow>는 Wear OS 5 중복 버그로 쓰지 않는다.
     ScreenReader(sr_time)도 PartText의 자식으로 붙여 시간 읽기를 유지한다.
     """
-    comment(scene, "10. 상단 시간 — 17:20 단독 중앙(원형 안전 영역 안). PartText 12/24시간 분기 + "
-                   "외곽선·그림자")
+    comment(scene, "10. 상단 시간 — 17:20 단독 중앙, 68px(원형 안전 영역 안). PartText 12/24시간 분기 + "
+                   "4방향(#cc0b1020, ±2px) 그림자 PartText 4장")
     x, y, w, h = LAYOUT["time"]
     minute = "[MINUTE_Z]"
 
     def time_part(parent: ET.Element, hour_expr: str, suffix: str) -> None:
-        # 인터랙티브: 외곽선 + 그림자
-        part_text(parent, f"time_{suffix}", (x, y, w, h), align="CENTER", size=54,
-                  color=COLOR_TEXT, template="%s:%s", params=[hour_expr, minute],
-                  outline=STYLE_TIME["outline"], shadow=STYLE_TIME["shadow"],
-                  sr=("sr_time", [hour_expr, minute]))
-        # AOD: 어두운 회색, 외곽선·그림자 없음
-        part_text(parent, f"time_{suffix}_ambient", (x, y, w, h), align="CENTER", size=54,
-                  color=COLOR_TEXT_AMBIENT, template="%s:%s", params=[hour_expr, minute],
-                  amb_alpha=255, alpha=0)
+        # 인터랙티브: 4방향 그림자 4장 + 68px 흰 글씨
+        outlined_part_text(parent, f"time_{suffix}", (x, y, w, h), align="CENTER",
+                           size=TIME_SIZE, color=COLOR_TEXT, template="%s:%s",
+                           params=[hour_expr, minute], shadow_offsets=TIME_SHADOW_OFFSETS,
+                           sr=("sr_time", [hour_expr, minute]))
+        # AOD: 어두운 회색, 그림자 없음
+        part_text(parent, f"time_{suffix}_ambient", (x, y, w, h), align="CENTER",
+                  size=TIME_SIZE, color=COLOR_TEXT_AMBIENT, template="%s:%s",
+                  params=[hour_expr, minute], amb_alpha=255, alpha=0)
 
     def time_24(parent: ET.Element) -> None:
         time_part(parent, "[HOUR_0_23_Z]", "24")
@@ -657,30 +675,30 @@ def build_time(scene: ET.Element) -> None:
     ax, ay, aw, ah = LAYOUT["am_pm"]
 
     def ampm(parent: ET.Element) -> None:
-        part_text(parent, "am_pm", (ax, ay, aw, ah), align="START", size=16,
-                  color=COLOR_TEXT, template="%s", params=["[AMPM_STRING_SHORT]"],
-                  outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"])
+        outlined_part_text(parent, "am_pm", (ax, ay, aw, ah), align="START", size=16,
+                           color=COLOR_TEXT, template="%s", params=["[AMPM_STRING_SHORT]"],
+                           shadow_offsets=AM_PM_SHADOW_OFFSETS)
 
     condition(scene, [("twelve_hour", "![IS_24_HOUR_MODE]")], [("twelve_hour", ampm)])
 
 
 def build_date(scene: ET.Element) -> None:
-    """10. 날짜 — 설정(show_date)이 켜진 경우만 시간 아래, 언어별 표기. 외곽선·그림자 포함."""
+    """10. 날짜 — 설정(show_date)이 켜진 경우만 시간 아래, 언어별 표기. 4방향 그림자 포함."""
     comment(scene, "10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래, ko/en 표기, "
-                   "외곽선·그림자")
+                   "4방향(#cc0b1020, ±2px) 그림자 PartText 4장")
     x, y, w, h = LAYOUT["date"]
 
     def ko(parent: ET.Element) -> None:
-        part_text(parent, "date_ko", (x, y, w, h), align="CENTER", size=18,
-                  color=COLOR_TEXT, template="%d월 %d일 %s",
-                  params=["[MONTH]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="ko_KR",
-                  outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"])
+        outlined_part_text(parent, "date_ko", (x, y, w, h), align="CENTER", size=18,
+                           color=COLOR_TEXT, template="%d월 %d일 %s",
+                           params=["[MONTH]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="ko_KR",
+                           shadow_offsets=DATE_SHADOW_OFFSETS)
 
     def en(parent: ET.Element) -> None:
-        part_text(parent, "date_en", (x, y, w, h), align="CENTER", size=18,
-                  color=COLOR_TEXT, template="%s %d, %s",
-                  params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="en_US",
-                  outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"])
+        outlined_part_text(parent, "date_en", (x, y, w, h), align="CENTER", size=18,
+                           color=COLOR_TEXT, template="%s %d, %s",
+                           params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="en_US",
+                           shadow_offsets=DATE_SHADOW_OFFSETS)
 
     def show(parent: ET.Element) -> None:
         condition(parent, [("lang_ko", '[LANGUAGE_CODE] == "ko"')],
@@ -707,21 +725,21 @@ def build_badges(scene: ET.Element) -> None:
 def build_steps(scene: ET.Element) -> None:
     """11. 하단 RPG 상태 바 좌측: `5,000 / 10,000` (숫자 옆 신발 아이콘 없음)."""
     comment(scene, "11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음), "
-                   "외곽선·그림자")
+                   "(+2,+2) 그림자 PartText 1장")
     x, y, w, h = LAYOUT["steps"]
     steps_value = 'numberFormat("#,###", [STEP_COUNT])'
     goal_value = f'numberFormat("#,###", {expr_goal()})'
 
-    part_text(scene, "steps", (x, y, w, h), align="START", size=26, color=COLOR_TEXT,
-              template="%s / %s", params=[steps_value, goal_value],
-              outline=STYLE_HUD["outline"], shadow=STYLE_HUD["shadow"],
-              sr=("sr_steps", [steps_value, goal_value]))
+    outlined_part_text(scene, "steps", (x, y, w, h), align="START", size=26, color=COLOR_TEXT,
+                       template="%s / %s", params=[steps_value, goal_value],
+                       shadow_offsets=HUD_SHADOW_OFFSETS,
+                       sr=("sr_steps", [steps_value, goal_value]))
 
 
 def build_heart_rate(scene: ET.Element) -> None:
     """11. 하단 RPG 상태 바 우측: 하트 아이콘(5구간 색) + 심박수 숫자 또는 `--`."""
     comment(scene, "11. 하단 RPG 상태 바 우측 — 하트 아이콘(5구간 색) + 심박수 72 또는 --. "
-                   "BooleanConfiguration show_heart_rate(기본 TRUE), 외곽선·그림자")
+                   "BooleanConfiguration show_heart_rate(기본 TRUE), (+2,+2) 그림자 PartText 1장")
     hx, hy, hw, hh = LAYOUT["heart_icon"]
     tx, ty, tw, th = LAYOUT["heart_rate"]
     heart_value = "round([HEART_RATE])"
@@ -733,10 +751,11 @@ def build_heart_rate(scene: ET.Element) -> None:
         def build(parent: ET.Element) -> None:
             part_image(parent, f"heart_{zone_key}", (hx, hy, hw, hh), icon_res)
             sr = ("sr_heart_rate", [value_param]) if value_param else ("sr_heart_rate_none", None)
-            part_text(parent, f"heart_rate_{zone_key}", (tx, ty, tw, th), align="START",
-                      size=26, color=text_color, template=value_template,
-                      params=[value_param] if value_param else None, static=static_value,
-                      outline=STYLE_HUD["outline"], shadow=STYLE_HUD["shadow"], sr=sr)
+            outlined_part_text(parent, f"heart_rate_{zone_key}", (tx, ty, tw, th),
+                               align="START", size=26, color=text_color,
+                               template=value_template,
+                               params=[value_param] if value_param else None,
+                               static=static_value, shadow_offsets=HUD_SHADOW_OFFSETS, sr=sr)
         return build
 
     def zones(parent: ET.Element) -> None:
@@ -789,10 +808,10 @@ def build_progress(scene: ET.Element) -> None:
 
     px, py, pw, ph = LAYOUT["progress_text"]
     pct_value = f"round({expr_p()})"
-    part_text(scene, "progress_text", (px, py, pw, ph), align="CENTER", size=20,
-              color=COLOR_TEXT, template="%d%%", params=[pct_value],
-              outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"],
-              sr=("sr_progress", [pct_value]))
+    outlined_part_text(scene, "progress_text", (px, py, pw, ph), align="CENTER", size=20,
+                       color=COLOR_TEXT, template="%d%%", params=[pct_value],
+                       shadow_offsets=PCT_SHADOW_OFFSETS,
+                       sr=("sr_progress", [pct_value]))
     # AOD에서도 진행률 숫자는 유지(어두운 색)
     part_text(scene, "progress_text_ambient", (px, py, pw, ph), align="CENTER", size=20,
               color=COLOR_TEXT_AMBIENT, template="%d%%", params=[pct_value],
@@ -928,6 +947,167 @@ def validate_schema(xml_path: Path, schema_path: Path) -> list[str]:
     return []
 
 
+def verify_no_font_effects(xml_text: str) -> list[str]:
+    """<Font> 안의 <Outline>/<Shadow>가 하나도 없는지 검증한다(Wear OS 5 중복 렌더링 버그)."""
+    hits = re.findall(r"<(?:Outline|Shadow)\b", xml_text)
+    if hits:
+        return [f"<Outline>/<Shadow> 태그가 {len(hits)}개 남아 있음 — Wear OS 5에서 글자가 두 번 그려짐"]
+    return []
+
+
+def _expand_rect(bbox, shadow_offsets):
+    left, top, right, bottom = bbox
+    dxs = [dx for _s, dx, _dy in shadow_offsets]
+    dys = [dy for _s, _dx, dy in shadow_offsets]
+    return (left + min(0, *dxs), top + min(0, *dys),
+            right + max(0, *dxs), bottom + max(0, *dys))
+
+
+def _text_ink_rect(text: str, size: int, box, align: str = "CENTER"):
+    """WFF PartText 정렬 규칙으로 실제 글자 잉크 bbox(px)를 잰다.
+
+    가로: CENTER는 advance 폭을 상자 가운데, START는 상자 왼쪽에 둔다.
+    세로: (ascender - descender) 라인 상자를 상자 세로 가운데에 둔 baseline.
+    (0.1.2 실기기 스크린샷의 시간 위치로 캘리브레이션한 값과 일치한다.)
+    """
+    from PIL import Image, ImageDraw, ImageFont
+    x, y, w, h = box
+    font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/pixel_quest.ttf"), size)
+    ascent, descent = font.getmetrics()
+    advance = font.getlength(text)
+    baseline = y + h / 2 + (ascent - descent) / 2
+    origin_x = x + w / 2 - advance / 2 if align == "CENTER" else x
+    img = Image.new("L", (CANVAS, CANVAS), 0)
+    ImageDraw.Draw(img).text((origin_x, baseline), text, font=font, fill=255, anchor="ls")
+    bbox = img.getbbox()
+    if bbox is None:
+        raise ValueError(f"빈 글자: {text!r}")
+    return bbox, advance
+
+
+def verify_text_layout() -> tuple[list[str], dict]:
+    """큰 시간(68px)·날짜·AM/PM·하단 필 텍스트가 상자에 들어가고 천체 궤도와 안 부딪히는지 검증."""
+    problems: list[str] = []
+    time_box = LAYOUT["time"]
+    date_box = LAYOUT["date"]
+
+    # 1) 글자 advance가 PartText 상자 폭을 넘으면 WFF가 잘라 낸다.
+    for text, size, box, align in (
+            ("23:59", TIME_SIZE, time_box, "CENTER"),
+            ("12:59", TIME_SIZE, time_box, "CENTER"),
+            ("11:13", TIME_SIZE, time_box, "CENTER"),
+            ("Dec 23, Wed", 18, date_box, "CENTER"),
+            ("12월 22일 화", 18, date_box, "CENTER"),
+            ("AM", 16, LAYOUT["am_pm"], "START"),
+            ("20,000 / 20,000", 26, LAYOUT["steps"], "START"),
+            ("100", 26, LAYOUT["heart_rate"], "START"),
+            ("100%", 20, LAYOUT["progress_text"], "CENTER")):
+        _bbox, advance = _text_ink_rect(text, size, box, align)
+        if advance > box[2] + 1e-6:
+            problems.append(f"{text!r} advance {advance:.1f}px > 상자 폭 {box[2]}px — 잘림")
+
+    # 2) 시간·날짜·AM/PM 잉크(그림자 포함) bbox
+    time_rects = {}
+    for text in ("00:00", "23:59", "12:59", "11:13", "19:30"):
+        bbox, _ = _text_ink_rect(text, TIME_SIZE, time_box, "CENTER")
+        time_rects[text] = _expand_rect(bbox, TIME_SHADOW_OFFSETS)
+    date_rects = {}
+    for text in ("Dec 23, Wed", "12월 22일 화"):
+        bbox, _ = _text_ink_rect(text, 18, date_box, "CENTER")
+        date_rects[text] = _expand_rect(bbox, DATE_SHADOW_OFFSETS)
+    amp_bbox, _ = _text_ink_rect("AM", 16, LAYOUT["am_pm"], "START")
+    amp_rect = _expand_rect(amp_bbox, AM_PM_SHADOW_OFFSETS)
+
+    def overlap(a, b):
+        return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+    for tname, trect in time_rects.items():
+        for dname, drect in date_rects.items():
+            if overlap(trect, drect):
+                problems.append(f"시간 {tname} 잉크가 날짜 {dname} 잉크와 겹침: {trect} vs {drect}")
+    if overlap(time_rects["12:59"], amp_rect):
+        problems.append(f"12시간제 시간 잉크가 AM/PM 잉크와 겹침: {time_rects['12:59']} vs {amp_rect}")
+
+    # 3) 24시간 전체(1분 간격) 천체(태양·달)의 실제 불투명 픽셀이 시간·날짜 잉크(그림자 포함)와
+    #    한 픽셀도 안 겹치는지 확인한다. 궤도 36×36 박스는 투명 모서리가 있어,
+    #    박스가 아니라 스프라이트의 불투명 픽셀 기준으로 판정한다.
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    def text_mask(text: str, size: int, box, align: str, offsets) -> np.ndarray:
+        x, y, w, h = box
+        font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/pixel_quest.ttf"), size)
+        ascent, descent = font.getmetrics()
+        advance = font.getlength(text)
+        baseline = y + h / 2 + (ascent - descent) / 2
+        origin_x = x + w / 2 - advance / 2 if align == "CENTER" else x
+        img = Image.new("L", (CANVAS, CANVAS), 0)
+        ImageDraw.Draw(img).text((origin_x, baseline), text, font=font, fill=255, anchor="ls")
+        base = np.array(img) > 0
+        union = np.zeros_like(base)
+        for _s, dx, dy in offsets:
+            shifted = np.zeros_like(base)
+            src = base[max(0, -dy):CANVAS - max(0, dy), max(0, -dx):CANVAS - max(0, dx)]
+            shifted[max(0, dy):CANVAS - max(0, -dy), max(0, dx):CANVAS - max(0, -dx)] = src
+            union |= shifted
+        return union
+
+    text_masks = {}
+    for text in ("00:00", "23:59", "12:59", "11:13", "19:30"):
+        text_masks[f"time {text}"] = text_mask(text, TIME_SIZE, time_box, "CENTER", TIME_SHADOW_OFFSETS)
+    for text in ("Dec 23, Wed", "12월 22일 화"):
+        text_masks[f"date {text}"] = text_mask(text, 18, date_box, "CENTER", DATE_SHADOW_OFFSETS)
+    text_masks["am_pm"] = text_mask("AM", 16, LAYOUT["am_pm"], "START", AM_PM_SHADOW_OFFSETS)
+
+    def load_alpha(name: str) -> np.ndarray:
+        path = ROOT / "app/src/main/res/drawable-nodpi" / f"{name}.png"
+        arr = np.array(Image.open(path).convert("RGBA"))
+        return arr[:, :, 3] > 16
+
+    sprites = {"sun": load_alpha("sun"), "moon": load_alpha("moon")}
+    collisions = []
+    for minute in range(1440):
+        if 330 <= minute < 1170:
+            ox, oy = orbit_position(SUN_ORBIT, minute)
+            label = "sun"
+        else:
+            nm = minute + 1440 if minute < 330 else minute
+            ox, oy = orbit_position(MOON_ORBIT, nm)
+            label = "moon"
+        sprite = sprites[label]
+        ys, xs = np.nonzero(sprite)
+        for rx in (int(ox // 1), int(round(ox)), int(-(-ox // 1))):
+            for ry in (int(oy // 1), int(round(oy)), int(-(-oy // 1))):
+                yy, xx = ys + ry, xs + rx
+                valid = (yy >= 0) & (yy < CANVAS) & (xx >= 0) & (xx < CANVAS)
+                yy, xx = yy[valid], xx[valid]
+                for tname, tmask in text_masks.items():
+                    if tmask[yy, xx].any():
+                        collisions.append(
+                            f"{minute // 60:02d}:{minute % 60:02d} {label} ({ox:.1f},{oy:.1f})"
+                            f" ↔ {tname}")
+                        break
+    if collisions:
+        problems.append(f"천체 궤도와 텍스트 잉크 픽셀 충돌 {len(collisions)}건: " + collisions[0])
+
+    info = {"time_rect": time_rects["23:59"], "date_rect": date_rects["Dec 23, Wed"],
+            "am_pm_rect": amp_rect, "orbit_collisions": len(collisions)}
+    return problems, info
+
+
+def orbit_position(orbit, minute: float):
+    """orbit_expr와 같은 구간별 선형 보간으로 시각(분)의 천체 좌상단 x, y를 계산한다."""
+    if minute <= orbit[0][0]:
+        return orbit[0][1], orbit[0][2]
+    for i in range(len(orbit) - 1):
+        t0, x0, y0 = orbit[i]
+        t1, x1, y1 = orbit[i + 1]
+        if minute <= t1:
+            k = (minute - t0) / (t1 - t0)
+            return x0 + (x1 - x0) * k, y0 + (y1 - y0) * k
+    return orbit[-1][1], orbit[-1][2]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.2)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="출력 watchface.xml 경로")
@@ -954,14 +1134,22 @@ def main() -> int:
         print(f"  {name:20s} 여유 {margin:6.2f}px  (최악 모서리 {worst[0]:.0f},{worst[1]:.0f}"
               f" · r={worst[2]:.1f})")
 
-    # 3) 매크로 일치 검증
+    # 3) 매크로 일치 검증 · 글꼴 효과 금지 · 텍스트/천체 충돌 검증
     macro_problems = verify_macros()
     for problem in macro_problems:
         print(f"매크로 검증 실패: {problem}", file=sys.stderr)
+    font_effect_problems = verify_no_font_effects(xml_text)
+    for problem in font_effect_problems:
+        print(f"글꼴 효과 검증 실패: {problem}", file=sys.stderr)
+    text_problems, text_info = verify_text_layout()
+    for problem in text_problems:
+        print(f"텍스트 레이아웃 검증 실패: {problem}", file=sys.stderr)
+    print(f"텍스트 잉크(그림자 포함) — 시간 {text_info['time_rect']} · 날짜 {text_info['date_rect']} · "
+          f"AM/PM {text_info['am_pm_rect']} · 천체 궤도 충돌 {text_info['orbit_collisions']}건")
     for failure in failures:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 
-    if failures or macro_problems:
+    if failures or macro_problems or font_effect_problems or text_problems:
         return 1
 
     # 4) 파일 쓰기

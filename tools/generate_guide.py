@@ -150,9 +150,13 @@ def build_guide() -> Image.Image:
     # HUD 박스 (SPEC §3 v1.3)
     outline_box(gw.EXTRA_BOXES["hud_badge_row"], "#CBD5E1", "BADGE ROW 77,332 296×44 r22")
     outline_box(gw.EXTRA_BOXES["hud_badge_pct"], "#CBD5E1", "r12", label_pos=(259, 420))
-    outline_box(gw.LAYOUT["time"], HUD_COLORS["time"], "TIME 105,67 240×76")
-    outline_box(gw.LAYOUT["date"], HUD_COLORS["date"], "DATE 140,130 170×26")
-    outline_box(gw.LAYOUT["am_pm"], HUD_COLORS["am_pm"], "AM/PM 300,88")
+    tx_, ty_, tw_, th_ = gw.LAYOUT["time"]
+    dx_, dy_, dw_, dh_ = gw.LAYOUT["date"]
+    ax_, ay_, aw_, ah_ = gw.LAYOUT["am_pm"]
+    outline_box(gw.LAYOUT["time"], HUD_COLORS["time"],
+                f"TIME {tx_},{ty_} {tw_}×{th_} {gw.TIME_SIZE}px")
+    outline_box(gw.LAYOUT["date"], HUD_COLORS["date"], f"DATE {dx_},{dy_} {dw_}×{dh_}")
+    outline_box(gw.LAYOUT["am_pm"], HUD_COLORS["am_pm"], f"AM/PM {ax_},{ay_}")
     outline_box(gw.LAYOUT["steps"], HUD_COLORS["steps"], "STEPS 87,334 200×40")
     outline_box(gw.LAYOUT["heart_icon"], HUD_COLORS["heart_icon"])
     draw.text((276, 338), "♥ 292,343 24×24", font=font_small, fill=rgba(HUD_COLORS["heart_icon"], 255))

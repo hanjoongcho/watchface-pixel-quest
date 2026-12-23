@@ -154,7 +154,7 @@
           <Transform target="x" value="[HOUR_0_23] * 60 + [MINUTE] &lt; 450 ? 52 + 0.2333 * ([HOUR_0_23] * 60 + [MINUTE] - 330) : [HOUR_0_23] * 60 + [MINUTE] &lt; 540 ? 80 + 0.6111 * ([HOUR_0_23] * 60 + [MINUTE] - 450) : [HOUR_0_23] * 60 + [MINUTE] &lt; 720 ? 135 + 0.4 * ([HOUR_0_23] * 60 + [MINUTE] - 540) : [HOUR_0_23] * 60 + [MINUTE] &lt; 900 ? 207 + 0.4333 * ([HOUR_0_23] * 60 + [MINUTE] - 720) : [HOUR_0_23] * 60 + [MINUTE] &lt; 990 ? 285 + 0.1111 * ([HOUR_0_23] * 60 + [MINUTE] - 900) : 295">
             <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
           </Transform>
-          <Transform target="y" value="[HOUR_0_23] * 60 + [MINUTE] &lt; 450 ? 100 - 0.2667 * ([HOUR_0_23] * 60 + [MINUTE] - 330) : [HOUR_0_23] * 60 + [MINUTE] &lt; 540 ? 68 - 0.2667 * ([HOUR_0_23] * 60 + [MINUTE] - 450) : [HOUR_0_23] * 60 + [MINUTE] &lt; 720 ? 44 - 0.0667 * ([HOUR_0_23] * 60 + [MINUTE] - 540) : [HOUR_0_23] * 60 + [MINUTE] &lt; 900 ? 32 + 0.0444 * ([HOUR_0_23] * 60 + [MINUTE] - 720) : [HOUR_0_23] * 60 + [MINUTE] &lt; 990 ? 40 + 0.1778 * ([HOUR_0_23] * 60 + [MINUTE] - 900) : 56 + 0.0667 * ([HOUR_0_23] * 60 + [MINUTE] - 990)">
+          <Transform target="y" value="[HOUR_0_23] * 60 + [MINUTE] &lt; 450 ? 100 - 0.2667 * ([HOUR_0_23] * 60 + [MINUTE] - 330) : [HOUR_0_23] * 60 + [MINUTE] &lt; 540 ? 68 - 0.2667 * ([HOUR_0_23] * 60 + [MINUTE] - 450) : [HOUR_0_23] * 60 + [MINUTE] &lt; 720 ? 44 - 0.0667 * ([HOUR_0_23] * 60 + [MINUTE] - 540) : [HOUR_0_23] * 60 + [MINUTE] &lt; 900 ? 32 + 0.0444 * ([HOUR_0_23] * 60 + [MINUTE] - 720) : [HOUR_0_23] * 60 + [MINUTE] &lt; 990 ? 40 + 0.0667 * ([HOUR_0_23] * 60 + [MINUTE] - 900) : 46">
             <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
           </Transform>
         </PartImage>
@@ -164,13 +164,13 @@
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Image resource="stars" />
         </PartImage>
-        <PartImage x="294" y="68" width="36" height="36" name="moon">
+        <PartImage x="294" y="46" width="36" height="36" name="moon">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Image resource="moon" />
           <Transform target="x" value="([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1230 ? 294 : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1350 ? 294 - 0.5333 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1230) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1440 ? 230 - 0.2556 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1350) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1560 ? 207 - 0.6417 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1440) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1650 ? 130 - 0.5556 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1560) : 80 - 0.2333 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1650)">
             <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
           </Transform>
-          <Transform target="y" value="([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1230 ? 68 - 0.3333 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1170) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1350 ? 48 - 0.1 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1230) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1440 ? 36 - 0.0444 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1350) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1560 ? 32 + 0.0833 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1440) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1650 ? 42 + 0.2889 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1560) : 68 + 0.2667 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1650)">
+          <Transform target="y" value="([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1230 ? 46 + 0.0333 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1170) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1350 ? 48 - 0.1 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1230) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1440 ? 36 - 0.0444 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1350) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1560 ? 32 + 0.0833 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1440) : ([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) &lt; 1650 ? 42 + 0.2889 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1560) : 68 + 0.2667 * (([HOUR_0_23] * 60 + [MINUTE] &lt; 330 ? [HOUR_0_23] * 60 + [MINUTE] + 1440 : [HOUR_0_23] * 60 + [MINUTE]) - 1650)">
             <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
           </Transform>
         </PartImage>
@@ -395,26 +395,59 @@
         <Stroke color="#66CBD5E1" thickness="1" />
       </RoundRectangle>
     </PartDraw>
-    <!-- 10. 상단 시간 — 17:20 단독 중앙(원형 안전 영역 안). PartText 12/24시간 분기 + 외곽선·그림자 -->
+    <!-- 10. 상단 시간 — 17:20 단독 중앙, 68px(원형 안전 영역 안). PartText 12/24시간 분기 + 4방향(#cc0b1020, ±2px) 그림자 PartText 4장 -->
     <Condition>
       <Expressions>
         <Expression name="time_24h"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
       </Expressions>
       <Compare expression="time_24h">
-        <PartText x="105" y="67" width="240" height="76" name="time_24">
+        <PartText x="103" y="63" width="240" height="84" name="time_24_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="54" color="#ffffffff">
-              <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">
-                <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
-                  <Parameter expression="[MINUTE_Z]" />
-                </Template>
-              </Shadow>
-              <Outline color="#ff0b1020" width="3.0">
-                <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
-                  <Parameter expression="[MINUTE_Z]" />
-                </Template>
-              </Outline>
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="107" y="63" width="240" height="84" name="time_24_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="61" width="240" height="84" name="time_24_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="65" width="240" height="84" name="time_24_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="63" width="240" height="84" name="time_24">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#ffffffff">
+              <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
             </Font>
           </Text>
           <ScreenReader stringId="sr_time">
@@ -422,10 +455,10 @@
             <Parameter expression="[MINUTE_Z]" />
           </ScreenReader>
         </PartText>
-        <PartText x="105" y="67" width="240" height="76" name="time_24_ambient" alpha="0">
+        <PartText x="105" y="63" width="240" height="84" name="time_24_ambient" alpha="0">
           <Variant mode="AMBIENT" target="alpha" value="255" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="54" color="#ff8a93a6">
+            <Font family="pixel_quest" size="68" color="#ff8a93a6">
               <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -434,20 +467,53 @@
         </PartText>
       </Compare>
       <Default>
-        <PartText x="105" y="67" width="240" height="76" name="time_12">
+        <PartText x="103" y="63" width="240" height="84" name="time_12_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="54" color="#ffffffff">
-              <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">
-                <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
-                  <Parameter expression="[MINUTE_Z]" />
-                </Template>
-              </Shadow>
-              <Outline color="#ff0b1020" width="3.0">
-                <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
-                  <Parameter expression="[MINUTE_Z]" />
-                </Template>
-              </Outline>
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="107" y="63" width="240" height="84" name="time_12_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="61" width="240" height="84" name="time_12_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="65" width="240" height="84" name="time_12_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#cc0b1020">
+              <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="105" y="63" width="240" height="84" name="time_12">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="pixel_quest" size="68" color="#ffffffff">
+              <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
+                <Parameter expression="[MINUTE_Z]" />
+              </Template>
             </Font>
           </Text>
           <ScreenReader stringId="sr_time">
@@ -455,10 +521,10 @@
             <Parameter expression="[MINUTE_Z]" />
           </ScreenReader>
         </PartText>
-        <PartText x="105" y="67" width="240" height="76" name="time_12_ambient" alpha="0">
+        <PartText x="105" y="63" width="240" height="84" name="time_12_ambient" alpha="0">
           <Variant mode="AMBIENT" target="alpha" value="255" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="54" color="#ff8a93a6">
+            <Font family="pixel_quest" size="68" color="#ff8a93a6">
               <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -472,24 +538,54 @@
         <Expression name="twelve_hour"><![CDATA[![IS_24_HOUR_MODE]]]></Expression>
       </Expressions>
       <Compare expression="twelve_hour">
-        <PartText x="300" y="88" width="44" height="24" name="am_pm">
+        <PartText x="310" y="88" width="44" height="24" name="am_pm_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="pixel_quest" size="16" color="#cc0b1020">
+              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="312" y="88" width="44" height="24" name="am_pm_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="pixel_quest" size="16" color="#cc0b1020">
+              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="311" y="87" width="44" height="24" name="am_pm_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="pixel_quest" size="16" color="#cc0b1020">
+              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="311" y="89" width="44" height="24" name="am_pm_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="pixel_quest" size="16" color="#cc0b1020">
+              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="311" y="88" width="44" height="24" name="am_pm">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="pixel_quest" size="16" color="#ffffffff">
-              <Shadow color="#b3000000" offsetX="1.5" offsetY="1.5" radius="0.8">
-                <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
-                </Template>
-              </Shadow>
-              <Outline color="#ff0b1020" width="2.0">
-                <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
-                </Template>
-              </Outline>
+              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              </Template>
             </Font>
           </Text>
         </PartText>
       </Compare>
     </Condition>
-    <!-- 10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래, ko/en 표기, 외곽선·그림자 -->
+    <!-- 10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래, ko/en 표기, 4방향(#cc0b1020, ±2px) 그림자 PartText 4장 -->
     <Condition>
       <Expressions>
         <Expression name="show_date_on"><![CDATA[[CONFIGURATION.show_date]]]></Expression>
@@ -500,44 +596,124 @@
             <Expression name="lang_ko"><![CDATA[[LANGUAGE_CODE] == "ko"]]></Expression>
           </Expressions>
           <Compare expression="lang_ko">
-            <PartText x="140" y="130" width="170" height="26" name="date_ko">
+            <PartText x="138" y="138" width="170" height="26" name="date_ko_sh_w">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="ko_KR" />
+            </PartText>
+            <PartText x="142" y="138" width="170" height="26" name="date_ko_sh_e">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="ko_KR" />
+            </PartText>
+            <PartText x="140" y="136" width="170" height="26" name="date_ko_sh_n">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="ko_KR" />
+            </PartText>
+            <PartText x="140" y="140" width="170" height="26" name="date_ko_sh_s">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="ko_KR" />
+            </PartText>
+            <PartText x="140" y="138" width="170" height="26" name="date_ko">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="pixel_quest" size="18" color="#ffffffff">
-                  <Shadow color="#b3000000" offsetX="1.5" offsetY="1.5" radius="0.8">
-                    <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
-                      <Parameter expression="[DAY]" />
-                      <Parameter expression="[DAY_OF_WEEK_S]" />
-                    </Template>
-                  </Shadow>
-                  <Outline color="#ff0b1020" width="2.0">
-                    <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
-                      <Parameter expression="[DAY]" />
-                      <Parameter expression="[DAY_OF_WEEK_S]" />
-                    </Template>
-                  </Outline>
+                  <Template>%d월 %d일 %s<Parameter expression="[MONTH]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
                 </Font>
               </Text>
               <Localization locales="ko_KR" />
             </PartText>
           </Compare>
           <Default>
-            <PartText x="140" y="130" width="170" height="26" name="date_en">
+            <PartText x="138" y="138" width="170" height="26" name="date_en_sh_w">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="en_US" />
+            </PartText>
+            <PartText x="142" y="138" width="170" height="26" name="date_en_sh_e">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="en_US" />
+            </PartText>
+            <PartText x="140" y="136" width="170" height="26" name="date_en_sh_n">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="en_US" />
+            </PartText>
+            <PartText x="140" y="140" width="170" height="26" name="date_en_sh_s">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="CENTER">
+                <Font family="pixel_quest" size="18" color="#cc0b1020">
+                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
+                </Font>
+              </Text>
+              <Localization locales="en_US" />
+            </PartText>
+            <PartText x="140" y="138" width="170" height="26" name="date_en">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="pixel_quest" size="18" color="#ffffffff">
-                  <Shadow color="#b3000000" offsetX="1.5" offsetY="1.5" radius="0.8">
-                    <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
-                      <Parameter expression="[DAY]" />
-                      <Parameter expression="[DAY_OF_WEEK_S]" />
-                    </Template>
-                  </Shadow>
-                  <Outline color="#ff0b1020" width="2.0">
-                    <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
-                      <Parameter expression="[DAY]" />
-                      <Parameter expression="[DAY_OF_WEEK_S]" />
-                    </Template>
-                  </Outline>
+                  <Template>%s %d, %s<Parameter expression="[MONTH_S]" />
+                    <Parameter expression="[DAY]" />
+                    <Parameter expression="[DAY_OF_WEEK_S]" />
+                  </Template>
                 </Font>
               </Text>
               <Localization locales="en_US" />
@@ -546,21 +722,24 @@
         </Condition>
       </Compare>
     </Condition>
-    <!-- 11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음), 외곽선·그림자 -->
+    <!-- 11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음), (+2,+2) 그림자 PartText 1장 -->
+    <PartText x="89" y="336" width="200" height="40" name="steps_sh_se">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Text align="START">
+        <Font family="pixel_quest" size="26" color="#cc0b1020">
+          <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
+            <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
+          </Template>
+        </Font>
+      </Text>
+    </PartText>
     <PartText x="87" y="334" width="200" height="40" name="steps">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Text align="START">
         <Font family="pixel_quest" size="26" color="#ffffffff">
-          <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">
-            <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
-              <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
-            </Template>
-          </Shadow>
-          <Outline color="#ff0b1020" width="2.5">
-            <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
-              <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
-            </Template>
-          </Outline>
+          <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
+            <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
+          </Template>
         </Font>
       </Text>
       <ScreenReader stringId="sr_steps">
@@ -568,7 +747,7 @@
         <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
       </ScreenReader>
     </PartText>
-    <!-- 11. 하단 RPG 상태 바 우측 — 하트 아이콘(5구간 색) + 심박수 72 또는 —. BooleanConfiguration show_heart_rate(기본 TRUE), 외곽선·그림자 -->
+    <!-- 11. 하단 RPG 상태 바 우측 — 하트 아이콘(5구간 색) + 심박수 72 또는 —. BooleanConfiguration show_heart_rate(기본 TRUE), (+2,+2) 그림자 PartText 1장 -->
     <Condition>
       <Expressions>
         <Expression name="show_heart_rate_on"><![CDATA[[CONFIGURATION.show_heart_rate]]]></Expression>
@@ -586,13 +765,16 @@
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_heart_gray" />
             </PartImage>
+            <PartText x="326" y="336" width="44" height="40" name="heart_rate_gray_sh_se">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="START">
+                <Font family="pixel_quest" size="26" color="#cc0b1020">--</Font>
+              </Text>
+            </PartText>
             <PartText x="324" y="334" width="44" height="40" name="heart_rate_gray">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="START">
-                <Font family="pixel_quest" size="26" color="#ffc7ced8">
-                  <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">--</Shadow>
-                  <Outline color="#ff0b1020" width="2.5">--</Outline>
-                </Font>
+                <Font family="pixel_quest" size="26" color="#ffc7ced8">--</Font>
               </Text>
               <ScreenReader stringId="sr_heart_rate_none" />
             </PartText>
@@ -602,18 +784,21 @@
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_heart_blue" />
             </PartImage>
+            <PartText x="326" y="336" width="44" height="40" name="heart_rate_blue_sh_se">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="START">
+                <Font family="pixel_quest" size="26" color="#cc0b1020">
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
+                </Font>
+              </Text>
+            </PartText>
             <PartText x="324" y="334" width="44" height="40" name="heart_rate_blue">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="START">
                 <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Shadow>
-                  <Outline color="#ff0b1020" width="2.5">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Outline>
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
                 </Font>
               </Text>
               <ScreenReader stringId="sr_heart_rate">
@@ -626,18 +811,21 @@
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_heart_green" />
             </PartImage>
+            <PartText x="326" y="336" width="44" height="40" name="heart_rate_green_sh_se">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="START">
+                <Font family="pixel_quest" size="26" color="#cc0b1020">
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
+                </Font>
+              </Text>
+            </PartText>
             <PartText x="324" y="334" width="44" height="40" name="heart_rate_green">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="START">
                 <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Shadow>
-                  <Outline color="#ff0b1020" width="2.5">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Outline>
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
                 </Font>
               </Text>
               <ScreenReader stringId="sr_heart_rate">
@@ -650,18 +838,21 @@
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_heart_yellow" />
             </PartImage>
+            <PartText x="326" y="336" width="44" height="40" name="heart_rate_yellow_sh_se">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="START">
+                <Font family="pixel_quest" size="26" color="#cc0b1020">
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
+                </Font>
+              </Text>
+            </PartText>
             <PartText x="324" y="334" width="44" height="40" name="heart_rate_yellow">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="START">
                 <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Shadow>
-                  <Outline color="#ff0b1020" width="2.5">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Outline>
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
                 </Font>
               </Text>
               <ScreenReader stringId="sr_heart_rate">
@@ -674,18 +865,21 @@
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_heart_red" />
             </PartImage>
+            <PartText x="326" y="336" width="44" height="40" name="heart_rate_red_sh_se">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Text align="START">
+                <Font family="pixel_quest" size="26" color="#cc0b1020">
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
+                </Font>
+              </Text>
+            </PartText>
             <PartText x="324" y="334" width="44" height="40" name="heart_rate_red">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="START">
                 <Font family="pixel_quest" size="26" color="#ffffffff">
-                  <Shadow color="#b3000000" offsetX="2.0" offsetY="2.0" radius="1.0">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Shadow>
-                  <Outline color="#ff0b1020" width="2.5">
-                    <Template>%d<Parameter expression="round([HEART_RATE])" />
-                    </Template>
-                  </Outline>
+                  <Template>%d<Parameter expression="round([HEART_RATE])" />
+                  </Template>
                 </Font>
               </Text>
               <ScreenReader stringId="sr_heart_rate">
@@ -721,18 +915,21 @@
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Image resource="icon_finish_flag" />
     </PartImage>
+    <PartText x="191" y="410" width="70" height="24" name="progress_text_sh_se">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <Text align="CENTER">
+        <Font family="pixel_quest" size="20" color="#cc0b1020">
+          <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
+          </Template>
+        </Font>
+      </Text>
+    </PartText>
     <PartText x="190" y="409" width="70" height="24" name="progress_text">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Text align="CENTER">
         <Font family="pixel_quest" size="20" color="#ffffffff">
-          <Shadow color="#b3000000" offsetX="1.5" offsetY="1.5" radius="0.8">
-            <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
-            </Template>
-          </Shadow>
-          <Outline color="#ff0b1020" width="2.0">
-            <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
-            </Template>
-          </Outline>
+          <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
+          </Template>
         </Font>
       </Text>
       <ScreenReader stringId="sr_progress">
