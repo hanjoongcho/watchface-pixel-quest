@@ -1,4 +1,4 @@
-**한국어** | [English](README.md) | [사양서](SPEC.md)
+**한국어** | [English](README.md) | [사양서](SPEC.md) | [위키 미러](https://github.com/hanjoongcho/watchface-pixel-quest/wiki/Home-ko)
 
 # 🎮 Pixel Quest — 워치페이스 하나, 여섯 개의 픽셀 세계
 
@@ -106,15 +106,16 @@ AOD(앰비언트 모드)에서는 검은 바탕에 점선 길, 정지 실루엣,
 
 3. **워치에서**: 현재 워치페이스를 길게 누르고 끝까지 스와이프 → **워치페이스 추가** → **Pixel Quest**를 고른 뒤, **꾸미기**에서 맵·목표 걸음수·심박수·날짜를 정합니다.
 
-폰만 있을 때의 설치 방법(무선 ADB 앱 또는 워치의 **다운로드됨** 목록), 페어링 포트와 연결 포트의 차이, 업데이트까지 같은 방식이며 Octocat의 [워치 설치 가이드](https://github.com/hanjoongcho/watchface-octocat/wiki/워치-설치-가이드)에 정리되어 있습니다.
+폰만 있을 때의 설치 방법(무선 ADB 앱 또는 워치의 **다운로드됨** 목록), 페어링 포트와 연결 포트의 차이, 업데이트까지 같은 방식이며 Octocat의 [워치 설치 가이드](https://github.com/hanjoongcho/watchface-octocat/blob/main/docs/watch-installation.ko.md)에 정리되어 있습니다.
 
 ## 문서
 
-자세한 내용은 [`SPEC.md`](SPEC.md)(한국어, 제작 사양서 정본)와 `design/`·`docs/` 폴더에 있습니다: 모든 좌표·색·에셋 크기, WFF v2 XML과 포맷 규칙, 검사 도구, 제작 가이드. 이 README는 소개와 다운로드·설치만 담습니다.
+자세한 내용은 [`SPEC.md`](SPEC.md)(한국어, 제작 사양서 정본)와 `design/`·`docs/` 폴더에 있습니다: 모든 좌표·색·에셋 크기, WFF v2 XML과 포맷 규칙, 검사 도구, 제작 가이드. 이 저장소의 파일이 정본이며 [위키](https://github.com/hanjoongcho/watchface-pixel-quest/wiki/Home-ko)는 같은 내용을 빠르게 볼 수 있게 옮겨 둔 미러입니다. AI 에이전트의 작업 규칙은 [`AGENTS.md`](AGENTS.md)에 있습니다. 이 README는 소개와 다운로드·설치만 담습니다.
 
-| 페이지 | 내용 |
+| 문서 | 내용 |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | 제품 결정, px 크기를 담은 450 × 450 레이아웃, 맵 6종, 하늘 4단계와 천체 궤도, 캐릭터 상태와 경로, 목표 걸음수 공식과 체크포인트, 심박 구간, 사용자 설정, 레이어, 에셋, AOD, 메모리, 접근성, 라이선스, QA 매트릭스 |
+| [`AGENTS.md`](AGENTS.md) | AI 에이전트 작업 규칙: 정본(SSOT) 문서 구분, 생성 파일, 변경 전 실행할 검사 |
 | [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | 원형 베젤(r = 225)과 안전 원(r = 215) 위에 그린 v1.7 좌표 가이드 |
 | [`tools/`](tools/) | `generate_watchface.py`(`res/raw/watchface.xml` 생성·검증), `generate_guide.py`, `check_assets.py` |
 | [`LICENSES/`](LICENSES/README.md) | 폰트·아이콘·라이브러리 라이선스 — 현재 GNU Unifont(OFL 1.1)이고 제3자 에셋은 없음 |

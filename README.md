@@ -1,4 +1,4 @@
-[한국어](README_ko.md) | **English** | [Spec](SPEC.md)
+[한국어](README_ko.md) | **English** | [Spec](SPEC.md) | [Wiki mirror](https://github.com/hanjoongcho/watchface-pixel-quest/wiki)
 
 # 🎮 Pixel Quest — one watch face, six pixel worlds
 
@@ -106,15 +106,16 @@ Picked on the watch in **Customize (꾸미기)**, in this order:
 
 3. **On the watch**: long-press the current watch face → swipe to the end → **Add watch face** → **Pixel Quest**, then **Customize** to choose the map, step goal, heart rate and date.
 
-Phone-only install options (a wireless ADB app, or the watch's **Downloaded** list), the pairing and connect ports, and updates work the same way and are described in Octocat's [Watch Installation](https://github.com/hanjoongcho/watchface-octocat/wiki/Watch-Installation) guide.
+Phone-only install options (a wireless ADB app, or the watch's **Downloaded** list), the pairing and connect ports, and updates work the same way and are described in Octocat's [Watch Installation](https://github.com/hanjoongcho/watchface-octocat/blob/main/docs/watch-installation.en.md) guide.
 
 ## Documentation
 
-More detail lives in [`SPEC.md`](SPEC.md) (Korean — the design source of truth) and the `design/` and `docs/` folders: every coordinate, colour and asset size, the WFF v2 XML and its format rules, the check tools and the design guides. This README keeps the overview, download and install.
+More detail lives in [`SPEC.md`](SPEC.md) (Korean — the design source of truth) and the `design/` and `docs/` folders: every coordinate, colour and asset size, the WFF v2 XML and its format rules, the check tools and the design guides. The files in this repository are the source of truth; the [wiki](https://github.com/hanjoongcho/watchface-pixel-quest/wiki) mirrors them for quick reading, and the working rules for AI agents are in [`AGENTS.md`](AGENTS.md). This README keeps the overview, download and install.
 
-| Page | What it covers |
+| Document | What it covers |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | Product decisions, the 450 × 450 layout with px sizes, the six maps, the four-stage sky and orbits, character states and path, the step-goal formula and checkpoints, heart-rate bands, user configurations, layers, assets, AOD, memory, accessibility, licensing and the QA matrix |
+| [`AGENTS.md`](AGENTS.md) | Working rules for AI agents: what is canonical (SSOT), which files are generated, and the checks to run before a change |
 | [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | The v1.7 coordinate guide drawn over the circular bezel (r = 225) and the safe circle (r = 215) |
 | [`tools/`](tools/) | `generate_watchface.py` (builds and validates `res/raw/watchface.xml`), `generate_guide.py` and `check_assets.py` |
 | [`LICENSES/`](LICENSES/README.md) | Font, icon and library licences — currently GNU Unifont (OFL 1.1) and no third-party assets |

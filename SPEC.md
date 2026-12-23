@@ -3,11 +3,11 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 버전 | 1.7 |
-| 작성일 | 2026-12-22 |
+| 최종 개정일 | 2026-12-23 (최초 작성 2026-12-22) |
 | 상태 | 제작 착수 가능 (v1.7 — 배터리 % 가독성·날짜 아래 중앙 심박수 행·하단 걸음수 단독 중앙) |
 | 플랫폼 | Wear OS, Watch Face Format(WFF) |
 | 기준 해상도 | 450 × 450, 원형 디스플레이 |
-| 가칭 | Pixel Quest |
+| 앱 이름 | Pixel Quest |
 
 > **문서 안내** — 이 문서는 `#mashup-labs` 스레드에 공유된 *Pixel Quest 워치페이스 제작 사양서 v1.0* 전문(1/5~5/5)을 마크다운으로 정리한 정본에, 확정 시안 v4(A안)에 맞춘 v1.1 레이아웃 보정을 반영한 것이다.
 > `design/concepts/maps-1-forest-beach-snow.webp`, `maps-2-desert-space-blossom.webp`는 제작 방향을 보여 주는 **컨셉 시안**이며 최종 에셋이 아니다(4절 "AI 생성 시안을 그대로 최종 에셋으로 쓰지 않는다").
@@ -561,7 +561,7 @@ Wear OS 품질 기준은 앰비언트 모드 10MB, 인터랙티브 모드 100MB 
 - 유명 게임의 캐릭터, 맵, UI, 효과음을 복제하지 않는다.
 - 폰트, 아이콘, 라이브러리 라이선스를 저장소의 `LICENSES/` 폴더에 보관한다.
 - Android, Wear OS, Galaxy Watch 로고를 스토어 이미지와 설명에 무단으로 사용하지 않는다.
-- 앱 이름에 특정 게임명을 넣지 않는다. `Pixel Quest`는 가칭이며 배포 전 상표 검색을 한다.
+- 앱 이름에 특정 게임명을 넣지 않는다. `Pixel Quest`는 앱 이름이며, 상표 문제가 확인되면 이름을 바꾸기 전에 상표 검색을 한다.
 - 개인정보를 수집하지 않는다. 걸음수와 심박수는 기기 안에서 표시 목적으로만 사용한다.
 
 ## 17. 프로젝트 구조
@@ -601,9 +601,15 @@ pixel-quest-watchface/
       forest_mockup_v4.png       (사용자가 확정한 최종 레이아웃 시안 v4)
     guides/
       guide_450x450.png          (v1.7 좌표 가이드: 원형 베젤·안전 여유 검증)
+  docs/
+    images/                        README 데모샷(맵 6종 × 하늘 4단계 6장)와 AOD 미리보기
   LICENSES/
+    README.md
+    OFL-1.1-Unifont.txt
   README.md
+  README_ko.md
   SPEC.md
+  AGENTS.md
 ```
 
 > 저장소 이름은 `watchface-pixel-quest`(저장소 루트는 `watchface-pixel-quest/`)이며, 이 밖에 컨셉 시안 2장(`maps-1-forest-beach-snow.webp`, `maps-2-desert-space-blossom.webp`)을 `design/concepts/`에 둔다.
