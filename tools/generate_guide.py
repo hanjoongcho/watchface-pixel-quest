@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.2 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.5 §3)
 
     python3 tools/generate_guide.py
 
 design/guides/guide_450x450.png 를 만든다. 레이아웃 좌표는 tools/generate_watchface.py 의
 LAYOUT · EXTRA_BOXES · WAYPOINTS 를 그대로 가져오므로, 가이드와 watchface.xml 은
-항상 같은 v1.1 좌표를 쓴다.
+항상 같은 v1.3 좌표를 쓴다.
 
 그리는 내용:
   · 원형 베젤 r=225(흰 원), 안전 여유 10px 선 r=215(노란 원)
   · 하늘 4밴드 경계(70/60/55/55)와 격자 50px
-  · HUD·진행바 박스(§3 v1.1), 천체, 체크포인트 깃발, 도착지, 캐릭터 경로와 50% 캐릭터
+  · HUD·진행바 박스와 배지 필(§3 v1.3), 천체, 체크포인트 깃발, 도착지, 캐릭터 경로와 50% 캐릭터
   · 끝으로 원형 안전 여유를 수학적으로 다시 계산해 출력한다(0px 잘림 확인).
 """
 
@@ -80,6 +80,8 @@ def build_guide() -> Image.Image:
         fill_box(gw.EXTRA_BOXES[key], "#FF5A5A" if "light" not in key and "star" not in key
                  else "#FFD166", 60)
     fill_box(gw.EXTRA_BOXES["confetti"], "#FF78FF", 46)
+    for key in ("hud_badge_row", "hud_badge_pct"):
+        fill_box(gw.EXTRA_BOXES[key], "#0F172A", 120)
     for key in ("time", "date", "steps", "heart_icon", "heart_rate", "shoe_icon",
                 "progress_bg", "progress_fill", "finish_flag", "progress_text", "am_pm"):
         fill_box(gw.LAYOUT[key], HUD_COLORS[key], 60)
@@ -130,7 +132,7 @@ def build_guide() -> Image.Image:
         draw.text((x - 2, y - 10), label, font=font_small, fill=(255, 170, 170, 255))
     outline_box(gw.EXTRA_BOXES["flag_50_star"], "#FFD166")
     outline_box(gw.EXTRA_BOXES["arrival_light"], "#FFD166", "light", label_pos=(360, 171))
-    outline_box(gw.EXTRA_BOXES["arrival_flag"], "#FF5A5A", "flag", label_pos=(370, 106))
+    outline_box(gw.EXTRA_BOXES["arrival_flag"], "#FF5A5A", "flag", label_pos=(333, 235))
     outline_box(gw.EXTRA_BOXES["confetti"], "#FF78FF", "CONFETTI 112×88 (v1.1)",
                 label_pos=(294, 112))
 
@@ -145,21 +147,28 @@ def build_guide() -> Image.Image:
     outline_box((half[1] - gw.CHARACTER_W // 2, half[2] - gw.CHARACTER_H, gw.CHARACTER_W, gw.CHARACTER_H),
                 "#00FFC8", "52×64 @50%", label_pos=(half[1] - 20, half[2] - gw.CHARACTER_H - 10))
 
-    # HUD 박스 (SPEC §3 v1.1)
-    outline_box(gw.LAYOUT["time"], HUD_COLORS["time"], "TIME 105,67 240×76")
-    outline_box(gw.LAYOUT["date"], HUD_COLORS["date"], "DATE 140,130 170×26")
-    outline_box(gw.LAYOUT["am_pm"], HUD_COLORS["am_pm"], "AM/PM 300,88")
-    outline_box(gw.LAYOUT["steps"], HUD_COLORS["steps"], "STEPS 112,352 170×32")
+    # HUD 박스 (SPEC §3 v1.3)
+    outline_box(gw.EXTRA_BOXES["hud_badge_row"], "#CBD5E1", "BADGE ROW 77,332 296×44 r22")
+    outline_box(gw.EXTRA_BOXES["hud_badge_pct"], "#CBD5E1", "r12", label_pos=(259, 420))
+    tx_, ty_, tw_, th_ = gw.LAYOUT["time"]
+    dx_, dy_, dw_, dh_ = gw.LAYOUT["date"]
+    ax_, ay_, aw_, ah_ = gw.LAYOUT["am_pm"]
+    outline_box(gw.LAYOUT["time"], HUD_COLORS["time"],
+                f"TIME {tx_},{ty_} {tw_}×{th_} {gw.TIME_SIZE}px")
+    outline_box(gw.LAYOUT["date"], HUD_COLORS["date"],
+                f"DATE {dx_},{dy_} {dw_}×{dh_} {gw.DATE_SIZE}px")
+    outline_box(gw.LAYOUT["am_pm"], HUD_COLORS["am_pm"], f"AM/PM {ax_},{ay_}")
+    outline_box(gw.LAYOUT["steps"], HUD_COLORS["steps"], "STEPS 87,334 200×40")
     outline_box(gw.LAYOUT["heart_icon"], HUD_COLORS["heart_icon"])
-    draw.text((279, 338), "♥ 295,350 24×24", font=font_small, fill=rgba(HUD_COLORS["heart_icon"], 255))
-    outline_box(gw.LAYOUT["heart_rate"], HUD_COLORS["heart_rate"], "HR 321,352 44×32")
+    draw.text((276, 338), "♥ 292,343 24×24", font=font_small, fill=rgba(HUD_COLORS["heart_icon"], 255))
+    outline_box(gw.LAYOUT["heart_rate"], HUD_COLORS["heart_rate"], "HR 324,334 44×40")
     outline_box(gw.LAYOUT["shoe_icon"], HUD_COLORS["shoe_icon"], "112,380", label_pos=(104, 405))
     outline_box(gw.LAYOUT["progress_bg"], HUD_COLORS["progress_bg"], "BAR 149,382 152×20",
                 label_pos=(232, 371))
     outline_box(gw.LAYOUT["progress_fill"], HUD_COLORS["progress_fill"],
                 "fill 151,384 max 148×16", label_pos=(153, 385))
     outline_box(gw.LAYOUT["finish_flag"], HUD_COLORS["finish_flag"], "314,380", label_pos=(300, 405))
-    outline_box(gw.LAYOUT["progress_text"], HUD_COLORS["progress_text"], "50% 190,408 70×24")
+    outline_box(gw.LAYOUT["progress_text"], HUD_COLORS["progress_text"], "50% 190,409 70×24")
 
     # 안전 여유 원(r=215)과 베젤(r=225)
     cx = cy = gw.CENTER
@@ -168,7 +177,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.2 · 450×450", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.5 · 450×450", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)

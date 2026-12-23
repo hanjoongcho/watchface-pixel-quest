@@ -67,7 +67,7 @@ All six share the same road, checkpoint flags and destination — only the terra
 - **Journey by steps** — the character moves along the road from `0%` just above the HUD to `100%` at the destination door as your steps approach the goal; the progress bar fills with it and the rounded percentage sits below.
 - **Character states** — walking at 6 fps, running at 10 fps once heart rate reaches 120 bpm, celebrating with confetti at 100%, and a still silhouette in ambient mode.
 - **Four-stage sky** — dawn 05:30–07:29, day 07:30–16:29, sunset 16:30–19:29 and night 19:30–05:29, with the sun (05:30–19:30) and moon (19:30–05:30) following an orbit kept clear of the clock and the flags.
-- **Checkpoints** — flags light up at 25%, 50% and 75%; at 100% the arrival flag, confetti and the celebration animation appear.
+- **Checkpoints** — flags light up at 25%, 50% and 75%; the gray arrival flag standing in front of the destination building turns red at 100%, with confetti and the celebration animation.
 - **HUD** — the time alone at top centre (following the watch's 12/24-hour setting), and a bottom RPG status bar with `5,000 / 10,000` on the left and a heart with `72` (or `--`) on the right. The heart colour marks the heart-rate band: blue 1–59, green 60–99, yellow 100–119, red 120+, grey when unavailable.
 - **Ambient mode** — black background with only the dotted path, still silhouette, arrival flag, dim clock and progress; lit pixels target 15% or less.
 - **Languages** — Korean and English watch strings and TalkBack descriptions.
