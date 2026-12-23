@@ -2,9 +2,58 @@
 
 레트로 픽셀 게임 스타일의 Wear OS **Watch Face Format(WFF)** 워치페이스. 오늘의 목표 걸음수 달성률에 따라 캐릭터가 좌하단 출발지에서 우상단 도착지까지 6개 월드를 걸어갑니다. 맵은 고정, 하늘만 시간에 따라 새벽·낮·노을·밤으로 변합니다.
 
+<p align="center">
+  <img src="docs/images/preview-forest-watch.png" width="320" alt="Pixel Quest — 숲 마을 17:20 노을, 갤럭시 워치 7">
+</p>
+
 - **상태:** 2단계 진행 중 — 사양서 **v1.2**(v1.1 원형 안전 보정 · A안 하단 게임 HUD + v1.2 흙길 경로·깃발·해 궤도 보정), 최종 레이아웃 시안 **v4**, 가이드 이미지, `tools/generate_watchface.py` 생성 WFF v2 XML과 함께 **픽셀 에셋 50개**(맵 6종 · 캐릭터 13프레임 · HUD 아이콘 · 천체 · 깃발 · 폭죽 6프레임 · AOD · `preview.png`) 및 Unifont 픽셀 폰트(`pixel_quest.ttf`, OFL 1.1)를 채웠고, Gradle(WFF v2) 프로젝트로 디버그 APK를 빌드할 수 있다. 남은 일은 실기기 검증과 스토어 스크린샷
 - **플랫폼:** Wear OS, Watch Face Format(WFF) v2 · 450 × 450 원형 디스플레이
 - **사양서:** [`SPEC.md`](SPEC.md) (제작 사양서 v1.2 정본)
+
+## 워치 미리보기
+
+실제 WFF v2 좌표와 최종 에셋으로 450 × 450 화면을 그린 뒤 **갤럭시 워치 7** 바디에 얹은 미리보기입니다. 6개 맵을 서로 다른 시간대(새벽 · 낮 · 노을 · 밤)와 달성률로 담았습니다.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-forest.png" width="240" alt="숲 마을 — 08:16 낮"><br>
+      <sub><b>숲 마을</b> · 08:16 낮 · 50%</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-beach.png" width="240" alt="해변 등대 — 06:20 새벽"><br>
+      <sub><b>해변 등대</b> · 06:20 새벽 · 25%</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-snow.png" width="240" alt="설산 오두막 — 21:30 밤"><br>
+      <sub><b>설산 오두막</b> · 21:30 밤 · 75%</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-desert.png" width="240" alt="사막 오아시스 — 18:10 노을"><br>
+      <sub><b>사막 오아시스</b> · 18:10 노을 · 90%</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-space.png" width="240" alt="우주 기지 — 23:10 밤"><br>
+      <sub><b>우주 기지</b> · 23:10 밤 · 40%</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/preview-blossom.png" width="240" alt="벚꽃 마을 — 12:30 낮"><br>
+      <sub><b>벚꽃 마을</b> · 12:30 낮 · 100%</sub>
+    </td>
+  </tr>
+</table>
+
+각 화면에서 하늘 4단계와 태양·달 궤도, 체크포인트 깃발(25% · 50% · 75%), 심박 구간별 하트 색(초록 60~99 · 노랑 100~119 · 빨강 120 이상), 걷기·달리기(심박 120 이상)·축하(100%) 캐릭터를 확인할 수 있습니다. 맨 위 히어로 이미지는 피커 미리보기 `app/src/main/res/drawable-nodpi/preview.png`(숲 마을 17:20 노을 · 50% · 심박 72)에 갤럭시 워치 7 바디를 씌운 것입니다.
+
+### AOD (앰비언트 모드)
+
+<p align="center">
+  <img src="docs/images/preview-aod-watch.png" width="240" alt="Pixel Quest AOD — 17:20 · 50%">
+</p>
+
+AOD에서는 맵과 하늘, HUD를 모두 끄고 검은 바탕에 점선 길(`aod_path`)과 캐릭터 실루엣(`aod_character`), 도착 깃발, 상단 시간과 하단 진행률만 어두운 회색으로 남깁니다(켜진 픽셀 15% 이하).
 
 ## 확정 레이아웃 시안 (v4 · A안)
 
@@ -16,9 +65,9 @@ v1.2 좌표를 원형 베젤(r=225) · 안전 여유 원(r=215) 위에 그린 �
 
 ![v1.2 450×450 가이드 이미지](design/guides/guide_450x450.png)
 
-## 컨셉 프리뷰
+## 초기 컨셉 시안
 
-> ⚠️ 아래 이미지는 제작 방향을 보여 주는 **컨셉 시안**이며 최종 에셋이 아닙니다. 최종 픽셀 아트는 사양서 기준으로 레이어를 분리해 오리지널로 다시 그립니다(사양서 4절·12절).
+> ⚠️ 아래 이미지는 최종 에셋 제작 전에 방향을 잡기 위한 **컨셉 시안**입니다. 최종 픽셀 아트는 사양서 기준으로 레이어를 분리해 오리지널로 다시 그렸고, 실제 모습은 위 **워치 미리보기**에 있습니다(사양서 4절·12절).
 
 | 컨셉 시안 1 — 숲 마을 · 해변 등대 · 설산 오두막 | 컨셉 시안 2 — 사막 오아시스 · 우주 기지 · 벚꽃 마을 |
 | --- | --- |
@@ -56,6 +105,7 @@ design/character/                 캐릭터 스프라이트 시트 원화 (walk 
 design/hud/                       HUD 아이콘 · 천체 · 깃발 · 폭죽 · 그림자 참고 시트
 design/concepts/                  컨셉 시안 2장 + 확정 시안 forest_mockup_v4.png
 design/guides/                    guide_450x450.png (v1.2 좌표 가이드)
+docs/images/                      README 워치 스킨 미리보기 8장 (540 × 540, 갤럭시 워치 7 바디 합성)
 LICENSES/                         폰트 · 아이콘 · 라이브러리 라이선스 보관
 SPEC.md                           제작 사양서 v1.2
 ```
