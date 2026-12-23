@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.2)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.3)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,13 +8,15 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH)를
      실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.2 레이아웃(§3)의 HUD 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
+  2. SPEC v1.3 레이아웃(§3, B안 v2 HUD)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
      - 4단계 하늘 밴드 + 천체(태양·달·구름·별)
      - 맵 6종 ListConfiguration / 목표 걸음수 12종 ListConfiguration
      - show_heart_rate·show_date BooleanConfiguration(표현식 사용)
-     - 체크포인트 깃발(25/50/75%) · 도착 불빛(75%) · 도착 깃발과 폭죽(100%)
+     - 체크포인트 깃발(25/50/75%) · 도착 불빛(75%) · 도착 깃발(0~99% 회색 flag_off,
+       100% 빨간 flag_on)과 폭죽(100%)
      - 캐릭터(걷기/달리기/축하) + Transform 이동(0.6초 EASE_IN_OUT, 15fps)
-     - 상단 시간·AM/PM·날짜, 하단 RPG 상태 바(걸음수·심박수), 진행바·진행률
+     - 상단 시간(PartText 12/24시간 분기)·AM/PM·날짜, 반투명 HUD 배지 필,
+       하단 RPG 상태 바(걸음수·심박수), 진행바·진행률 — 외곽선 + 그림자
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -45,18 +47,18 @@ MIN_SAFE_MARGIN = 10.0  # 베젤(반지름 225) 안쪽 최소 여유. 모든 박
 
 FONT_FAMILY = "pixel_quest"
 
-# (x, y, width, height) — SPEC §3 표 그대로
+# (x, y, width, height) — SPEC §3 표 그대로 (v1.3 B안 v2 HUD)
 LAYOUT = {
     "time": (105, 67, 240, 76),            # 17:20 단독, 중앙 정렬
     "date": (140, 130, 170, 26),           # 설정에서 켠 경우만, 시간 아래
-    "steps": (112, 352, 170, 32),          # 하단 RPG 상태 바 좌측 (신발 아이콘 없음)
-    "heart_icon": (295, 350, 24, 24),      # 심박 하트 아이콘 (5구간 색)
-    "heart_rate": (321, 352, 44, 32),      # 심박수 숫자 (우측, 하트 오른쪽)
+    "steps": (87, 334, 200, 40),           # 하단 RPG 상태 바 좌측 (배지 필 y 332..376 안, 시각 cy 354)
+    "heart_icon": (292, 343, 24, 24),      # 심박 하트 아이콘 (5구간 색, 불투명 픽셀 중심 cy 354)
+    "heart_rate": (324, 334, 44, 40),      # 심박수 숫자 (우측, 하트 오른쪽)
     "shoe_icon": (112, 380, 24, 24),       # 진행바 좌측 신발 아이콘
     "progress_bg": (149, 382, 152, 20),    # 진행바 배경
     "progress_fill": (151, 384, 148, 16),  # 진행바 채움 (최대 너비 148)
     "finish_flag": (314, 380, 24, 24),     # 진행바 우측 흰 깃발 아이콘
-    "progress_text": (190, 408, 70, 24),   # 진행률 텍스트 (50%)
+    "progress_text": (190, 409, 70, 24),   # 진행률 텍스트 (50%, 배지 필 y 406..436 안)
     "am_pm": (300, 88, 44, 24),            # 12시간제일 때만 시간 오른쪽
 }
 
@@ -69,8 +71,12 @@ EXTRA_BOXES = {
     "flag_75": (283, 225, 28, 36),         # 체크포인트 깃발 3 — 깃대 밑(290, 259)이 75% 흙길 위, 중심 (297, 243)
     "flag_50_star": (306, 250, 20, 20),    # 50% 작은 별 (깃발 2 오른쪽 위)
     "arrival_light": (360, 150, 20, 20),   # 75% 이상 도착지 불빛
-    "arrival_flag": (368, 104, 28, 36),    # 100% 도착 깃발 (map_forest 지붕 위 깃발과 같은 자리)
+    # 도착 깃발 — 배경 건물의 정적 깃발은 제거했고, 모든 맵 공통으로 건물 앞·길 끝
+    # (x 338..366, y 232..268)에 서는 통일 깃발. 0~99% 회색 flag_off, 100% 빨간 flag_on.
+    "arrival_flag": (338, 232, 28, 36),
     "confetti": (292, 110, 112, 88),       # 100% 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
+    "hud_badge_row": (77, 332, 296, 44),   # 하단 HUD 배지 필 (B안 v2, 반지름 22, AOD 숨김)
+    "hud_badge_pct": (194, 406, 62, 30),   # 진행률 배지 필 (B안 v2, 반지름 12, AOD 숨김)
     "start_zone": (58, 288, 70, 68),       # §4 출발지 영역 (v1.1: 원형 안전)
     "goal_zone": (318, 132, 100, 106),     # §4 도착 건물 영역
 }
@@ -86,8 +92,8 @@ WAYPOINTS = [
 CHARACTER_W, CHARACTER_H = 52, 64
 
 # SPEC §5 천체 궤도 (시각(분), 박스 좌상단 x, y) — 36×36 태양·달.
-# 시계 숫자(x 160~292, y 88~134)·날짜(y 128~158)·집 지붕 깃발(x≥348, y≥112)·다른 맵의
-# 건물 실루엣과 겹치지 않는 하늘 안전 영역(위쪽 띠 + 왼쪽 띠)만 지난다. 05:30~19:30은
+# 시계 숫자(x 160~292, y 88~134)·날짜(y 128~158)·맵 건물 지붕(다른 맵의 건물 실루엣)과
+# 겹치지 않는 하늘 안전 영역(위쪽 띠 + 왼쪽 띠)만 지난다. 05:30~19:30은
 # 태양이 왼쪽에서 위쪽을 거쳐 오른쪽으로, 19:30~05:30은 달이 반대 방향으로 움직인다.
 SUN_ORBIT = [
     (330, 52, 100),    # 05:30 새벽 시작 — 왼쪽 낮은 하늘
@@ -140,10 +146,19 @@ HEART_ZONES = {
     "red": ("icon_heart_red", "#ffffffff"),
 }
 
-# HUD 색 (mockup v4)
+# HUD 색 (mockup v4 · v1.3 B안 v2)
 COLOR_TEXT = "#ffffffff"
-COLOR_SHADOW = "#cc000000"
+COLOR_OUTLINE = "#ff0b1020"      # 진한 네이비-블랙 글자 외곽선 (#0B1020)
+COLOR_SHADOW = "#b3000000"       # 반투명 검은 글자 그림자 (#000000 · 70%)
+COLOR_BADGE_FILL = "#990F172A"   # HUD 배지 필 (#0F172A · 60%)
+COLOR_BADGE_STROKE = "#66CBD5E1" # HUD 배지 테두리 (#CBD5E1 · 40%)
 COLOR_TEXT_AMBIENT = "#ff8a93a6"
+
+# 글자 스타일 (WFF <Font> 안의 <Shadow> + <Outline>, v1.3 B안 v2 가독성 시안 수치)
+# (color, offsetX, offsetY, radius)
+STYLE_TIME = {"outline": (COLOR_OUTLINE, 3.0), "shadow": (COLOR_SHADOW, 2.0, 2.0, 1.0)}
+STYLE_HUD = {"outline": (COLOR_OUTLINE, 2.5), "shadow": (COLOR_SHADOW, 2.0, 2.0, 1.0)}
+STYLE_SMALL = {"outline": (COLOR_OUTLINE, 2.0), "shadow": (COLOR_SHADOW, 1.5, 1.5, 0.8)}
 
 # ---------------------------------------------------------------------------
 # SPEC §7·§8 매크로 → WFF 표현식
@@ -284,15 +299,36 @@ def variant_ambient(node: ET.Element, alpha: int) -> None:
 
 
 def font_el(text_el: ET.Element, size, color: str, template: str | None = None,
-            params: list[str] | None = None, static: str | None = None) -> ET.Element:
+            params: list[str] | None = None, static: str | None = None,
+            outline: tuple[str, float] | None = None,
+            shadow: tuple[str, float, float, float] | None = None) -> ET.Element:
+    """<Font> 안에 글자 내용(정적 문자열 또는 <Template>)을 만든다.
+
+    WFF의 <Font>는 내용을 담는 자식(Shadow·Outline·Template)을 각각 따로 가진다.
+    Outline·Shadow를 쓰면 그 안에 Template(또는 정적 문자열)을 넣고, 그림자가
+    외곽선 글자 아래에 깔리도록 Shadow → Outline 순서로 둔다.
+    """
     font = tag(text_el, "Font", family=FONT_FAMILY, size=size, color=color)
-    if template is not None:
-        tmpl = tag(font, "Template")
-        tmpl.text = template
-        for param in params or []:
-            tag(tmpl, "Parameter", expression=param)
-    elif static is not None:
-        font.text = static
+
+    def content(parent: ET.Element) -> None:
+        if template is not None:
+            tmpl = tag(parent, "Template")
+            tmpl.text = template
+            for param in params or []:
+                tag(tmpl, "Parameter", expression=param)
+        elif static is not None:
+            parent.text = static
+
+    if shadow is not None:
+        sh_color, ox, oy, radius = shadow
+        sh = tag(font, "Shadow", color=sh_color, offsetX=ox, offsetY=oy, radius=radius)
+        content(sh)
+    if outline is not None:
+        o_color, o_width = outline
+        out = tag(font, "Outline", color=o_color, width=o_width)
+        content(out)
+    if shadow is None and outline is None:
+        content(font)
     return font
 
 
@@ -306,6 +342,8 @@ def part_text(parent: ET.Element, name: str, box, *, align: str = "CENTER", size
               color: str = COLOR_TEXT, template: str | None = None, params: list[str] | None = None,
               static: str | None = None, amb_alpha: int | None = 0, alpha: int | None = None,
               localization: str | None = None,
+              outline: tuple[str, float] | None = None,
+              shadow: tuple[str, float, float, float] | None = None,
               sr: tuple[str, list[str] | None] | None = None) -> ET.Element:
     x, y, w, h = box
     attrs = {"x": x, "y": y, "width": w, "height": h, "name": name}
@@ -315,7 +353,8 @@ def part_text(parent: ET.Element, name: str, box, *, align: str = "CENTER", size
     if amb_alpha is not None:
         variant_ambient(part, amb_alpha)
     text = tag(part, "Text", align=align)
-    font_el(text, size, color, template=template, params=params, static=static)
+    font_el(text, size, color, template=template, params=params, static=static,
+            outline=outline, shadow=shadow)
     if localization:
         tag(part, "Localization", locales=localization)
     if sr:
@@ -504,8 +543,14 @@ def build_checkpoints(scene: ET.Element) -> None:
 
 
 def build_arrival(scene: ET.Element) -> None:
-    """6. 도착지 불빛(75% 이상)과 도착 깃발·폭죽(100% 이상)."""
-    comment(scene, "6. 도착지 — 불빛(75% 이상), 도착 깃발과 폭죽(100% 이상)")
+    """6. 도착지 불빛(75% 이상), 도착 깃발(0~99% 회색 flag_off · 100% 빨간 flag_on)과 폭죽(100% 이상).
+
+    모든 맵의 배경 건물 지붕 깃발은 제거했으므로, 도착 깃발은 6개 맵 공통의
+    건물 앞·길 끝 자리(EXTRA_BOXES["arrival_flag"])에 항상 서 있다.
+    0~99%는 회색 flag_off, 100% 달성 시 빨간 flag_on으로 바뀌고 폭죽이 터진다.
+    """
+    comment(scene, "6. 도착지 — 불빛(75% 이상), 도착 깃발(0~99% 회색 flag_off · "
+                   "100% 빨간 flag_on)과 폭죽(100% 이상)")
     p = expr_p()
 
     def light_on(parent: ET.Element) -> None:
@@ -515,12 +560,15 @@ def build_arrival(scene: ET.Element) -> None:
               [("p_ge_75_light", light_on)])
 
     def finish_on(parent: ET.Element) -> None:
-        part_image(parent, "arrival_flag", EXTRA_BOXES["arrival_flag"], "flag_on")
+        part_image(parent, "arrival_flag_on", EXTRA_BOXES["arrival_flag"], "flag_on")
         animated_part(parent, "confetti", EXTRA_BOXES["confetti"], "confetti", fps=8,
                       frames=6, thumbnail="confetti_0")
 
+    def finish_off(parent: ET.Element) -> None:
+        part_image(parent, "arrival_flag_off", EXTRA_BOXES["arrival_flag"], "flag_off")
+
     condition(scene, [("p_ge_100_finish", f"{p} >= 100")],
-              [("p_ge_100_finish", finish_on)])
+              [("p_ge_100_finish", finish_on)], default=finish_off)
 
 
 def build_aod_path(scene: ET.Element) -> None:
@@ -573,62 +621,65 @@ def build_character(scene: ET.Element) -> None:
 
 
 def build_time(scene: ET.Element) -> None:
-    """10. 상단 시간 — 단독 중앙. 12/24시간은 기기 설정 연동, AM/PM은 12시간제만."""
-    comment(scene, "10. 상단 시간 — 17:20 단독 중앙(원형 안전 영역 안). 세로 76px 박스 가운데 정렬")
-    clock = tag(scene, "DigitalClock", x=0, y=0, width=CANVAS, height=CANVAS)
+    """10. 상단 시간 — 단독 중앙. 12/24시간은 기기 설정([IS_24_HOUR_MODE])을 따른다.
+
+    WFF v2 XSD에서 TimeText > Font에는 Outline·Shadow 자식이 없으므로, PartText로 만들고
+    24시간제·12시간제 두 분기를 Condition으로 고른다. 글자는 Outline(#ff0b1020, 3px) + Shadow.
+    ScreenReader(sr_time)도 PartText의 자식으로 붙여 시간 읽기를 유지한다.
+    """
+    comment(scene, "10. 상단 시간 — 17:20 단독 중앙(원형 안전 영역 안). PartText 12/24시간 분기 + "
+                   "외곽선·그림자")
     x, y, w, h = LAYOUT["time"]
+    minute = "[MINUTE_Z]"
 
-    # HUD 그림자 (2px 반투명 검은 그림자) — TimeText는 <Font>를 바로 가진다
-    shadow = tag(clock, "TimeText", x=x + 2, y=y + 2, width=w, height=h, format="hh:mm",
-                 hourFormat="SYNC_TO_DEVICE", align="CENTER")
-    variant_ambient(shadow, 0)
-    font_el(shadow, 54, COLOR_SHADOW)
+    def time_part(parent: ET.Element, hour_expr: str, suffix: str) -> None:
+        # 인터랙티브: 외곽선 + 그림자
+        part_text(parent, f"time_{suffix}", (x, y, w, h), align="CENTER", size=54,
+                  color=COLOR_TEXT, template="%s:%s", params=[hour_expr, minute],
+                  outline=STYLE_TIME["outline"], shadow=STYLE_TIME["shadow"],
+                  sr=("sr_time", [hour_expr, minute]))
+        # AOD: 어두운 회색, 외곽선·그림자 없음
+        part_text(parent, f"time_{suffix}_ambient", (x, y, w, h), align="CENTER", size=54,
+                  color=COLOR_TEXT_AMBIENT, template="%s:%s", params=[hour_expr, minute],
+                  amb_alpha=255, alpha=0)
 
-    # 인터랙티브
-    main = tag(clock, "TimeText", x=x, y=y, width=w, height=h, format="hh:mm",
-               hourFormat="SYNC_TO_DEVICE", align="CENTER", alpha=255)
-    variant_ambient(main, 0)
-    font_el(main, 54, COLOR_TEXT)
+    def time_24(parent: ET.Element) -> None:
+        time_part(parent, "[HOUR_0_23_Z]", "24")
 
-    # AOD (어두운 회색)
-    ambient = tag(clock, "TimeText", x=x, y=y, width=w, height=h, format="hh:mm",
-                  hourFormat="SYNC_TO_DEVICE", align="CENTER", alpha=0)
-    variant_ambient(ambient, 255)
-    font_el(ambient, 54, COLOR_TEXT_AMBIENT)
+    def time_12(parent: ET.Element) -> None:
+        time_part(parent, "[HOUR_1_12_Z]", "12")
+
+    condition(scene, [("time_24h", "[IS_24_HOUR_MODE]")], [("time_24h", time_24)],
+              default=time_12)
 
     # 12시간제일 때만 시간 오른쪽에 작은 AM/PM
     ax, ay, aw, ah = LAYOUT["am_pm"]
 
     def ampm(parent: ET.Element) -> None:
-        shadow_part = part_text(parent, "am_pm_shadow", (ax + 2, ay + 2, aw, ah), align="START",
-                                size=16, color=COLOR_SHADOW, template="%s",
-                                params=["[AMPM_STRING_SHORT]"])
-        main_part = part_text(parent, "am_pm", (ax, ay, aw, ah), align="START", size=16,
-                              color=COLOR_TEXT, template="%s", params=["[AMPM_STRING_SHORT]"])
+        part_text(parent, "am_pm", (ax, ay, aw, ah), align="START", size=16,
+                  color=COLOR_TEXT, template="%s", params=["[AMPM_STRING_SHORT]"],
+                  outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"])
 
     condition(scene, [("twelve_hour", "![IS_24_HOUR_MODE]")], [("twelve_hour", ampm)])
 
 
 def build_date(scene: ET.Element) -> None:
-    """10. 날짜 — 설정(show_date)이 켜진 경우만 시간 아래, 언어별 표기."""
-    comment(scene, "10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래, ko/en 표기")
+    """10. 날짜 — 설정(show_date)이 켜진 경우만 시간 아래, 언어별 표기. 외곽선·그림자 포함."""
+    comment(scene, "10. 날짜 — BooleanConfiguration show_date(기본 FALSE). 시간 아래, ko/en 표기, "
+                   "외곽선·그림자")
     x, y, w, h = LAYOUT["date"]
 
     def ko(parent: ET.Element) -> None:
-        part_text(parent, "date_shadow_ko", (x + 2, y + 2, w, h), align="CENTER", size=18,
-                  color=COLOR_SHADOW, template="%d월 %d일 %s",
-                  params=["[MONTH]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="ko_KR")
         part_text(parent, "date_ko", (x, y, w, h), align="CENTER", size=18,
                   color=COLOR_TEXT, template="%d월 %d일 %s",
-                  params=["[MONTH]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="ko_KR")
+                  params=["[MONTH]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="ko_KR",
+                  outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"])
 
     def en(parent: ET.Element) -> None:
-        part_text(parent, "date_shadow_en", (x + 2, y + 2, w, h), align="CENTER", size=18,
-                  color=COLOR_SHADOW, template="%s %d, %s",
-                  params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="en_US")
         part_text(parent, "date_en", (x, y, w, h), align="CENTER", size=18,
                   color=COLOR_TEXT, template="%s %d, %s",
-                  params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="en_US")
+                  params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"], localization="en_US",
+                  outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"])
 
     def show(parent: ET.Element) -> None:
         condition(parent, [("lang_ko", '[LANGUAGE_CODE] == "ko"')],
@@ -638,24 +689,38 @@ def build_date(scene: ET.Element) -> None:
               [("show_date_on", show)])
 
 
+def build_badges(scene: ET.Element) -> None:
+    """11. 하단 배지 필 — 걸음수·심박수 줄과 진행률 뒤의 반투명 다크 필 (B안 v2, AOD 숨김)."""
+    comment(scene, "11. 하단 배지 필 — 반투명 다크 필(#990F172A) + 옅은 테두리(#66CBD5E1), AOD 숨김")
+    for name, box, radius in (("hud_badge_row", EXTRA_BOXES["hud_badge_row"], 22),
+                              ("hud_badge_pct", EXTRA_BOXES["hud_badge_pct"], 12)):
+        x, y, w, h = box
+        draw = tag(scene, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name=name)
+        variant_ambient(draw, 0)
+        rect = tag(draw, "RoundRectangle", x=x, y=y, width=w, height=h,
+                   cornerRadiusX=radius, cornerRadiusY=radius)
+        tag(rect, "Fill", color=COLOR_BADGE_FILL)
+        tag(rect, "Stroke", color=COLOR_BADGE_STROKE, thickness=1)
+
+
 def build_steps(scene: ET.Element) -> None:
     """11. 하단 RPG 상태 바 좌측: `5,000 / 10,000` (숫자 옆 신발 아이콘 없음)."""
-    comment(scene, "11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음)")
+    comment(scene, "11. 하단 RPG 상태 바 좌측 — 걸음수 '5,000 / 10,000' (신발 아이콘 없음), "
+                   "외곽선·그림자")
     x, y, w, h = LAYOUT["steps"]
     steps_value = 'numberFormat("#,###", [STEP_COUNT])'
     goal_value = f'numberFormat("#,###", {expr_goal()})'
 
-    part_text(scene, "steps_shadow", (x + 2, y + 2, w, h), align="START", size=26,
-              color=COLOR_SHADOW, template="%s / %s", params=[steps_value, goal_value])
     part_text(scene, "steps", (x, y, w, h), align="START", size=26, color=COLOR_TEXT,
               template="%s / %s", params=[steps_value, goal_value],
+              outline=STYLE_HUD["outline"], shadow=STYLE_HUD["shadow"],
               sr=("sr_steps", [steps_value, goal_value]))
 
 
 def build_heart_rate(scene: ET.Element) -> None:
     """11. 하단 RPG 상태 바 우측: 하트 아이콘(5구간 색) + 심박수 숫자 또는 `--`."""
     comment(scene, "11. 하단 RPG 상태 바 우측 — 하트 아이콘(5구간 색) + 심박수 72 또는 --. "
-                   "BooleanConfiguration show_heart_rate(기본 TRUE)")
+                   "BooleanConfiguration show_heart_rate(기본 TRUE), 외곽선·그림자")
     hx, hy, hw, hh = LAYOUT["heart_icon"]
     tx, ty, tw, th = LAYOUT["heart_rate"]
     heart_value = "round([HEART_RATE])"
@@ -666,13 +731,11 @@ def build_heart_rate(scene: ET.Element) -> None:
 
         def build(parent: ET.Element) -> None:
             part_image(parent, f"heart_{zone_key}", (hx, hy, hw, hh), icon_res)
-            part_text(parent, f"heart_rate_shadow_{zone_key}", (tx + 2, ty + 2, tw, th),
-                      align="START", size=26, color=COLOR_SHADOW, template=value_template,
-                      params=[value_param] if value_param else None, static=static_value)
             sr = ("sr_heart_rate", [value_param]) if value_param else ("sr_heart_rate_none", None)
             part_text(parent, f"heart_rate_{zone_key}", (tx, ty, tw, th), align="START",
                       size=26, color=text_color, template=value_template,
-                      params=[value_param] if value_param else None, static=static_value, sr=sr)
+                      params=[value_param] if value_param else None, static=static_value,
+                      outline=STYLE_HUD["outline"], shadow=STYLE_HUD["shadow"], sr=sr)
         return build
 
     def zones(parent: ET.Element) -> None:
@@ -725,10 +788,9 @@ def build_progress(scene: ET.Element) -> None:
 
     px, py, pw, ph = LAYOUT["progress_text"]
     pct_value = f"round({expr_p()})"
-    part_text(scene, "progress_shadow", (px + 2, py + 2, pw, ph), align="CENTER", size=20,
-              color=COLOR_SHADOW, template="%d%%", params=[pct_value])
     part_text(scene, "progress_text", (px, py, pw, ph), align="CENTER", size=20,
               color=COLOR_TEXT, template="%d%%", params=[pct_value],
+              outline=STYLE_SMALL["outline"], shadow=STYLE_SMALL["shadow"],
               sr=("sr_progress", [pct_value]))
     # AOD에서도 진행률 숫자는 유지(어두운 색)
     part_text(scene, "progress_text_ambient", (px, py, pw, ph), align="CENTER", size=20,
@@ -750,6 +812,7 @@ def build_watchface() -> ET.Element:
     build_arrival(scene)
     build_aod_path(scene)
     build_character(scene)
+    build_badges(scene)
     build_time(scene)
     build_date(scene)
     build_steps(scene)
@@ -763,14 +826,14 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.2).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.3).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.2)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.3)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
   레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
-  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 그림자와 텍스트
-  → 진행바·진행률 → AOD 텍스트.
+  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
+  → HUD 외곽선·그림자 텍스트 → 진행바·진행률 → AOD 텍스트.
 -->
 
 """
