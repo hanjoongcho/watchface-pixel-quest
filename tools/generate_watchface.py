@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.7)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.8)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,20 +8,23 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH,
      BUBBLE_X, BUBBLE_Y)를 실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.7 레이아웃(§3, B안 v2 HUD · 날짜 26px·다국어 · 날짜 아래 중앙 심박수 행 ·
+  2. SPEC v1.8 레이아웃(§3, B안 v2 HUD · 날짜 26px·다국어 · 날짜 아래 중앙 심박수 행 ·
      하단 걸음수 단독 중앙 · 상단 <Arc> 배터리 게이지 + 20px % 다크 필 ·
-     캐릭터 머리 위 알림 말풍선)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
-     - 4단계 하늘 밴드 + 천체(태양·달·구름·별)
+     상단 우측 날씨·온도 미니 필(1안) · 캐릭터 머리 위 알림 말풍선)의 좌표로
+     WFF v2 watchface.xml 전체를 ElementTree로 만든다.
+     - 4단계 하늘 밴드 + 구름·별 (v1.8: 해·달 천체 제거)
      - 맵 6종 ListConfiguration / 목표 걸음수 12종 ListConfiguration
-     - show_heart_rate·show_date BooleanConfiguration(표현식 사용)
-     - 체크포인트 깃발(25/50/75%) · 도착 불빛(75%) · 도착 깃발(0~99% 회색 flag_off,
-       100% 빨간 flag_on)과 폭죽(100%)
+     - show_heart_rate·show_date BooleanConfiguration(표현식 == "TRUE" 사용)
+     - 체크포인트 깃발(25/50/75%) · 도착 깃발(0~99% 회색 flag_off, 100% 빨간 flag_on)과 폭죽(100%)
+       (v1.8: 50% 별·75% 도착 불빛 제거)
      - 캐릭터(걷기/달리기/축하) + Transform 이동(0.6초 EASE_IN_OUT, 15fps)
      - 상단 시간(PartText 12/24시간 분기, 68px)·AM/PM·날짜(26px, date_format 리소스로 한/영 자동, 4방향 그림자 PartText), 반투명 HUD 배지 필,
        하단 RPG 상태 바(걸음수 단독 중앙 정렬, +2,+2 그림자 1장), 날짜 아래 중앙 심박수 행(하트 24×24 + 24px 숫자,
        4방향 ±2px 그림자 PartText 4장 + 미니 다크 필), 진행바·진행률 — <Font>의 <Outline>/<Shadow>
        대신 별도 그림자 PartText 레이어(0.1.2 Wear OS 5 중복 렌더링 버그 회피)
      - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + 20px % 숫자 4방향 그림자, 미니 다크 필, AOD 숨김)
+     - 상단 우측 날씨·온도(v1.8 1안) — Condition [WEATHER.IS_AVAILABLE], [WEATHER.CONDITION] 0~15 아이콘 + [WEATHER.IS_DAY],
+       %d° 온도 20px(4글자 16px) 4방향 ±1px 그림자, 미니 다크 필, AOD 숨김
      - 캐릭터 머리 위 알림 말풍선(Condition [UNREAD_NOTIFICATION_COUNT] > 0, FOOT_X-14/FOOT_Y-86 동행, AOD 숨김)
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
@@ -79,8 +82,6 @@ EXTRA_BOXES = {
     "flag_25": (242, 285, 28, 36),         # 체크포인트 깃발 1 — 깃대 밑(249, 319)이 25% 흙길 위, 중심 (256, 303)
     "flag_50": (291, 260, 28, 36),         # 체크포인트 깃발 2 — 깃대 밑(298, 294)이 50% 흙길 위, 중심 (305, 278)
     "flag_75": (283, 225, 28, 36),         # 체크포인트 깃발 3 — 깃대 밑(290, 259)이 75% 흙길 위, 중심 (297, 243)
-    "flag_50_star": (306, 250, 20, 20),    # 50% 작은 별 (깃발 2 오른쪽 위)
-    "arrival_light": (338, 168, 20, 20),   # 75% 이상 도착 깃발 바로 위 불빛 (깃대 중심 x=345·깃발 천장 y=195 위)
     # 도착 깃발 — 배경 건물의 정적 깃발은 제거했고, 모든 맵 공통으로 100% 도착 지점
     # 문/입구 바로 옆 (x 331..359, y 196..232)에 서는 통일 깃발. 깃대 밑은 (338, 230)로
     # 100% 발끝 (318, 231) 문 앞과 같은 높이다. 0~99% 회색 flag_off, 100% 빨간 flag_on.
@@ -91,6 +92,11 @@ EXTRA_BOXES = {
     "hr_badge": (191, 170, 68, 30),        # v1.7 심박수 행 미니 다크 필 (2자리 이하, 반지름 15, AOD 숨김)
     "hr_badge_wide": (187, 170, 78, 30),   # v1.7 심박수 행 미니 다크 필 (3자리, 반지름 15, AOD 숨김)
     "battery_pct_pill": (86, 66, 56, 28),  # v1.7 배터리 % 미니 다크 필 (반지름 10, AOD 숨김) — 아크 왼쪽 끝(114, 54) 아래
+    # v1.8 날씨·온도 (1안 Top-Right Arc) — 배터리 % 필과 좌우 대칭(중심 x 336 → 338). 왼쪽 308은
+    # 시간 잉크(그림자 포함 최대 x 307)와 0px 겹침, 오른쪽 368은 베젤 여유 11.15px.
+    "weather_pill": (308, 66, 60, 28),     # v1.8 날씨 미니 다크 필 (반지름 10, AOD 숨김)
+    "weather_icon": (311, 70, 20, 20),     # v1.8 날씨 조건 아이콘 20×20 (10×10 논리 픽셀 × 2)
+    "weather_temp": (333, 66, 32, 28),     # v1.8 온도 "%d°" CENTER — 20px(기본)·16px(4글자)
     "start_zone": (58, 288, 70, 68),       # §4 출발지 영역 (v1.1: 원형 안전)
     "goal_zone": (318, 132, 100, 106),     # §4 도착 건물 영역
 }
@@ -104,29 +110,6 @@ WAYPOINTS = [
     (100, 318, 231),
 ]
 CHARACTER_W, CHARACTER_H = 52, 64
-
-# SPEC §5 천체 궤도 (시각(분), 박스 좌상단 x, y) — 36×36 태양·달.
-# 시계 숫자(x 160~292, y 88~134)·날짜(y 128~158)·맵 건물 지붕(다른 맵의 건물 실루엣)과
-# 겹치지 않는 하늘 안전 영역(위쪽 띠 + 왼쪽 띠)만 지난다. 05:30~19:30은
-# 태양이 왼쪽에서 위쪽을 거쳐 오른쪽으로, 19:30~05:30은 달이 반대 방향으로 움직인다.
-SUN_ORBIT = [
-    (330, 52, 100),    # 05:30 새벽 시작 — 왼쪽 낮은 하늘
-    (450, 80, 68),     # 07:30 낮 시작 — 왼쪽 위
-    (540, 135, 44),    # 09:00 — 시계 숫자 위쪽 띠로 올라선다
-    (720, 207, 32),    # 12:00 정오 — 시간 숫자 한가운데 위
-    (900, 285, 40),    # 15:00 — 오른쪽 위
-    (990, 295, 46),    # 16:30 노을 시작 — 68px 시계 잉크 상단(y 85) 위로: 천체 박스 하단 82
-    (1170, 295, 46),   # 19:30 노을 끝
-]
-MOON_ORBIT = [
-    (1170, 294, 46),   # 19:30 밤 시작 — 오른쪽 위(68px 시계 위로)
-    (1230, 294, 48),   # 20:30 — 위쪽 띠로
-    (1350, 230, 36),   # 22:30
-    (1440, 207, 32),   # 00:00 자정 — 시간 숫자 한가운데 위
-    (1560, 130, 42),   # 02:00
-    (1650, 80, 68),    # 03:30 — 왼쪽 위
-    (1770, 52, 100),   # 05:30 밤 끝 — 왼쪽 낮은 하늘(태양 시작 자리)
-]
 
 # ---------------------------------------------------------------------------
 # 설정 목록 (SPEC §4·§7·§10)
@@ -209,6 +192,38 @@ COLOR_BATTERY_PCT = "#ffffffff"      # 21~100% 흰색
 COLOR_BATTERY_PCT_LOW = "#ffff9e9e"  # ≤20% 밝은 빨강 (#FF9E9E)
 BATTERY_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
 
+# v1.8 · 날씨·온도 (WFF v2 [WEATHER.*]) — SPEC §3·§5·§11
+WEATHER_PILL_BOX = EXTRA_BOXES["weather_pill"]
+WEATHER_ICON_BOX = EXTRA_BOXES["weather_icon"]
+WEATHER_TEMP_BOX = EXTRA_BOXES["weather_temp"]
+WEATHER_PILL_RADIUS = 10
+WEATHER_ICON_SIZE = 20
+WEATHER_TEMP_SIZE = 20
+WEATHER_TEMP_LONG_SIZE = 16
+COLOR_WEATHER_TEMP = "#ffffffff"
+# [WEATHER.CONDITION] 0~15 enum 매핑 (WFF v2 SourceType):
+#   1 CLEAR · 8 SUNNY → 맑음(낮 태양 / 밤 달+별)
+#   14 PARTLY_CLOUDY → 해+구름 (밤 달+구름)
+#   2 CLOUDY → 구름 · 3 FOG · 13 MIST → 안개
+#   4 HEAVY_RAIN · 6 RAIN · 12 LIGHT_RAIN → 비
+#   5 HEAVY_SNOW · 7 SNOW · 10 SLEET · 11 LIGHT_SNOW → 눈
+#   9 THUNDERSTORM → 번개+구름 · 15 WINDY → 바람
+#   0 UNKNOWN_VALUE(및 범위 밖) → Default 구름 — 0~15를 빠짐없이 매핑한다.
+WEATHER_ICON_RULES = [
+    ("clear", (1, 8), {"day": "weather_sunny", "night": "weather_clear_night"}),
+    ("partly", (14,), {"day": "weather_partly_day", "night": "weather_partly_night"}),
+    ("cloudy", (2,), "weather_cloudy"),
+    ("fog", (3, 13), "weather_fog"),
+    ("rain", (4, 6, 12), "weather_rain"),
+    ("snow", (5, 7, 10, 11), "weather_snow"),
+    ("storm", (9,), "weather_thunderstorm"),
+    ("windy", (15,), "weather_windy"),
+]
+WEATHER_DEFAULT_ICON = "weather_cloudy"
+# 4글자 온도("-12°", "100°")는 16px로 줄여 32px 상자에 맞춘다(-9°~99°는 20px).
+WEATHER_TEMP_LONG_EXPR = "[WEATHER.TEMPERATURE] <= -10 || [WEATHER.TEMPERATURE] >= 100"
+WEATHER_AVAILABLE_EXPR = "[WEATHER.IS_AVAILABLE]"
+
 # v1.6 · 캐릭터 머리 위 알림 말풍선 — SPEC §3·§11
 BUBBLE_W, BUBBLE_H = 28, 22
 BUBBLE_COUNT_BOX = (0, 0, BUBBLE_W, 18)
@@ -288,24 +303,6 @@ def expr_foot_y() -> str:
     """SPEC §8 FOOT_Y 매크로 (WAYPOINTS 구간별 선형 보간)."""
     segments, last = _waypoint_segments(WAYPOINTS, 1)
     return _piecewise(expr_p(), segments, last)
-
-
-def orbit_expr(orbit, axis: int, time_expr: str) -> str:
-    """(분, x, y) 궤도 웨이포인트를 구간별 선형 삼항식으로 편다(FOOT_X·FOOT_Y와 같은 방식)."""
-    def segment(i: int) -> str:
-        t0, x0, y0 = orbit[i]
-        t1, x1, y1 = orbit[i + 1]
-        v0 = (x0, y0)[axis]
-        slope = round(((x1, y1)[axis] - v0) / (t1 - t0), 4)
-        if slope == 0:
-            return f"{v0}"
-        sign = "-" if slope < 0 else "+"
-        return f"{v0} {sign} {abs(slope)} * ({time_expr} - {t0})"
-
-    expr = ""
-    for i in range(len(orbit) - 2):
-        expr += f"{time_expr} < {orbit[i + 1][0]} ? {segment(i)} : "
-    return expr + segment(len(orbit) - 2)
 
 
 def expr_character_x() -> str:
@@ -545,27 +542,14 @@ def build_sky(scene: ET.Element) -> None:
               default=bands("night"))
 
 
-def orbit_part(parent: ET.Element, name: str, resource: str, orbit, time_expr: str) -> ET.Element:
-    """하늘 궤도(시각(분) → 박스 좌상단 x, y)를 따라 움직이는 36×36 천체 PartImage."""
-    part = part_image(parent, name, (orbit[0][1], orbit[0][2], 36, 36), resource)
-    for target, axis in (("x", 0), ("y", 1)):
-        move = tag(part, "Transform", target=target, value=orbit_expr(orbit, axis, time_expr))
-        tag(move, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
-    return part
-
-
 def build_celestial(scene: ET.Element) -> None:
-    """3. 별, 구름, 태양, 달 (SPEC §5).
+    """3. 별과 구름 (SPEC §5, v1.8).
 
-    태양(05:30~19:30)과 달(19:30~05:30)은 시간에 따라 궤도(SUN_ORBIT·MOON_ORBIT)를
-    움직인다 — 시계 숫자·날짜·집 지붕 깃발·다른 맵 건물 실루엣과 겹치지 않는 하늘
-    안전 영역만 지난다. 새벽·낮에는 구름 뒤로 태양이 그 위를 지난다.
+    v1.8에서 해·달 천체(`sun`·`moon`)를 제거했다. 날씨 아이콘이 상단 우측에 들어오고
+    밤하늘 색이 이미 바뀌므로, 하늘에는 별(밤 100%·새벽 40%)과 구름(새벽·낮)만 남긴다.
     """
-    comment(scene, "3. 별·구름·태양·달 — 36×36 천체, 별은 밤 100%·새벽 40%, 구름은 새벽·낮만. "
-                   "태양·달은 시간에 따라 하늘 안전 궤도(SUN_ORBIT·MOON_ORBIT)를 움직인다")
+    comment(scene, "3. 별·구름 (v1.8 — 해·달 천체 제거) — 별은 밤 100%·새벽 40%, 구름은 새벽·낮만")
     minutes = "[HOUR_0_23] * 60 + [MINUTE]"
-    # 밤 시간은 19:30(1170)부터 다음 날 05:30(330)까지 이어지도록 자정 이후는 +1440으로 쓴다.
-    night_minutes = f"({minutes} < 330 ? {minutes} + 1440 : {minutes})"
 
     def stars_dawn(parent: ET.Element) -> None:
         part_image(parent, "stars_dawn", (0, 0, 450, 240), "stars", alpha=102)
@@ -579,11 +563,9 @@ def build_celestial(scene: ET.Element) -> None:
                   [("stars_dawn_on", stars_dawn)])
         condition(parent, [("clouds_on", f"{minutes} >= 330 && {minutes} < 990")],
                   [("clouds_on", clouds)])
-        orbit_part(parent, "sun", "sun", SUN_ORBIT, minutes)
 
     def night(parent: ET.Element) -> None:
         part_image(parent, "stars_night", (0, 0, 450, 240), "stars", alpha=255)
-        orbit_part(parent, "moon", "moon", MOON_ORBIT, night_minutes)
 
     condition(scene, [("cel_daylight", f"{minutes} >= 330 && {minutes} < 1170")],
               [("cel_daylight", daylight)], default=night)
@@ -599,17 +581,14 @@ def build_maps(scene: ET.Element) -> None:
 
 
 def build_checkpoints(scene: ET.Element) -> None:
-    """5. 체크포인트 깃발 3개 — 25% / 50%(+별) / 75%."""
-    comment(scene, "5. 체크포인트 깃발 — 25% / 50%(작은 별) / 75%, 미달성은 flag_off")
+    """5. 체크포인트 깃발 3개 — 25% / 50% / 75% (v1.8: 50% 별 제거)."""
+    comment(scene, "5. 체크포인트 깃발 — 25% / 50% / 75%, 미달성은 flag_off (v1.8 — 50% 별 제거)")
     p = expr_p()
-    for threshold, box_key, with_star in [(25, "flag_25", False), (50, "flag_50", True),
-                                           (75, "flag_75", False)]:
+    for threshold, box_key in [(25, "flag_25"), (50, "flag_50"), (75, "flag_75")]:
         box = EXTRA_BOXES[box_key]
 
-        def on(parent: ET.Element, box=box, with_star=with_star, threshold=threshold) -> None:
+        def on(parent: ET.Element, box=box, threshold=threshold) -> None:
             part_image(parent, f"flag_{threshold}_on", box, "flag_on")
-            if with_star:
-                part_image(parent, "flag_50_star", EXTRA_BOXES["flag_50_star"], "star")
 
         def off(parent: ET.Element, box=box, threshold=threshold) -> None:
             part_image(parent, f"flag_{threshold}_off", box, "flag_off")
@@ -619,21 +598,16 @@ def build_checkpoints(scene: ET.Element) -> None:
 
 
 def build_arrival(scene: ET.Element) -> None:
-    """6. 도착지 불빛(75% 이상), 도착 깃발(0~99% 회색 flag_off · 100% 빨간 flag_on)과 폭죽(100% 이상).
+    """6. 도착 깃발(0~99% 회색 flag_off · 100% 빨간 flag_on)과 폭죽(100% 이상).
 
-    모든 맵의 배경 건물 지붕 깃발은 제거했으므로, 도착 깃발은 6개 맵 공통의
-    건물 앞·길 끝 자리(EXTRA_BOXES["arrival_flag"])에 항상 서 있다.
-    0~99%는 회색 flag_off, 100% 달성 시 빨간 flag_on으로 바뀌고 폭죽이 터진다.
+    v1.8에서 75% 이상 도착 불빛(`arrival_light`)을 제거했다. 모든 맵의 배경 건물 지붕
+    깃발은 제거했으므로, 도착 깃발은 6개 맵 공통의 건물 앞·길 끝 자리
+    (EXTRA_BOXES["arrival_flag"])에 항상 서 있다. 0~99%는 회색 flag_off,
+    100% 달성 시 빨간 flag_on으로 바뀌고 폭죽이 터진다.
     """
-    comment(scene, "6. 도착지 — 불빛(75% 이상), 도착 깃발(0~99% 회색 flag_off · "
-                   "100% 빨간 flag_on)과 폭죽(100% 이상)")
+    comment(scene, "6. 도착지 — 도착 깃발(0~99% 회색 flag_off · 100% 빨간 flag_on)과 "
+                   "폭죽(100% 이상), v1.8 — 75% 도착 불빛 제거")
     p = expr_p()
-
-    def light_on(parent: ET.Element) -> None:
-        part_image(parent, "arrival_light", EXTRA_BOXES["arrival_light"], "star")
-
-    condition(scene, [("p_ge_75_light", f"{p} >= 75")],
-              [("p_ge_75_light", light_on)])
 
     def finish_on(parent: ET.Element) -> None:
         part_image(parent, "arrival_flag_on", EXTRA_BOXES["arrival_flag"], "flag_on")
@@ -763,7 +737,7 @@ def build_date(scene: ET.Element) -> None:
                            params=["[MONTH_S]", "[DAY]", "[DAY_OF_WEEK_S]"],
                            shadow_offsets=DATE_SHADOW_OFFSETS)
 
-    condition(scene, [("show_date_on", "[CONFIGURATION.show_date]")],
+    condition(scene, [("show_date_on", '[CONFIGURATION.show_date] == "TRUE"')],
               [("show_date_on", show)])
 
 
@@ -869,7 +843,7 @@ def build_heart_rate(scene: ET.Element) -> None:
         condition(group, [("hr_three_digits", "[HEART_RATE] >= 100")],
                   [("hr_three_digits", wide)], default=narrow)
 
-    condition(scene, [("show_heart_rate_on", "[CONFIGURATION.show_heart_rate]")],
+    condition(scene, [("show_heart_rate_on", '[CONFIGURATION.show_heart_rate] == "TRUE"')],
               [("show_heart_rate_on", show)])
 
 
@@ -975,6 +949,82 @@ def build_battery_gauge(scene: ET.Element) -> None:
               default=tier("high", COLOR_BATTERY_HIGH, COLOR_BATTERY_PCT))
 
 
+def weather_icon_condition(parent: ET.Element) -> None:
+    """[WEATHER.CONDITION] 0~15를 빠짐없이 아이콘으로 매핑한다 (v1.8).
+
+    맑음(1, 8)·구름 조금(14)은 [WEATHER.IS_DAY]로 낮/밤 아이콘을 고르고,
+    나머지는 한 아이콘이다. 0(UNKNOWN_VALUE)과 범위 밖 값은 Default 구름 아이콘이다.
+    """
+    exprs: list[tuple[str, str]] = []
+    compares: list[tuple[str, callable]] = []
+    for key, values, icon in WEATHER_ICON_RULES:
+        name = f"weather_{key}"
+        expr = " || ".join(f"[WEATHER.CONDITION] == {value}" for value in values)
+        exprs.append((name, expr))
+        if isinstance(icon, dict):
+            def build_day_night(p: ET.Element, icon=icon) -> None:
+                condition(
+                    p, [("weather_is_day", "[WEATHER.IS_DAY]")],
+                    [("weather_is_day",
+                      lambda q: part_image(q, f"weather_icon_{icon['day']}",
+                                           WEATHER_ICON_BOX, icon["day"]))],
+                    default=lambda q: part_image(q, f"weather_icon_{icon['night']}",
+                                                 WEATHER_ICON_BOX, icon["night"]))
+            compares.append((name, build_day_night))
+        else:
+            compares.append((name,
+                             lambda p, icon=icon: part_image(p, f"weather_icon_{icon}",
+                                                             WEATHER_ICON_BOX, icon)))
+    condition(parent, exprs, compares,
+              default=lambda p: part_image(p, "weather_icon_default",
+                                           WEATHER_ICON_BOX, WEATHER_DEFAULT_ICON))
+
+
+def build_weather(scene: ET.Element) -> None:
+    """15. 상단 우측 날씨·온도 (v1.8, 1안 Top-Right Arc) — SPEC §3·§5·§11.
+
+    Condition [WEATHER.IS_AVAILABLE] 안에만 두고 Default는 없다 — 데이터가 없으면
+    필·아이콘·온도가 함께 깡그리 숨는다. [WEATHER.IS_ERROR]여도 IS_AVAILABLE이 참인
+    stale 데이터는 그대로 보여 준다(WFF v2 문서).
+    미니 다크 필 (308, 66, 60×28, r10, #990F172A / #66CBD5E1 1px)은 배터리 % 필(86, 66,
+    56×28)과 좌우 대칭인 상단 오른쪽 — 12:15 흰 글리프 끝 x=305에서 3px(그림자 307과 0px
+    겹칭), 베젤 여유 11.15px. 왼쪽에 20×20 조건 아이콘, 오른쪽에 `%d°` 온도 20px
+    (4글자 "-12°"·"100°"는 16px) — 4방향 ±1px #cc0b1020 그림자 PartText 4장, AOD 숨김.
+    """
+    comment(scene, "15. 상단 우측 날씨·온도 (v1.8, 1안 Top-Right Arc) — Condition [WEATHER.IS_AVAILABLE], "
+                   "미니 다크 필 308,66 60×28 r10(#990F172A/#66CBD5E1), 20×20 아이콘 311,70 "
+                   "([WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]), 온도 20px/16px 4방향 ±1px 그림자, AOD 숨김")
+    px, py, pw, ph = WEATHER_PILL_BOX
+    cond = tag(scene, "Condition")
+    exprs = tag(cond, "Expressions")
+    expr_el(exprs, "weather_available", WEATHER_AVAILABLE_EXPR)
+    available = tag(cond, "Compare", expression="weather_available")
+
+    pill = tag(available, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS,
+               name="weather_pill")
+    variant_ambient(pill, 0)
+    rect = tag(pill, "RoundRectangle", x=px, y=py, width=pw, height=ph,
+               cornerRadiusX=WEATHER_PILL_RADIUS, cornerRadiusY=WEATHER_PILL_RADIUS)
+    tag(rect, "Fill", color=COLOR_BADGE_FILL)
+    tag(rect, "Stroke", color=COLOR_BADGE_STROKE, thickness=1)
+
+    weather_icon_condition(available)
+
+    temp_value = "round([WEATHER.TEMPERATURE])"
+
+    def temp_part(size: int, suffix: str):
+        def draw(parent: ET.Element) -> None:
+            outlined_part_text(parent, f"weather_temp{suffix}", WEATHER_TEMP_BOX, align="CENTER",
+                               size=size, color=COLOR_WEATHER_TEMP, template="%d°",
+                               params=[temp_value], shadow_offsets=BATTERY_SHADOW_OFFSETS,
+                               sr=("sr_weather", ["[WEATHER.CONDITION_NAME]", temp_value]))
+        return draw
+
+    condition(available, [("weather_temp_long", WEATHER_TEMP_LONG_EXPR)],
+              [("weather_temp_long", temp_part(WEATHER_TEMP_LONG_SIZE, "_long"))],
+              default=temp_part(WEATHER_TEMP_SIZE, ""))
+
+
 def build_notification_bubble(scene: ET.Element) -> None:
     """14. 캐릭터 머리 위 미니 픽셀 알림 말풍선 (v1.6) — SPEC §3·§11.
 
@@ -1029,6 +1079,7 @@ def build_watchface() -> ET.Element:
     build_heart_rate(scene)
     build_progress(scene)
     build_battery_gauge(scene)
+    build_weather(scene)
     build_notification_bubble(scene)
     return wf
 
@@ -1038,15 +1089,15 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.7).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.8).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.7)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.8)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
-  레이어 순서(SPEC §11): 하늘 → 천체 → 맵 → 체크포인트 깃발 → 도착 불빛·깃발·폭죽
+  레이어 순서(SPEC §11): 하늘 → 그 밤/구름·별 → 맵 → 체크포인트 깃발 → 도착 깃발·폭죽
   → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
   → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
-  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 캐릭터 머리 위 알림 말풍선.
+  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 상단 우측 날씨·온도(1안) → 캐릭터 머리 위 알림 말풍선.
 -->
 
 """
@@ -1077,7 +1128,7 @@ def bezel_margin(box) -> tuple[float, tuple[float, float, float]]:
 
 
 def safety_boxes() -> list[tuple[str, tuple]]:
-    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 천체 궤도 + 알림 말풍선."""
+    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 알림 말풍선."""
     boxes = [(f"§3 {name}", LAYOUT[name]) for name in LAYOUT]
     boxes += [(f"scene {name}", box) for name, box in EXTRA_BOXES.items()]
     for percent, fx, fy in WAYPOINTS:
@@ -1085,10 +1136,18 @@ def safety_boxes() -> list[tuple[str, tuple]]:
                       (fx - CHARACTER_W // 2, fy - CHARACTER_H, CHARACTER_W, CHARACTER_H)))
         boxes.append((f"bubble {percent}%",
                       (fx + BUBBLE_DX, fy + BUBBLE_DY, BUBBLE_W, BUBBLE_H)))
-    for label, orbit in (("sun", SUN_ORBIT), ("moon", MOON_ORBIT)):
-        for minute, ox, oy in orbit:
-            boxes.append((f"celestial {label} {minute // 60:02d}:{minute % 60:02d}", (ox, oy, 36, 36)))
     return boxes
+
+
+def verify_weather_conditions() -> list[str]:
+    """[WEATHER.CONDITION] 0~15가 빠짐없이 아이콘 규칙으로 덮이는지 검증한다 (v1.8)."""
+    covered: set[int] = set()
+    for _key, values, _icon in WEATHER_ICON_RULES:
+        covered.update(values)
+    missing = sorted(v for v in range(1, 16) if v not in covered)
+    if missing:
+        return [f"[WEATHER.CONDITION] {missing} 값이 아이콘 규칙에 없음"]
+    return []
 
 
 def verify_battery_arc() -> list[str]:
@@ -1194,7 +1253,7 @@ def _text_ink_rect(text: str, size: int, box, align: str = "CENTER"):
 
 
 def verify_text_layout() -> tuple[list[str], dict]:
-    """큰 시간(68px)·날짜·AM/PM·하단 필 텍스트가 상자에 들어가고 천체 궤도와 안 부딪히는지 검증."""
+    """큰 시간(68px)·날짜·하단 필 텍스트가 상자에 들어가고 날씨 필이 시간·아크와 안 부딪히는지 검증."""
     problems: list[str] = []
     time_box = LAYOUT["time"]
     date_box = LAYOUT["date"]
@@ -1215,6 +1274,12 @@ def verify_text_layout() -> tuple[list[str], dict]:
             ("100", HEART_RATE_SIZE, LAYOUT["heart_rate_wide"], "CENTER"),
             ("100%", 20, LAYOUT["progress_text"], "CENTER"),
             ("100%", BATTERY_PCT_SIZE, BATTERY_PCT_BOX, "CENTER"),
+            ("12°", WEATHER_TEMP_SIZE, WEATHER_TEMP_BOX, "CENTER"),
+            ("-9°", WEATHER_TEMP_SIZE, WEATHER_TEMP_BOX, "CENTER"),
+            ("0°", WEATHER_TEMP_SIZE, WEATHER_TEMP_BOX, "CENTER"),
+            ("-12°", WEATHER_TEMP_LONG_SIZE, WEATHER_TEMP_BOX, "CENTER"),
+            ("-99°", WEATHER_TEMP_LONG_SIZE, WEATHER_TEMP_BOX, "CENTER"),
+            ("100°", WEATHER_TEMP_LONG_SIZE, WEATHER_TEMP_BOX, "CENTER"),
             ("999", BUBBLE_COUNT_SIZE, (0, 0, BUBBLE_W, BUBBLE_COUNT_BOX[3]), "CENTER")):
         _bbox, advance = _text_ink_rect(text, size, box, align)
         if advance > box[2] + 1e-6:
@@ -1272,8 +1337,9 @@ def verify_text_layout() -> tuple[list[str], dict]:
                 for dname, drect in date_rects.items():
                     if overlap(ink, drect):
                         problems.append(f"심박수 {text!r} ({label}) 잉크가 날짜 {dname} 잉크와 겹침")
-    # 배터리 % 필이 시간 잉크와 안 겹치는지 (박스 기준)
-    for pname, pbox in (("battery_pct_pill", EXTRA_BOXES["battery_pct_pill"]),):
+    # 배터리 % 필·날씨 필이 시간 잉크와 안 겹치는지 (박스 기준)
+    for pname, pbox in (("battery_pct_pill", EXTRA_BOXES["battery_pct_pill"]),
+                        ("weather_pill", WEATHER_PILL_BOX)):
         px, py, pw, ph = pbox
         pill_rect = (px, py, px + pw, py + ph)
         for tname, trect in time_rects.items():
@@ -1283,9 +1349,25 @@ def verify_text_layout() -> tuple[list[str], dict]:
         if margin < MIN_SAFE_MARGIN:
             problems.append(f"{pname} 베젤 여유 {margin:.2f}px — 최소 10px 미달")
 
-    # 3) 24시간 전체(1분 간격) 천체(태양·달)의 실제 불투명 픽셀이 시간·날짜 잉크(그림자 포함)와
-    #    한 픽셀도 안 겹치는지 확인한다. 궤도 36×36 박스는 투명 모서리가 있어,
-    #    박스가 아니라 스프라이트의 불투명 픽셀 기준으로 판정한다.
+    # v1.8 날씨 아이콘·온도 상자가 필 안에 들어가고 서로 안 겹치는지
+    wx, wy, ww, wh = WEATHER_PILL_BOX
+    for cname, cbox in (("weather_icon", WEATHER_ICON_BOX), ("weather_temp", WEATHER_TEMP_BOX)):
+        cx, cy, cw, ch = cbox
+        if cx < wx or cy < wy or cx + cw > wx + ww or cy + ch > wy + wh:
+            problems.append(f"{cname} {cbox}가 날씨 필 {WEATHER_PILL_BOX} 밖으로 나감")
+    if overlap((WEATHER_ICON_BOX[0], WEATHER_ICON_BOX[1],
+                WEATHER_ICON_BOX[0] + WEATHER_ICON_BOX[2],
+                WEATHER_ICON_BOX[1] + WEATHER_ICON_BOX[3]),
+               (WEATHER_TEMP_BOX[0], WEATHER_TEMP_BOX[1],
+                WEATHER_TEMP_BOX[0] + WEATHER_TEMP_BOX[2],
+                WEATHER_TEMP_BOX[1] + WEATHER_TEMP_BOX[3])):
+        problems.append("날씨 아이콘과 온도 상자가 겹침")
+
+    # 3) v1.8 날씨 필 (308, 66, 60×28) — 픽셀 단위 검증:
+    #    · 가능한 모든 시간(끝자리 0~9 포함) 잉크(그림자 포함)와 0px 겹침
+    #    · 상단 <Arc> 테두리(중심선 R 204 ±7, ±33° + 등근 캡)와 0px 겹침
+    import math
+
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
 
@@ -1305,121 +1387,69 @@ def verify_text_layout() -> tuple[list[str], dict]:
             src = base[max(0, -dy):CANVAS - max(0, dy), max(0, -dx):CANVAS - max(0, dx)]
             shifted[max(0, dy):CANVAS - max(0, -dy), max(0, dx):CANVAS - max(0, -dx)] = src
             union |= shifted
-        return union
+        return union | base
 
-    text_masks = {}
-    for text in ("00:00", "23:59", "12:59", "11:13", "19:30"):
-        text_masks[f"time {text}"] = text_mask(text, TIME_SIZE, time_box, "CENTER", TIME_SHADOW_OFFSETS)
-    for text in ("Dec 23, Wed", "12월 23일 (수)"):
-        text_masks[f"date {text}"] = text_mask(text, DATE_SIZE, date_box, "CENTER", DATE_SHADOW_OFFSETS)
-    text_masks["am_pm"] = text_mask("AM", 16, LAYOUT["am_pm"], "START", AM_PM_SHADOW_OFFSETS)
-    # v1.7 심박수 행 숫자(날짜 ON/OFF 두 자리) — 시간·날짜·AM/PM처럼 천체 궤도와 안 겹쳐야 한다
-    for dy, label in ((0, "date_on"), (HEART_ROW_DY_NO_DATE, "date_off")):
-        for text, box in (("72", LAYOUT["heart_rate"]), ("100", LAYOUT["heart_rate_wide"]),
-                          ("139", LAYOUT["heart_rate_wide"])):
-            text_masks[f"hr {text} {label}"] = text_mask(
-                text, HEART_RATE_SIZE, offset_box(box, 0, dy), "CENTER", HEART_RATE_SHADOW_OFFSETS)
+    time_ink_union = np.zeros((CANVAS, CANVAS), dtype=bool)
+    for last in range(10):
+        sample = f"00:0{last}"
+        time_ink_union |= text_mask(sample, TIME_SIZE, time_box, "CENTER", TIME_SHADOW_OFFSETS)
+    for sample in ("12:15", "23:59", "19:30"):
+        time_ink_union |= text_mask(sample, TIME_SIZE, time_box, "CENTER", TIME_SHADOW_OFFSETS)
+    white_time_union = np.zeros((CANVAS, CANVAS), dtype=bool)
+    for last in range(10):
+        white_time_union |= text_mask(f"00:0{last}", TIME_SIZE, time_box, "CENTER", ())
+    white_xmax = int(np.nonzero(white_time_union)[1].max())
+    ink_xmax = int(np.nonzero(time_ink_union)[1].max())
 
-    def load_alpha(name: str) -> np.ndarray:
-        path = ROOT / "app/src/main/res/drawable-nodpi" / f"{name}.png"
-        arr = np.array(Image.open(path).convert("RGBA"))
-        return arr[:, :, 3] > 16
+    pill_mask = np.zeros((CANVAS, CANVAS), dtype=bool)
+    pill_mask[wy:wy + wh, wx:wx + ww] = True
+    pill_time_hits = int((pill_mask & time_ink_union).sum())
+    if pill_time_hits:
+        problems.append(f"날씨 필과 시간 잉크(그림자 포함) 겹침 {pill_time_hits}px")
 
-    sprites = {"sun": load_alpha("sun"), "moon": load_alpha("moon")}
-    collisions = []
-    # v1.7 필 박스 판정: 심박수 필은 천체와 0건이어야 하고, 배터리 % 필은 아침 태양·새벽 달이
-    # 뒤로 지나는 구간(03)이라 정보로만 보고한다(필이 상위 레이어라 글자는 항상 가려지지 않는다).
-    hr_pills = []
-    for dy, label in ((0, "date_on"), (HEART_ROW_DY_NO_DATE, "date_off")):
-        for key in ("hr_badge", "hr_badge_wide"):
-            bx, by, bw, bh = EXTRA_BOXES[key]
-            hr_pills.append((f"{key} {label}", bx, by + dy, bx + bw, by + dy + bh))
-    b_x, b_y, b_w, b_h = EXTRA_BOXES["battery_pct_pill"]
-    battery_pill_box = (b_x, b_y, b_x + b_w, b_y + b_h)
-    battery_pill_hits: dict[int, tuple[str, int]] = {}  # 분 → (천체, 겹친 픽셀 최대)
+    # 상단 <Arc> 테두리(중심선 R204 ±7, ±33°, 등근 캡)와 날씨 필의 겹침 — 픽셀 중심으로 판정
+    arc_hits = 0
+    arc_cap_cx = CENTER + BATTERY_BORDER_R * math.sin(math.radians(BATTERY_ARC_HALF))
+    arc_cap_cy = CENTER - BATTERY_BORDER_R * math.cos(math.radians(BATTERY_ARC_HALF))
+    arc_half_border = BATTERY_BORDER_W / 2
+    for py_ in range(wy, wy + wh):
+        for px_ in range(wx, wx + ww):
+            dx = px_ + 0.5 - CENTER
+            dy = py_ + 0.5 - CENTER
+            r = math.hypot(dx, dy)
+            ang = abs(math.degrees(math.atan2(dx, -dy)))
+            in_ring = (BATTERY_BORDER_R - arc_half_border <= r <= BATTERY_BORDER_R + arc_half_border
+                       and ang <= BATTERY_ARC_HALF)
+            in_cap = math.hypot(px_ + 0.5 - arc_cap_cx, py_ + 0.5 - arc_cap_cy) <= arc_half_border
+            if in_ring or in_cap:
+                arc_hits += 1
+    if arc_hits:
+        problems.append(f"날씨 필과 상단 Arc 테두리 겹침 {arc_hits}px")
+    arc_cap_bottom = arc_cap_cy + arc_half_border
+    arc_gap = wy - arc_cap_bottom
 
-    for minute in range(1440):
-        if 330 <= minute < 1170:
-            ox, oy = orbit_position(SUN_ORBIT, minute)
-            label = "sun"
-        else:
-            nm = minute + 1440 if minute < 330 else minute
-            ox, oy = orbit_position(MOON_ORBIT, nm)
-            label = "moon"
-        sprite = sprites[label]
-        ys, xs = np.nonzero(sprite)
-        for rx in (int(ox // 1), int(round(ox)), int(-(-ox // 1))):
-            for ry in (int(oy // 1), int(round(oy)), int(-(-oy // 1))):
-                yy, xx = ys + ry, xs + rx
-                valid = (yy >= 0) & (yy < CANVAS) & (xx >= 0) & (xx < CANVAS)
-                yy, xx = yy[valid], xx[valid]
-                for tname, tmask in text_masks.items():
-                    if tmask[yy, xx].any():
-                        collisions.append(
-                            f"{minute // 60:02d}:{minute % 60:02d} {label} ({ox:.1f},{oy:.1f})"
-                            f" ↔ {tname}")
-                        break
-                for pname, x0, y0, x1, y1 in hr_pills:
-                    inside = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
-                    if inside.any():
-                        collisions.append(
-                            f"{minute // 60:02d}:{minute % 60:02d} {label} ({ox:.1f},{oy:.1f})"
-                            f" ↔ {pname} 필")
-                        break
-                inside = ((xx >= battery_pill_box[0]) & (xx < battery_pill_box[2])
-                          & (yy >= battery_pill_box[1]) & (yy < battery_pill_box[3]))
-                if inside.any():
-                    prev = battery_pill_hits.get(minute)
-                    n = int(inside.sum())
-                    if prev is None or n > prev[1]:
-                        battery_pill_hits[minute] = (label, n)
-    if collisions:
-        problems.append(f"천체 궤도와 텍스트 잉크 픽셀 충돌 {len(collisions)}건: " + collisions[0])
+    # 4) 온도 문자열 advance — 20px(12°/-9°/0°)·16px(-12°/-99°/100°) 모두 32px 상자 안
+    temp_advances = {}
+    for text, size in (("0°", WEATHER_TEMP_SIZE), ("12°", WEATHER_TEMP_SIZE),
+                       ("-9°", WEATHER_TEMP_SIZE), ("-12°", WEATHER_TEMP_LONG_SIZE),
+                       ("-99°", WEATHER_TEMP_LONG_SIZE), ("100°", WEATHER_TEMP_LONG_SIZE)):
+        _bbox, advance = _text_ink_rect(text, size, WEATHER_TEMP_BOX, "CENTER")
+        temp_advances[text] = advance
+        if advance > WEATHER_TEMP_BOX[2] + 1e-6:
+            problems.append(f"날씨 온도 {text!r} advance {advance:.1f}px > 상자 폭 {WEATHER_TEMP_BOX[2]}px — 잘림")
 
-    def _ranges(celestial: str) -> str:
-        mins = sorted(m for m, (c, _n) in battery_pill_hits.items() if c == celestial)
-        if not mins:
-            return f"{celestial} 0분"
-        max_px = max(n for m, (c, n) in battery_pill_hits.items() if c == celestial)
-        spans = []
-        start = prev = mins[0]
-        for m in mins[1:]:
-            if m == prev + 1:
-                prev = m
-            else:
-                spans.append((start, prev))
-                start = prev = m
-        spans.append((start, prev))
-        span_text = ", ".join(f"{a // 60:02d}:{a % 60:02d}~{b // 60:02d}:{b % 60:02d}" for a, b in spans)
-        return f"{celestial} {span_text} (최대 {max_px}px)"
-
-    if battery_pill_hits:
-        battery_note = ("배터리 % 필 ↔ 천체: " + _ranges("sun") + " · " + _ranges("moon")
-                        + " — 상위 레이어로 덮음(0.1.3과 같은 위치)")
-    else:
-        battery_note = "배터리 % 필 ↔ 천체: 0분"
+    weather_note = (f"날씨 필 {WEATHER_PILL_BOX}: 시간 흰 글리프 끝 x={white_xmax} → 필 좌단 {wx} "
+                    f"({wx - white_xmax}px 여유) · 그림자 끝 x={ink_xmax}(겹침 {pill_time_hits}px) · "
+                    f"Arc 캡 아래 {arc_gap:.1f}px(겹침 {arc_hits}px) · 베젤 여유 {bezel_margin(WEATHER_PILL_BOX)[0]:.2f}px")
 
     info = {"time_rect": time_rects["23:59"], "date_rect": date_rects["Dec 23, Wed"],
-            "am_pm_rect": amp_rect, "orbit_collisions": len(collisions),
-            "battery_pill_celestial": battery_note}
+            "am_pm_rect": amp_rect, "weather_note": weather_note,
+            "weather_temp_advances": temp_advances}
     return problems, info
 
 
-def orbit_position(orbit, minute: float):
-    """orbit_expr와 같은 구간별 선형 보간으로 시각(분)의 천체 좌상단 x, y를 계산한다."""
-    if minute <= orbit[0][0]:
-        return orbit[0][1], orbit[0][2]
-    for i in range(len(orbit) - 1):
-        t0, x0, y0 = orbit[i]
-        t1, x1, y1 = orbit[i + 1]
-        if minute <= t1:
-            k = (minute - t0) / (t1 - t0)
-            return x0 + (x1 - x0) * k, y0 + (y1 - y0) * k
-    return orbit[-1][1], orbit[-1][2]
-
-
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.2)")
+    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.8)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="출력 watchface.xml 경로")
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 검증만 한다")
     parser.add_argument("--schema", type=Path, default=None,
@@ -1444,13 +1474,16 @@ def main() -> int:
         print(f"  {name:20s} 여유 {margin:6.2f}px  (최악 모서리 {worst[0]:.0f},{worst[1]:.0f}"
               f" · r={worst[2]:.1f})")
 
-    # 3) 매크로 일치 검증 · 글꼴 효과 금지 · 텍스트/천체 충돌 검증
+    # 3) 매크로 일치 검증 · 글꼴 효과 금지 · 날씨 조건 커버리지 · 텍스트/날씨 필 검증
     macro_problems = verify_macros()
     for problem in macro_problems:
         print(f"매크로 검증 실패: {problem}", file=sys.stderr)
     font_effect_problems = verify_no_font_effects(xml_text)
     for problem in font_effect_problems:
         print(f"글꼴 효과 검증 실패: {problem}", file=sys.stderr)
+    weather_condition_problems = verify_weather_conditions()
+    for problem in weather_condition_problems:
+        print(f"날씨 조건 검증 실패: {problem}", file=sys.stderr)
     battery_problems = verify_battery_arc()
     for problem in battery_problems:
         print(f"배터리 아크 검증 실패: {problem}", file=sys.stderr)
@@ -1458,12 +1491,15 @@ def main() -> int:
     for problem in text_problems:
         print(f"텍스트 레이아웃 검증 실패: {problem}", file=sys.stderr)
     print(f"텍스트 잉크(그림자 포함) — 시간 {text_info['time_rect']} · 날짜 {text_info['date_rect']} · "
-          f"AM/PM {text_info['am_pm_rect']} · 천체 궤도 충돌 {text_info['orbit_collisions']}건")
-    print(f"  {text_info['battery_pill_celestial']}")
+          f"AM/PM {text_info['am_pm_rect']}")
+    print(f"  {text_info['weather_note']}")
+    print("  날씨 온도 advance:", ", ".join(f"{k} {v:.0f}px"
+                                         for k, v in text_info["weather_temp_advances"].items()))
     for failure in failures:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 
-    if failures or macro_problems or font_effect_problems or battery_problems or text_problems:
+    if (failures or macro_problems or font_effect_problems or weather_condition_problems
+            or battery_problems or text_problems):
         return 1
 
     # 4) 파일 쓰기

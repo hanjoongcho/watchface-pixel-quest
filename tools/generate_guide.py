@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.7 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.8 §3)
 
     python3 tools/generate_guide.py
 
 design/guides/guide_450x450.png 를 만든다. 레이아웃 좌표는 tools/generate_watchface.py 의
 LAYOUT · EXTRA_BOXES · WAYPOINTS 를 그대로 가져오므로, 가이드와 watchface.xml 은
-항상 같은 v1.7 좌표를 쓴다.
+항상 같은 v1.8 좌표를 쓴다.
 
 그리는 내용:
   · 원형 베젤 r=225(흰 원), 안전 여유 10px 선 r=215(노란 원)
   · 하늘 4밴드 경계(70/60/55/55)와 격자 50px
   · HUD·진행바 박스와 배지 필(§3 v1.7), 날짜 아래 중앙 심박수 행(날짜 ON/OFF 두 자리),
-    상단 <Arc> 배터리 게이지·% 미니 필, 알림 말풍선 경로
-  · 천체, 체크포인트 깃발, 도착지, 캐릭터 경로와 50% 캐릭터
+    상단 <Arc> 배터리 게이지·% 미니 필, 상단 우측 날씨·온도 미니 필(v1.8 1안), 알림 말풍선 경로
+  · 체크포인트 깃발 3개·도착지, 캐릭터 경로와 50% 캐릭터 (v1.8: 해·달 천체·50% 별·75% 불빛 제거)
   · 끝으로 원형 안전 여유를 수학적으로 다시 계산해 출력한다(0px 잘림 확인).
 """
 
@@ -77,14 +77,13 @@ def build_guide() -> Image.Image:
     fill_box(gw.EXTRA_BOXES["goal_zone"], "#FFA050")
     for key in ("cloud_a", "cloud_b"):
         fill_box(gw.EXTRA_BOXES[key], "#BDEEFF", 40)
-    for key in ("flag_25", "flag_50", "flag_75", "flag_50_star", "arrival_light",
-                "arrival_flag"):
-        fill_box(gw.EXTRA_BOXES[key], "#FF5A5A" if "light" not in key and "star" not in key
-                 else "#FFD166", 60)
+    for key in ("flag_25", "flag_50", "flag_75", "arrival_flag"):
+        fill_box(gw.EXTRA_BOXES[key], "#FF5A5A", 60)
     fill_box(gw.EXTRA_BOXES["confetti"], "#FF78FF", 46)
     for key in ("hud_badge_row", "hud_badge_pct", "hr_badge", "hr_badge_wide",
-                "battery_pct_pill"):
+                "battery_pct_pill", "weather_pill"):
         fill_box(gw.EXTRA_BOXES[key], "#0F172A", 120)
+    fill_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", 60)
     bubble_boxes = []
     for pct, fx, fy in gw.WAYPOINTS:
         if pct in (0, 50, 100):
@@ -127,14 +126,7 @@ def build_guide() -> Image.Image:
     outline_box(gw.EXTRA_BOXES["start_zone"], "#50DC78", "START", label_pos=(62, 290))
     outline_box(gw.EXTRA_BOXES["goal_zone"], "#FFA050", "GOAL", label_pos=(322, 134))
 
-    # 천체 — 태양(SUN_ORBIT)·달(MOON_ORBIT) 궤도 웨이포인트 36×36 박스
-    for orbit, color, label in ((gw.SUN_ORBIT, "#FFBE6E", "sun orbit"),
-                                (gw.MOON_ORBIT, "#FFEB78", "moon orbit")):
-        for minute, ox, oy in orbit:
-            draw.rectangle([ox, oy, ox + 36, oy + 36], outline=rgba(color, 160), width=1)
-        first_minute, fx, fy = orbit[0]
-        draw.text((fx - 8, fy + 38), f"{label} {first_minute // 60:02d}:{first_minute % 60:02d}",
-                  font=font_small, fill=rgba(color, 255))
+    # 구름 (v1.8: 해·달 천체 궤도는 제거됐다)
     for key, label in (("cloud_a", "cloud 72×28"), ("cloud_b", "cloud 72×28")):
         outline_box(gw.EXTRA_BOXES[key], "#BDEEFF", label)
 
@@ -144,8 +136,6 @@ def build_guide() -> Image.Image:
         outline_box(gw.EXTRA_BOXES[key], "#FF5A5A")
         x, y, w, h = gw.EXTRA_BOXES[key]
         draw.text((x - 2, y - 10), label, font=font_small, fill=(255, 170, 170, 255))
-    outline_box(gw.EXTRA_BOXES["flag_50_star"], "#FFD166")
-    outline_box(gw.EXTRA_BOXES["arrival_light"], "#FFD166", "light", label_pos=(360, 171))
     outline_box(gw.EXTRA_BOXES["arrival_flag"], "#FF5A5A", "flag", label_pos=(333, 235))
     outline_box(gw.EXTRA_BOXES["confetti"], "#FF78FF", "CONFETTI 112×88 (v1.1)",
                 label_pos=(294, 112))
@@ -207,6 +197,13 @@ def build_guide() -> Image.Image:
     bx_, by_, bw_, bh_ = gw.BATTERY_PCT_BOX
     outline_box(gw.BATTERY_PCT_BOX, "#FFFFFF", f"BAT % 20px {bx_},{by_} {bw_}×{bh_} r10")
 
+    # v1.8 상단 우측 날씨·온도 미니 필 — 배터리 % 필과 좌우 대칭, 20×20 아이콘 + 온도
+    wx_, wy_, ww_, wh_ = gw.WEATHER_PILL_BOX
+    outline_box(gw.WEATHER_PILL_BOX, "#FDE047",
+                f"WEATHER {wx_},{wy_} {ww_}×{wh_} r10 (v1.8 1안)", label_pos=(wx_ - 6, wy_ + wh_ + 2))
+    outline_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", "20×20 icon", label_pos=(311, 94))
+    outline_box(gw.EXTRA_BOXES["weather_temp"], "#FFFFFF", "temp 20px", label_pos=(333, 94))
+
     # v1.6 알림 말풍선 — (FOOT_X-14, FOOT_Y-86, 28×22), 0% · 50% · 100% 자리
     for pct, box in bubble_boxes:
         outline_box(box, "#FDE047", f"BUBBLE {pct}% 28×22", label_pos=(box[0] + 2, box[1] + 2))
@@ -218,7 +215,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.7 · 450×450", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.8 · 450×450", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)

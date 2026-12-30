@@ -2,16 +2,32 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.7 |
-| 최종 개정일 | 2026-12-23 (최초 작성 2026-12-22) |
-| 상태 | 제작 착수 가능 (v1.7 — 배터리 % 가독성·날짜 아래 중앙 심박수 행·하단 걸음수 단독 중앙) |
+| 문서 버전 | 1.8 |
+| 최종 개정일 | 2026-12-30 (최초 작성 2026-12-22) |
+| 상태 | 제작 진행 중 (v1.8 — 1안 날씨·온도, 해·달 천체·별 2개 제거, 꾸미기 토글 == "TRUE" 수정) |
 | 플랫폼 | Wear OS, Watch Face Format(WFF) |
 | 기준 해상도 | 450 × 450, 원형 디스플레이 |
 | 앱 이름 | Pixel Quest |
 
 > **문서 안내** — 이 문서는 `#mashup-labs` 스레드에 공유된 *Pixel Quest 워치페이스 제작 사양서 v1.0* 전문(1/5~5/5)을 마크다운으로 정리한 정본에, 확정 시안 v4(A안)에 맞춘 v1.1 레이아웃 보정을 반영한 것이다.
 > `design/concepts/maps-1-forest-beach-snow.webp`, `maps-2-desert-space-blossom.webp`는 제작 방향을 보여 주는 **컨셉 시안**이며 최종 에셋이 아니다(4절 "AI 생성 시안을 그대로 최종 에셋으로 쓰지 않는다").
-> `design/concepts/forest_mockup_v4.png`는 사용자가 확정한 **최종 레이아웃 시안(v4)** 이고, `design/guides/guide_450x450.png`는 v1.7 좌표를 원형 베젤 위에 그린 제작 가이드이다.
+> `design/concepts/forest_mockup_v4.png`는 사용자가 확정한 **최종 레이아웃 시안(v4)** 이고, `design/guides/guide_450x450.png`는 v1.8 좌표를 원형 베젤 위에 그린 제작 가이드이다.
+
+### v1.8 변경 사항 (2026-12-30)
+
+0.1.3 실기기 피드백("심박수표시, 날짜표시가 정상적으로 표현이 안되 실제로 꺼지지 않고 위치가 밀리기만 해" · "날씨온도가 없지?" · "별은 이상하다 빼자")과 날씨 1안 확정("1안이 좋네. 그런데 날씨아이콘이 배치되니까 기존에 햇님이랑 초승달이 어색하거든… 햇님이랑 초승달은 빼는건 어때?")을 반영했다. `versionCode 4 → 5`, `versionName 0.1.3 → 0.1.4`.
+
+- **1안 날씨·온도 (Top-Right Arc)** — 상단 배터리 `<Arc>` 오른쪽에 `weather_pill` `(308, 66, 60 × 28, r 10)`를 둔다. 스타일은 `battery_pct_pill`과 같은 미니 다크 필(`#990F172A` 60% + `#66CBD5E1` 1px 테두리, AOD 숨김)이다. 왼쪽 `%` 필(중심 x 114)의 좌우 대칭 중심 x 336에서 2px 오른쪽(중심 338) — 시간 잉크와의 겹침을 피하기 위한 위치다.
+  - `Condition [WEATHER.IS_AVAILABLE]` 안에만 두고 Default는 없다 — 날씨 데이터가 없으면 필·아이콘·온도가 함께 숨는다. `[WEATHER.IS_ERROR]`가 참이어도 `IS_AVAILABLE`이 참인 stale 데이터는 WFF v2 문서대로 그대로 보여 준다.
+  - **아이콘** `(311, 70, 20 × 20)` — 10 × 10 논리 픽셀을 2 × 2 블록으로 확대한 안티앨리어싱 없는 픽셀 아트. `[WEATHER.CONDITION]` 0~15를 빠짐없이 매핑하고(아래 표) 맑음·구름 조금은 `[WEATHER.IS_DAY]`로 낮/밤 아이콘을 고른다.
+  - **온도** `%d°` (값은 `round([WEATHER.TEMPERATURE])`) `(333, 66, 32 × 28)` CENTER, **20px** 흰색 `#FFFFFF`, 4방향 ±1px `#cc0b1020` 그림자 `PartText` 4장(`battery_pct`와 동일). 4글자가 되는 온도(`-10°` 이하 · `100°` 이상 — 예: `-12°`)는 `Condition [WEATHER.TEMPERATURE] <= -10 || [WEATHER.TEMPERATURE] >= 100`으로 **16px** 같은 상자에 그려 잘리지 않는다(20px `12°`·`-9°` advance 30px, 16px `-12°`·`-99°`·`100°` 32px — 모두 상자 32px 안).
+  - **폰트** — `pixel_quest.ttf` 서브셋에 `°`(U+00B0)를 같은 GNU Unifont 15.1.01(`unifont.otf`)에서 추가했다(106 → 108 글리프, 5,424 → 5,468 bytes, OFL 1.1 유지).
+  - `ScreenReader` `sr_weather` 추가(한·영: `Weather %1$s, %2$s degrees` / `날씨 %1$s, 섭씨 %2$s도`, 인자 `[WEATHER.CONDITION_NAME]`·온도).
+  - 위치 검증 — `12:15` 등 시간 흰 글리프 끝 x=305에서 필 좌단 308까지 **3px**(그림자 끝 x=307과는 0px 겹침), 상단 Arc 테두리 등근 캡 아래 **5.1px**(겹침 0px), 베젤 여유 **11.15px**(최악 모서리 (368, 66) r=213.8 ≤ 215).
+- **해·달 천체 제거** — `build_celestial`에서 태양·달(`orbit_part`)을 없애고 별(새벽 40%·밤 100%)과 구름(새벽·낮)만 남겼다. 4단계 하늘 색 밴드는 그대로다. `sun.png`·`moon.png` 삭제, `SUN_ORBIT`·`MOON_ORBIT`·`orbit_part`·궤도 충돌 검사 삭제.
+- **별 2개 제거** — 50% 체크포인트 별(`flag_50_star`)과 75% 이상 도착 불빛(`arrival_light`)을 뗐다. `star.png` 삭제. 체크포인트 깃발 3개(회색 `flag_off` → 25/50/75% `flag_on`), 도착 깃발(0~99% `flag_off` · 100% `flag_on`), 100% 폭죽은 유지한다.
+- **꾸미기 토글 버그 수정** — `show_date`·`show_heart_rate` Condition을 `[CONFIGURATION.show_date] == "TRUE"` · `[CONFIGURATION.show_heart_rate] == "TRUE"` 비교로 고쳤다. WFF에서 BooleanConfiguration 값은 문자열이라 `"FALSE"`도 비어 있지 않아 참으로 평가됐고, 그래서 끄기에서도 표시가 사라지지 않고 `heart_rate_row`의 `Transform y`(−34)만 적용됐다. `heart_rate_row`의 `Transform`은 이미 `== "TRUE"` 비교식이라 그대로 둔다.
+- **에셋 체크리스트 58종**(57 drawables + 1 font) — `star`·`sun`·`moon` 3종 제외, `weather_*.png` 10종 추가. `tools/check_assets.py` · `tools/generate_watchface.py`(날씨 조건 0~15 커버리지·온도 advance·시간 잉크/Arc 충돌 검사)·`tools/generate_guide.py`(v1.8), `design/guides/guide_450x450.png`, `docs/images/demo-*.png` 6장 · `preview-aod-watch.png`, `res/drawable-nodpi/preview.png` 재생성.
 
 ### v1.7 변경 사항 (2026-12-23)
 
@@ -96,18 +112,19 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 
 1. 레트로 픽셀 게임 콘셉트로 제작한다.
 2. 맵 테마는 하루 동안 자동으로 바뀌지 않는다.
-3. 시간에 따라 하늘색, 태양·달·별만 변한다.
+3. 시간에 따라 하늘색과 구름·별만 변한다(v1.8: 해·달 천체 제거).
 4. 캐릭터는 설정한 목표 걸음수 대비 달성률에 따라 출발지에서 도착지로 이동한다.
 5. 설정에서 맵 스킨 6종 중 하나를 고를 수 있다.
 6. 설정에서 목표 걸음수를 고를 수 있다. 기본값은 시스템 목표 연동이다.
 7. 심박수는 날짜(또는 날짜를 끄면 시간) 아래 중앙에 표시하고, 하트 아이콘의 색으로 구간을 표현한다.
-8. v1에는 컴플리케이션 슬롯, 날씨, 알림 내용 표시, 진동, 별도 컴패니언 앱을 넣지 않는다(v1.6부터 읽지 않은 알림 **개수 말풍선**만 표시한다).
+8. v1에는 컴플리케이션 슬롯, 알림 내용 표시, 진동, 별도 컴패니언 앱을 넣지 않는다(v1.6부터 읽지 않은 알림 **개수 말풍선**을 표시하고, v1.8부터 WFF v2 기본 **날씨·온도**를 표시한다).
+9. 상단 우측에 날씨 아이콘·온도를 WFF v2 `[WEATHER.*]`로 표시한다(데이터가 없으면 숨김).
 
 ### 비목표
 
 - 목표 달성 순간 진동·알림: WFF만으로는 실행 코드가 없어 불가능하므로 v1 범위에서 제외한다.
 - 날짜별 연속 달성 기록, 캐릭터 성장, 아이템 수집: 상태 저장이 필요하므로 v1 범위에서 제외한다.
-- 실시간 날씨 반영: 데이터와 라이선스 범위가 커지므로 v1 범위에서 제외한다.
+- 시간별·일별 날씨 예보, 별도 날씨 제공자·라이선스 연동: WFF v2가 제공하는 현재 날씨·온도만 표시한다.
 - 임의 숫자 목표 입력: WFF 표준 설정 UI는 목록 선택 방식이므로 프리셋으로 제공한다.
 
 ## 2. 핵심 경험
@@ -144,9 +161,12 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 | 진행률 텍스트 | 190 | 409 | 70 | 24 | 중앙 정렬, 예: `50%`, 20px, (+1,+1) 그림자 1장 |
 | 배터리 `<Arc>` 게이지 | 중심 225,225 | — | 트랙 407 | 트랙 407 | `<Arc>` 중심선 R 203.5·두께 9px(`cap="ROUND"`), ±33°, 테두리 R 204·두께 14px `#960b1020`, 트랙 `#58cbd5e1`, 채움 3단계(≤20 `#F87171` / 21~50 `#FACC15` / 51~100 `#4ADE80`), AOD 숨김 |
 | 배터리 % 숫자 | 86 | 66 | 56 | 28 | v1.7 — CENTER, 20px, 21~100% 흰색 `#FFFFFF` · ≤20% `#FF9E9E`, 4방향 ±1px 그림자 `#cc0b1020`, 뒤에 미니 다크 필(반지름 10, `#990F172A` / `#66CBD5E1`, AOD 숨김) |
+| 날씨 미니 필 | 308 | 66 | 60 | 28 | v1.8 1안 — 반투명 다크 필(`#990F172A`) + 테두리(`#66CBD5E1` 1px), 반지름 10, AOD 숨김, `[WEATHER.IS_AVAILABLE]`일 때만 |
+| 날씨 아이콘 | 311 | 70 | 20 | 20 | v1.8 — 20 × 20(10 × 10 논리 픽셀 × 2), `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]` |
+| 날씨 온도 | 333 | 66 | 32 | 28 | v1.8 — CENTER, `%d°`, 20px(4글자 `-10°` 이하·`100°` 이상은 16px), 4방향 ±1px 그림자 `#cc0b1020`, AOD 숨김 |
 | 알림 말풍선 | 동적 | 동적 | 28 | 22 | 캐릭터 머리 위 `(FOOT_X − 14, FOOT_Y − 86)`, `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만, 숫자 16px `#12161D` CENTER, 그림자 없음, AOD 숨김 |
 
-> 위 표(v1.7)의 모든 박스는 원형 베젤(중심 225,225 · 반지름 225) 안쪽 **최소 10px 여유(r ≤ 215)** 를 만족한다. 표에서 가장 타이트한 3절 박스는 `shoe_icon`·`finish_flag`(최악 모서리 (112, 404)·(338, 404) · r=211.7 · 여유 13.32px)이고, v1.7 `battery_pct_pill` `(86, 66, 56 × 28)`은 최악 모서리 (86, 66) r=211.2 · 여유 13.81px, `hud_badge_row` 여유 13.56px, `steps` `(85, 334, 280 × 40)`는 최악 모서리 (85, 374) r=204.5 · 여유 20.55px다. 심박수 행은 `hr_badge_wide` 여유 156.99px(날짜 ON) · 127.42px(날짜 OFF)로 여유가 크다. 확대된 시간 박스 `(105, 63, 240 × 84)`는 여유 23.43px, 날짜 `(105, 134, 240 × 34)`는 여유 74.42px, AM/PM `(311, 88, 44 × 24)`는 여유 36px 이상이다. 배터리 게이지는 테두리 바깥 반지름 211(여유 14px), 알림 말풍선은 경로 전 구간 최소 여유 91.40px(100% 지점)다(화면 고정 요소까지 포함하면 `goal_zone` 여유 10.76px). 수학 검증은 `tools/generate_watchface.py`가, 시각 확인은 `design/guides/guide_450x450.png`가 담당한다.
+> 위 표(v1.8)의 모든 박스는 원형 베젤(중심 225,225 · 반지름 225) 안쪽 **최소 10px 여유(r ≤ 215)** 를 만족한다. 표에서 가장 타이트한 3절 박스는 `shoe_icon`·`finish_flag`(최악 모서리 (112, 404)·(338, 404) · r=211.7 · 여유 13.32px)이고, v1.7 `battery_pct_pill` `(86, 66, 56 × 28)`은 최악 모서리 (86, 66) r=211.2 · 여유 13.81px, v1.8 `weather_pill` `(308, 66, 60 × 28)`은 최악 모서리 (368, 66) r=213.8 · **여유 11.15px**(`weather_temp` 13.15px), `hud_badge_row` 여유 13.56px, `steps` `(85, 334, 280 × 40)`는 최악 모서리 (85, 374) r=204.5 · 여유 20.55px다. 심박수 행은 `hr_badge_wide` 여유 156.99px(날짜 ON) · 127.42px(날짜 OFF)로 여유가 크다. 확대된 시간 박스 `(105, 63, 240 × 84)`는 여유 23.43px, 날짜 `(105, 134, 240 × 34)`는 여유 74.42px, AM/PM `(311, 88, 44 × 24)`는 여유 36px 이상이다. 배터리 게이지는 테두리 바깥 반지름 211(여유 14px), 알림 말풍선은 경로 전 구간 최소 여유 91.40px(100% 지점)다(화면 고정 요소까지 포함하면 `goal_zone` 여유 10.76px). 수학 검증은 `tools/generate_watchface.py`가, 시각 확인은 `design/guides/guide_450x450.png`가 담당한다.
 
 ### HUD 표시 규칙
 
@@ -157,8 +177,25 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 - HUD 텍스트는 흰 글씨(`#ffffffff`) 뒤에 그림자 `PartText`를 깔아 밝은 하늘·어두운 필 어디서나 읽히게 한다. `<Font>`의 `<Outline>`·`<Shadow>` 자식은 쓰지 않는다(Wear OS 5에서 글자를 가로로 두 번 그리는 버그). 시간·날짜·AM/PM·심박수(±2px)는 `#cc0b1020` 그림자를 4방향에 4장(AM/PM·배터리 %는 ±1px), 걸음수는 `(+2,+2)` 1장, 진행률은 `(+1,+1)` 1장이며 모두 AOD에서 숨긴다.
 - 진행바: 좌측 신발 아이콘 `(112, 380, 24 × 24)` + 녹색 채움 + 우측 흰 깃발 아이콘 `(314, 380, 24 × 24)`, 그 아래 중앙에 진행률 `50%` `(190, 409, 70 × 24)` — `hud_badge_pct` 필 중심 (225, 421)에 정중앙.
 - 배터리: 상단 외곽 `<Arc>` 게이지(중심 225,225 · ±33°)가 `[BATTERY_PERCENT]`만큼 `#F87171`(≤20%) / `#FACC15`(21~50%) / `#4ADE80`(51~100%)로 차고, 아크 왼쪽 끝 아래 `(86, 66, 56 × 28)` 미니 다크 필 위에 `20px` `84%` 숫자가 놓인다(21~100% 흰색, ≤20%만 밝은 빨강 `#FF9E9E`). AOD에서는 숨긴다.
+- 날씨: `[WEATHER.IS_AVAILABLE]`이 참일 때만 상단 오른쪽 `(308, 66, 60 × 28)` 미니 다크 필 위에 `20 × 20` 날씨 아이콘과 `20px` 온도(`12°`, 4글자는 16px)가 놓인다. 데이터가 없으면 필·아이콘·온도가 모두 숨는다. `[WEATHER.IS_ERROR]` 참이어도 `IS_AVAILABLE`이 참인 stale 데이터는 그대로 보여 준다. AOD에서는 숨긴다.
 - 알림: `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만 캐릭터 머리 위에 `28 × 22` 노란 픽셀 말풍선이 떠서 `16px` 숫자로 개수를 보여주고, 캐릭터와 같은 꺾은선 경로(`FOOT_X − 14`, `FOOT_Y − 86`)를 0.6초 `EASE_IN_OUT` 15fps로 따라간다. 0개면 완전히 숨는다. AOD에서는 숨긴다.
 - HUD 텍스트에는 글자 외곽선(`#ff0b1020`)과 반투명 검은 그림자가 들어간다(위 규칙). WFF `<Font>`의 `<Shadow>`·`<Outline>` 자식은 쓰지 않고 별도 `PartText` 그림자 레이어로 그린다.
+
+### 날씨 아이콘 매핑 (v1.8)
+
+WFF v2 `[WEATHER.CONDITION]` enum 0~15를 빠짐없이 매핑한다. 맑음·구름 조금은 `[WEATHER.IS_DAY]`로 낮/밤 아이콘을 고르고, 나머지는 조건 하나당 아이콘 하나다.
+
+| `[WEATHER.CONDITION]` | 이름 | 아이콘 리소스 |
+| --- | --- | --- |
+| `1` CLEAR · `8` SUNNY | 맑음 | 낮 `weather_sunny` / 밤 `weather_clear_night` |
+| `14` PARTLY_CLOUDY | 구름 조금 | 낮 `weather_partly_day` / 밤 `weather_partly_night` |
+| `2` CLOUDY | 구름 | `weather_cloudy` |
+| `3` FOG · `13` MIST | 안개 | `weather_fog` |
+| `4` HEAVY_RAIN · `6` RAIN · `12` LIGHT_RAIN | 비 | `weather_rain` |
+| `5` HEAVY_SNOW · `7` SNOW · `10` SLEET · `11` LIGHT_SNOW | 눈 | `weather_snow` |
+| `9` THUNDERSTORM | 번개 | `weather_thunderstorm` |
+| `15` WINDY | 바람 | `weather_windy` |
+| `0` UNKNOWN_VALUE (및 범위 밖 Default) | 알 수 없음 | `weather_cloudy` |
 
 ## 4. 맵 스킨 6종
 
@@ -190,25 +227,20 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 
 하늘은 맵과 분리된 레이어이다. 맵을 바꿔도 하늘 단계는 유지되고, 시간이 바뀌어도 맵은 유지된다.
 
-| 단계 | 시간 | 하늘 밴드 색상 위→아래 | 천체 |
+| 단계 | 시간 | 하늘 밴드 색상 위→아래 | 장식 (v1.8) |
 | --- | --- | --- | --- |
-| 새벽 | 05:30~07:29 | `#2E3A67`, `#7A6AAE`, `#E58E7A`, `#F7C98B` | 낮은 태양, 옅은 별 |
-| 낮 | 07:30~16:29 | `#2F80ED`, `#56CCF2`, `#AEE9FF`, `#E8FBFF` | 높은 태양, 구름 |
-| 노을 | 16:30~19:29 | `#3B4371`, `#8E5EA2`, `#E86A92`, `#FFB56B` | 낮은 태양 |
-| 밤 | 19:30~05:29 | `#050816`, `#101A3A`, `#1D2B53`, `#2A3A67` | 달, 별 |
+| 새벽 | 05:30~07:29 | `#2E3A67`, `#7A6AAE`, `#E58E7A`, `#F7C98B` | 옅은 별(40%), 구름 |
+| 낮 | 07:30~16:29 | `#2F80ED`, `#56CCF2`, `#AEE9FF`, `#E8FBFF` | 구름 |
+| 노을 | 16:30~19:29 | `#3B4371`, `#8E5EA2`, `#E86A92`, `#FFB56B` | 없음 |
+| 밤 | 19:30~05:29 | `#050816`, `#101A3A`, `#1D2B53`, `#2A3A67` | 별(100%) |
 
 ### 하늘 구현 규칙
 
 - 하늘은 4개의 가로 밴드로 그려 픽셀 게임 느낌을 유지한다. 부드러운 그라데이션은 쓰지 않는다.
 - 각 밴드 높이는 위에서부터 70, 60, 55, 55로 하고, y 240 아래는 맵 전경이 덮는다.
-- 태양과 달은 36 × 36 픽셀 아이콘을 사용한다.
-- 태양과 달은 시간에 따라 궤도를 움직인다(박스 좌상단 좌표, 시각은 분 단위).
-  - 태양(05:30~19:30): `(52,100)` 05:30 → `(80,68)` 07:30 → `(135,44)` 09:00 → `(207,32)` 12:00 → `(285,40)` 15:00 → `(295,46)` 16:30 → `(295,46)` 19:30. 왼쪽 낮은 하늘에서 위쪽 하늘을 거쳐 오른쪽 위로 지나간다.
-  - 달(19:30~05:30): `(294,46)` 19:30 → `(294,48)` 20:30 → `(230,36)` 22:30 → `(207,32)` 00:00 → `(130,42)` 02:00 → `(80,68)` 03:30 → `(52,100)` 05:30. 태양과 반대 방향으로 움직인다.
-  - 궤도는 68px 시간 잉크(그림자 포함 (142,85)~(308,132))·26px 날짜 잉크(영어 `(153,140)~(298,166)` · 한국어 `(135,138)~(314,166)`)·AM/PM 잉크((311,95)~(327,107))·집 지붕 깃발(x≥348, y≥112)·다른 맵 건물 실루엣과 겹치지 않는 하늘 안전 영역만 지난다. 태양 16:30·19:30과 달 19:30의 박스 하단은 y 82(20:30은 y 84)로 시간 잉크 상단 y 85 아래에 머문다. 08:16에 태양은 `(108,56)`으로 시계 숫자 왼쪽 위에 있다.
+- **v1.8: 해·달 천체를 제거했다.** 날씨 아이콘이 상단 우측에 들어오고 밤하늘 색이 이미 바뀌므로 하늘에는 별과 구름만 둔다(`sun.png`·`moon.png`·`SUN_ORBIT`·`MOON_ORBIT` 삭제).
 - 별은 밤에만 선명하게, 새벽에는 40% 투명도로 표시한다. 낮과 노을에는 숨긴다.
-- 구름은 낮과 새벽에만 표시한다. 구름 이동 애니메이션은 배터리 절약을 위해 넣지 않는다. 구름 위치는 (70, 104)와 (296, 124), 크기 72 × 28이다. 구름은 태양보다 뒤 레이어에 그려 해가 구름 앞을 지난다.
-- v1.7 배터리 `%` 필 `(86, 66, 56 × 28)`은 아침 태양(06:08~09:07)과 새벽 달(01:51~04:21)이 뒤로 지나는 자리에 있지만, 천체보다 위 레이어(13)여서 숫자는 항상 가려지지 않는다. 궤도는 바꾸지 않았다.
+- 구름은 낮과 새벽에만 표시한다. 구름 이동 애니메이션은 배터리 절약을 위해 넣지 않는다. 구름 위치는 (70, 104)와 (296, 124), 크기 72 × 28이다.
 - 우주 맵은 예외이다. 하늘 밴드 대신 어두운 우주 배경을 유지하고, 시간 단계에 따라 별 밝기와 행성 빛만 바꾼다.
 - v1은 고정 시간표로 동작한다. 일출·일몰 연동은 v2 검토 항목이다.
 
@@ -292,15 +324,14 @@ P = clamp([STEP_COUNT] * 100.0 / GOAL, 0, 100)
 | 달성률 | 표시 |
 | --- | --- |
 | 25% 이상 | 첫 번째 깃발이 회색에서 색상으로 바뀜 |
-| 50% 이상 | 두 번째 깃발이 색상으로 바뀌고 작은 별 표시 |
-| 75% 이상 | 세 번째 깃발이 색상으로 바뀌고 도착지 불빛 표시 |
+| 50% 이상 | 두 번째 깃발이 색상으로 바뀜 (v1.8: 작은 별 제거) |
+| 75% 이상 | 세 번째 깃발이 색상으로 바뀜 (v1.8: 도착지 불빛 제거) |
 | 100% 이상 | 도착 깃발이 회색에서 빨간색으로 바뀌고, 폭죽과 축하 애니메이션 표시 |
 | 0~99% | 도착 깃발은 건물 앞·길 끝에 회색(`flag_off`)으로 항상 서 있다 |
 
 체크포인트 깃발 중심 좌표는 (256, 303), (305, 278), (297, 243)이다. 깃발 이미지는 28 × 36이며, 중심 좌표에서 너비와 높이의 절반을 빼서 배치한다. 깃대 밑은 각각 25%·50%·75% 흙길 지점 `(249,319)`·`(298,294)`·`(290,259)`에 서고, 깃발은 캐릭터 뒤 레이어에 그려 캐릭터가 앞을 지나간다.
 
-- 50% 작은 별: `(306, 250)` 20 × 20 (`star.png`).
-- 도착지 불빛: `(338, 168)` 20 × 20 (`star.png`), 75% 이상에서 표시 — 도착 깃발 바로 위.
+- ~~50% 작은 별~~ · ~~도착지 불빛~~: v1.8에서 제거했다(`flag_50_star`·`arrival_light`·`star.png` 삭제).
 - 도착 깃발: `(331, 196)` 28 × 36 — 모든 6개 맵 공통의 100% 문/입구 바로 옆 자리. 깃대 밑은 `(338, 230)`로 100% 발끝 `(318, 231)`과 같은 높이다. 0~99%는 회색 `flag_off`, 100% 이상에서 빨간 `flag_on`으로 바뀌며 폭죽이 터진다.
 - v1.3: `map_forest.png`·`map_snow.png` 지붕의 정적 깃발을 제거하고, 도착 깃발을 지붕 위 `(368, 104)`에서 위 자리로 옮겼다(`(338, 232)` 아래 풀밭 → `(331, 196)` 문 옆으로 정렬).
 
@@ -441,16 +472,18 @@ PROGRESS_WIDTH = 148 * P / 100
 </UserConfigurations>
 ```
 
+v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == "TRUE"`, `[CONFIGURATION.show_heart_rate] == "TRUE"` 비교식을 쓴다. WFF에서 BooleanConfiguration 값은 문자열로 평가되고 `"FALSE"`도 비어 있지 않아 참이므로, 비교 없이 변수만 쓰면 끄기에서도 표시가 사라지지 않고 `heart_rate_row` Transform(y −34)만 적용됐다(0.1.3 실기기 피드백).
+
 ## 11. 레이어 구조
 
 `Scene` 안의 그리기 순서는 아래에서 위 순서로 고정한다(v1.1 생성 파일 `app/src/main/res/raw/watchface.xml` 기준).
 
 1. 검은 배경 (`Scene backgroundColor`)
 2. 하늘 밴드 4단계 (시간 조건 · 우주 맵은 맵 이미지의 우주 배경이 덮는다)
-3. 별, 구름, 태양, 달 (시간 조건)
+3. 별, 구름 (시간 조건, v1.8: 해·달 천체 제거)
 4. 선택된 맵 전경 (`ListConfiguration id="map"`)
-5. 체크포인트 깃발 3개 (25% / 50% + 별 / 75% 조건, 미달성은 `flag_off`)
-6. 도착지 불빛(75% 이상), 도착 깃발(0~99% `flag_off` · 100% 이상 `flag_on`과 폭죽)
+5. 체크포인트 깃발 3개 (25% / 50% / 75% 조건, 미달성은 `flag_off`, v1.8: 50% 별 없음)
+6. 도착 깃발(0~99% `flag_off` · 100% 이상 `flag_on`과 폭죽, v1.8: 75% 불빛 없음)
 7. AOD 점선 길 (`aod_path`, 앰비언트 전용 — 캐릭터 실루엣 아래에 그리려고 캐릭터 그룹 바로 앞에 둔다)
 8. 캐릭터 그림자 + 캐릭터 애니메이션(걷기/달리기/축하) + AOD 정지 실루엣 — 한 `Group name="character"` 안에서 같은 `Transform x/y`를 쓴다
 9. HUD 배지 필 (`hud_badge_row`·`hud_badge_pct`, `PartDraw > RoundRectangle` 반투명 다크 필, AOD 숨김)
@@ -459,9 +492,10 @@ PROGRESS_WIDTH = 148 * P / 100
 12. 진행바(신발 아이콘 · 채움 · 도착 깃발 아이콘)와 진행률 텍스트
 13. AOD 전용 텍스트 — 시간·진행률 (`Variant mode="AMBIENT"` 트윈)
 14. 상단 `<Arc>` 배터리 게이지 (v1.6) — `battery_arc_base`(테두리·트랙) + `battery_pct_pill`(v1.7 % 미니 필) + 3단계 Condition(채움 `<Arc>`·20px % 숫자), AOD 숨김
-15. 캐릭터 머리 위 알림 말풍선 (v1.6) — `Condition [UNREAD_NOTIFICATION_COUNT] > 0` 안 `Group name="notification_bubble"`, scene 최상단, AOD 숨김
+15. 상단 우측 날씨·온도 (v1.8 1안) — `Condition [WEATHER.IS_AVAILABLE]` 안 `weather_pill`(60×28, r10) + `[WEATHER.CONDITION]` 0~15 아이콘 Condition(낮/밤 `[WEATHER.IS_DAY]`) + 온도 Condition(20px / 4글자 16px, 4방향 ±1px 그림자 4장, `ScreenReader sr_weather`), AOD 숨김
+16. 캐릭터 머리 위 알림 말풍선 (v1.6) — `Condition [UNREAD_NOTIFICATION_COUNT] > 0` 안 `Group name="notification_bubble"`, scene 최상단, AOD 숨김
 
-맵 선택은 `ListConfiguration` 구조로 구현한다. 하늘 단계, 체크포인트, 캐릭터 상태, 심박수 색, 12/24시간 분기, 배터리 3단계 색, 알림 유무는 `Condition`으로 구현한다. 캐릭터·알림 말풍선 위치, 진행바 너비, 태양·달 궤도(`Transform target="x"`·`"y"` + 0.6초 `EASE_IN_OUT`), 배터리 채움 각도(`Transform target="endAngle"`)는 `Transform`으로 구현한다. 앰비언트 숨김/표시는 `Variant mode="AMBIENT"`로 한다.
+맵 선택은 `ListConfiguration` 구조로 구현한다. 하늘 단계, 체크포인트, 캐릭터 상태, 심박수 색, 12/24시간 분기, 배터리 3단계 색, 알림 유무, 날씨 유무·조건(`[WEATHER.CONDITION]` 0~15)·낮/밤(`[WEATHER.IS_DAY]`)·온도 길이(`<= -10 || >= 100`), `show_date`·`show_heart_rate`의 `== "TRUE"` 분기는 `Condition`으로 구현한다. 캐릭터·알림 말풍선 위치, 진행바 너비, 배터리 채움 각도(`Transform target="endAngle"`)는 `Transform`으로 구현한다. 앰비언트 숨김/표시는 `Variant mode="AMBIENT"`로 한다.
 
 글자 외곽선·그림자는 WFF `<Font>`의 `<Outline>`·`<Shadow>` 자식 대신, 같은 글자를 offset만큼 민 별도 `PartText` 그림자 레이어 여러 장으로 그린다(뒤에 그림자 레이어 → 맨 위 흰 본문 1장). Wear OS 5 엔진이 `<Font>` 안의 `<Outline>`·`<Shadow>`를 만나면 글자를 겹치지 않고 가로로 두 번 그리는 버그(0.1.2 실기기 확인) 때문에 `<Outline>`/`<Shadow>` 태그는 `watchface.xml` 전체에 0개여야 한다. WFF v2 XSD의 `TimeText > Font`에도 이 자식들이 없어, 상단 시간은 `PartText`로 만든다.
 
@@ -497,11 +531,10 @@ PROGRESS_WIDTH = 148 * P / 100
 | `character_celebrate_0.png`~`_3.png` | 52 × 64 | 4 | 축하 |
 | `character_idle.png` | 52 × 64 | 1 | 썸네일과 AOD |
 | `character_shadow.png` | 44 × 12 | 1 | 반투명 타원 |
-| `flag_off.png`, `flag_on.png` | 28 × 36 | 2 | 체크포인트 |
-| `star.png` | 20 × 20 | 1 | 체크포인트와 축하 |
-| `sun.png`, `moon.png` | 36 × 36 | 2 | 천체 |
+| `flag_off.png`, `flag_on.png` | 28 × 36 | 2 | 체크포인트·도착 깃발 |
 | `cloud.png` | 72 × 28 | 1 | 낮과 새벽 |
 | `stars.png` | 450 × 240 | 1 | 투명 배경 |
+| `weather_sunny.png`, `weather_clear_night.png`, `weather_partly_day.png`, `weather_partly_night.png`, `weather_cloudy.png`, `weather_fog.png`, `weather_rain.png`, `weather_snow.png`, `weather_thunderstorm.png`, `weather_windy.png` | 20 × 20 | 10 | v1.8 날씨 아이콘 (10 × 10 논리 픽셀 × 2, 안티앨리어싱 없음, `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]`) |
 | `confetti_0.png`~`_5.png` | 112 × 88 | 6 | 목표 달성 (v1.1) |
 | `icon_steps.png` | 24 × 24 | 1 | 진행바 좌측 신발 아이콘 (걸음수 숫자 옆에는 두지 않음) |
 | `icon_heart_gray.png`, `icon_heart_blue.png`, `icon_heart_green.png`, `icon_heart_yellow.png`, `icon_heart_red.png` | 24 × 24 | 5 | 회색, 파랑, 초록, 노랑, 빨강 |
@@ -511,9 +544,9 @@ PROGRESS_WIDTH = 148 * P / 100
 | `bubble_notification.png` | 28 × 22 | 1 | 캐릭터 머리 위 알림 말풍선 (v1.6 — `#12161D` 외곽선 · `#FDE047` 본체 · `#FEF9C3` 하이라이트) |
 | `preview.png` | 450 × 450 | 1 | `watch_face_info.xml`·매니페스트 피커 미리보기 |
 
-폰트는 숫자 가독성이 좋은 픽셀 폰트(`res/font/pixel_quest.ttf`, WFF family `pixel_quest`)를 사용한다. 배포 전에 폰트 라이선스 원문을 확인하고 라이선스 파일을 저장소에 포함한다. 한국어 설정 문자열은 시스템 폰트로 표시해도 된다.
+폰트는 숫자 가독성이 좋은 픽셀 폰트(`res/font/pixel_quest.ttf`, WFF family `pixel_quest`)를 사용한다. GNU Unifont 15.1.01 서브셋(OFL 1.1)으로 ASCII·한글 요일 `월 일 화 수 목 금 토`·`°`(U+00B0)를 담는다(108 글리프, 5,468 bytes). 배포 전에 폰트 라이선스 원문을 확인하고 라이선스 파일을 저장소에 포함한다. 한국어 설정 문자열은 시스템 폰트로 표시해도 된다.
 
-에셋 체크리스트와 크기·투명 영역·파일명 규칙은 `tools/check_assets.py`로 검사한다.
+에셋 체크리스트(57 drawables + 1 font = 58종)와 크기·투명 영역·파일명 규칙은 `tools/check_assets.py`로 검사한다.
 
 ## 13. AOD(앰비언트 모드)
 
@@ -522,7 +555,7 @@ PROGRESS_WIDTH = 148 * P / 100
 - 시간, 진행률, 점선 길, 도착 깃발, 정지한 캐릭터 실루엣만 표시한다.
 - 캐릭터 위치는 인터랙티브 모드와 같은 좌표를 사용한다(`Group name="character"`의 같은 `Transform x/y` 안에 있는 `aod_character` 실루엣).
 - 걸음수와 심박수는 숨긴다(HUD 배지 필도 함께 숨긴다). 진행률 숫자는 유지한다.
-- 상단 `<Arc>` 배터리 게이지와 % 숫자·미니 필(v1.6·v1.7), 캐릭터 머리 위 알림 말풍선(v1.6), 날짜 아래 심박수 행과 그 미니 필(v1.7)은 `Variant mode="AMBIENT" alpha="0"`으로 숨긴다.
+- 상단 `<Arc>` 배터리 게이지와 % 숫자·미니 필(v1.6·v1.7), 상단 우측 날씨 필·아이콘·온도(v1.8), 캐릭터 머리 위 알림 말풍선(v1.6), 날짜 아래 심박수 행과 그 미니 필(v1.7)은 `Variant mode="AMBIENT" alpha="0"`으로 숨긴다.
 - 켜진 픽셀 비율은 15% 이하를 목표로 한다.
 - AOD에서 인터랙티브 모드로 돌아올 때 캐릭터 위치가 튀지 않아야 한다.
 
@@ -549,8 +582,8 @@ Wear OS 품질 기준은 앰비언트 모드 10MB, 인터랙티브 모드 100MB 
 ## 15. 접근성과 현지화
 
 - 모든 설정 항목에 `screenReaderText`를 지정한다.
-- 시간, 걸음수, 심박수, 진행률, 배터리에 화면 읽기용 설명을 제공한다. 걸음수·심박수·진행률·시간·배터리·알림 모두 `ScreenReader` 요소(`sr_time`·`sr_steps`·`sr_heart_rate`·`sr_heart_rate_none`·`sr_progress`·`sr_battery`·`sr_notifications`)로 읽는다. v1.3에서 시간을 `DigitalClock`/`TimeText` 대신 `PartText`(12/24시간 Condition 분기)로 바꾸면서 `ScreenReader`를 붙일 수 있게 됐다.
-- 색만으로 상태를 구분하지 않는다. 체크포인트는 깃발 색과 별 표시를 함께 사용하고, 목표 달성은 폭죽과 100% 숫자를 함께 표시한다.
+- 시간, 걸음수, 심박수, 진행률, 배터리, 날씨에 화면 읽기용 설명을 제공한다. 걸음수·심박수·진행률·시간·배터리·날씨·알림 모두 `ScreenReader` 요소(`sr_time`·`sr_steps`·`sr_heart_rate`·`sr_heart_rate_none`·`sr_progress`·`sr_battery`·`sr_weather`·`sr_notifications`)로 읽는다. v1.3에서 시간을 `DigitalClock`/`TimeText` 대신 `PartText`(12/24시간 Condition 분기)로 바꾸면서 `ScreenReader`를 붙일 수 있게 됐고, v1.8 `sr_weather`는 `[WEATHER.CONDITION_NAME]`과 온도를 인자로 읽는다.
+- 색만으로 상태를 구분하지 않는다. 체크포인트는 깃발 색(회색/빨강)으로, 날씨는 아이콘과 온도 숫자를 함께 표시하고, 목표 달성은 폭죽과 100% 숫자를 함께 표시한다.
 - 한국어와 영어를 기본 지원한다. 날짜는 `date_format` 문자열 리소스(values/values-ko)와 `[MONTH_S]`·`[DAY_OF_WEEK_S]`의 기기 로케일 표기로 자동 전환된다(영어 `Dec 23, Wed` / 한국어 `12월 23일 (수)`).
 - 숫자 천 단위 구분자는 기기 로케일을 따른다.
 - 12시간제와 24시간제는 기기 설정을 따른다.
@@ -600,7 +633,7 @@ pixel-quest-watchface/
     concepts/
       forest_mockup_v4.png       (사용자가 확정한 최종 레이아웃 시안 v4)
     guides/
-      guide_450x450.png          (v1.7 좌표 가이드: 원형 베젤·안전 여유 검증)
+      guide_450x450.png          (v1.8 좌표 가이드: 원형 베젤·안전 여유 검증)
   docs/
     images/                        README 데모샷(맵 6종 × 하늘 4단계 6장)와 AOD 미리보기
   LICENSES/
@@ -629,16 +662,15 @@ pixel-quest-watchface/
 
 | 입력 시간 | 기대 결과 |
 | --- | --- |
-| 05:29 | 밤 하늘, 달과 별 |
-| 05:30 | 새벽 하늘, 왼쪽 낮은 태양 `(52,100)` |
+| 05:29 | 밤 하늘, 별 |
+| 05:30 | 새벽 하늘(옅은 별·구름), 해·달 천체 없음 |
 | 07:29 | 새벽 하늘 유지 |
-| 07:30 | 낮 하늘, 구름과 왼쪽 위 태양 `(80,68)` |
-| 08:16 | 태양이 시계 숫자 왼쪽 위 `(108,56)` — 숫자·지붕 깃발과 겹치지 않음 |
-| 12:00 | 태양이 시간 숫자 위 중앙 `(207,32)` |
+| 07:30 | 낮 하늘, 구름 |
+| 12:00 | 낮 하늘, 구름 (천체 없음) |
 | 16:29 | 낮 하늘 유지 |
-| 16:30 | 노을 하늘, 오른쪽 위 태양 `(295,46)` |
+| 16:30 | 노을 하늘 |
 | 19:29 | 노을 하늘 유지 |
-| 19:30 | 밤 하늘 |
+| 19:30 | 밤 하늘, 별 |
 | 00:00 | 밤 하늘, 걸음수 초기화 후 출발지 |
 
 ### 걸음수와 목표
@@ -647,8 +679,8 @@ pixel-quest-watchface/
 | --- | --- |
 | 0보 | 캐릭터 출발지, 진행률 0% |
 | 목표의 25% | 첫 깃발 활성화 |
-| 목표의 50% | 캐릭터가 경로 중간점, 진행바 절반 |
-| 목표의 75% | 세 번째 깃발과 도착지 불빛 활성화 |
+| 목표의 50% | 캐릭터가 경로 중간점, 진행바 절반, 두 번째 깃발 활성화(별 없음) |
+| 목표의 75% | 세 번째 깃발 활성화(도착지 불빛 없음) |
 | 목표 - 1보 | 축하 애니메이션 없음 |
 | 목표 달성 | 캐릭터 도착, 폭죽과 축하 애니메이션 |
 | 목표 초과 | 캐릭터 도착지 유지, 걸음수 실제 값 표시 |
@@ -665,10 +697,30 @@ pixel-quest-watchface/
 | 심박수 60 | 초록 하트 |
 | 심박수 100 | 노랑 하트 |
 | 심박수 120 | 빨강 하트, 달리기 |
-| 심박수 표시 끄기 | 하트 아이콘·심박수 숫자·미니 필 숨김, 걸음수·진행바 유지 |
+| 심박수 표시 끄기 | 하트 아이콘·심박수 숫자·미니 필이 완전히 숨는다(0.1.3에서는 `"FALSE"`도 참으로 평가돼 값만 −34px 이동하고 남아 있었다) |
 | 날짜 표시 켜기 | 시간 아래 `(105, 134, 240 × 34)`에 26px 날짜 표시, 기기 언어에 맞춰 `Dec 23, Wed` / `12월 23일 (수)`, 심박수 행은 그 아래(y 170~200)로 내려가고 겹침 없음 |
-| 날짜 표시 끄기(기본) | 심박수 행이 34px 위로 올라가 시간 바로 아래(필 y 136~166)에 붙는다 |
+| 날짜 표시 끄기(기본) | 날짜가 완전히 숨고, 심박수 행이 34px 위로 올라가 시간 바로 아래(필 y 136~166)에 붙는다 |
 | 심박수 100·139 | 노랑·빨강 하트 + 3자리 숫자 넓은 레이아웃(하트 195, 숫자 220), 묶음 중심 x 225 |
+
+### 날씨와 온도 (v1.8)
+
+| 조건 | 기대 결과 |
+| --- | --- |
+| `[WEATHER.IS_AVAILABLE]` 거짓 (데이터 없음) | 날씨 필·아이콘·온도가 모두 숨는다(Default 없음) |
+| `IS_AVAILABLE` 참 + `IS_ERROR` 참 (stale) | 있는 날씨 데이터를 그대로 표시한다 |
+| `CONDITION` 1 CLEAR · 8 SUNNY, 낮 | 태양 아이콘 `weather_sunny` + 온도 (예: `12°`) |
+| `CONDITION` 1 · 8, 밤 (`IS_DAY` 거짓) | 달+별 아이콘 `weather_clear_night` |
+| `CONDITION` 14 PARTLY_CLOUDY, 낮 / 밤 | `weather_partly_day` / `weather_partly_night` |
+| `CONDITION` 2 CLOUDY · 0 UNKNOWN_VALUE | 구름 아이콘 `weather_cloudy` |
+| `CONDITION` 3 FOG · 13 MIST | 안개 `weather_fog` |
+| `CONDITION` 4 HEAVY_RAIN · 6 RAIN · 12 LIGHT_RAIN | 비 `weather_rain` |
+| `CONDITION` 5 HEAVY_SNOW · 7 SNOW · 10 SLEET · 11 LIGHT_SNOW | 눈 `weather_snow` |
+| `CONDITION` 9 THUNDERSTORM | 번개 `weather_thunderstorm` |
+| `CONDITION` 15 WINDY | 바람 `weather_windy` |
+| 온도 `12°` · `-9°` · `0°` | 20px `%d°`, 상자 (333, 66, 32 × 28) 안(advance 20~30px) |
+| 온도 `-12°` · `-99°` · `100°` | 16px `%d°`(advance 32px) — 32px 상자에 맞춰 잘리지 않는다 |
+| 위치 | 필 좌단 308: 시간 흰 글리프 끝 305에서 3px(그림자 307과 겹침 0px) · Arc 캡 아래 5.1px · 베젤 여유 11.15px |
+| AOD | 날씨 필·아이콘·온도 모두 숨김 |
 
 ### 배터리와 알림 (v1.6)
 
@@ -724,6 +776,7 @@ pixel-quest-watchface/
 - Watch Face Format 개요: <https://developer.android.com/training/wearables/wff>
 - 사용자 설정: <https://developer.android.com/training/wearables/wff/personalization/user-configurations>
 - 표현식: <https://developer.android.com/training/wearables/wff/expressions>
+- 날씨 데이터(WFF v2): <https://developer.android.com/training/wearables/wff/weather>
 - 동적 외형과 Transform: <https://developer.android.com/training/wearables/wff/transform>
 - 데이터 소스: <https://developer.android.com/reference/wear-os/wff/common/attributes/source-type>
 - 메모리 최적화: <https://developer.android.com/training/wearables/wff/memory-usage>
