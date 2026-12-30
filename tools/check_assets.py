@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.8 §12)
+"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.9 §12)
 
     python3 tools/check_assets.py            # 검사 + 리포트 (미제작 에셋은 경고)
     python3 tools/check_assets.py --strict   # 미제작 에셋도 오류로 처리 (배포 전용)
@@ -17,6 +17,8 @@
   4. 파일명 규칙: drawable-nodpi의 PNG는 소문자·숫자·밑줄만(`^[a-z][a-z0-9_]*\\.png$`),
      체크리스트에 없는 파일은 경고로 알린다.
   5. watchface.xml이 실제로 참조하는 drawable / 폰트 이름과 체크리스트를 대조한다.
+  6. v1.9 2px 도트 검증(`dot2`): 맵 6종(≤36색)·캐릭터 13종(≤16색, 알파 0/255)·맵 아이콘 6종(≤32색)·
+     AOD 실루엣(1색)은 모든 2×2 블록이 같은 RGBA 값이어야 한다(안티앨리어싱 0).
 
 1단계 스캐폴드에서는 아직 그리지 않은 에셋이 많으므로, 없는 파일은 "미제작(pending)"
 경고로 묶어 리포트하고 종료 코드는 0이다. 크기·투명 규칙을 어긴 기존 파일은 오류(exit 1).
@@ -84,6 +86,39 @@ ASSETS: list[dict] = [
 ]
 
 FONTS = [{"name": "pixel_quest.ttf", "group": "폰트"}]
+
+
+# v1.9 2px 도트 자산별 허용 불투명 색 수 (SPEC §12). 여기 있는 파일은 2×2 블록 정렬·알파 이진화도 검사한다.
+DOT2_MAX_COLORS: dict[str, int] = {
+    **{f"map_{key}.png": 36 for key in ("forest", "beach", "snow", "desert", "space", "blossom")},
+    **{f"character_{state}_{i}.png": 16 for state in ("walk", "run", "celebrate") for i in range(4)},
+    "character_idle.png": 16,
+    **{f"icon_map_{key}.png": 32 for key in ("forest", "beach", "snow", "desert", "space", "blossom")},
+    "aod_character.png": 1,
+}
+
+
+def check_dot2(image, max_colors: int) -> list[str]:
+    """2×2 블록 모두 같은 RGBA·알파 0/255·불투명 색 max_colors 이하인지 검사한다."""
+    import numpy as np
+
+    a = np.array(image.convert("RGBA"))
+    h, w = a.shape[:2]
+    problems: list[str] = []
+    if h % 2 or w % 2:
+        return [f"{w}×{h} 크기가 2px 블록으로 나누어떨어지지 않음"]
+    cells = a.reshape(h // 2, 2, w // 2, 2, 4)
+    if not bool((cells == cells[:, :1, :, :1]).all()):
+        bad = int((cells != cells[:, :1, :, :1]).any(axis=(1, 3, 4)).sum())
+        problems.append(f"2px 블록 정렬 위반 {bad}블록 — 안티앨리어싱/비정수 도트")
+    alpha_levels = set(np.unique(a[..., 3]).tolist())
+    if not alpha_levels <= {0, 255}:
+        problems.append(f"알파가 0/255 이진값이 아님: {sorted(alpha_levels)[:6]}")
+    opaque = a[a[..., 3] > 0][:, :3]
+    colors = len(np.unique(opaque, axis=0)) if len(opaque) else 0
+    if colors > max_colors:
+        problems.append(f"불투명 색 {colors}색 — 2px 도트 상한 {max_colors}색 초과")
+    return problems
 
 
 def load_image(path: Path):
@@ -193,6 +228,8 @@ def main() -> int:
                           f"기대값 {spec['size'][0]}×{spec['size'][1]}")
             continue
         rule_problems = check_rule(image, spec["rule"])
+        if spec["name"] in DOT2_MAX_COLORS:
+            rule_problems = rule_problems + check_dot2(image, DOT2_MAX_COLORS[spec["name"]])
         if rule_problems:
             errors.extend(f"{spec['name']}: {problem} (규칙 {spec['rule']})" for problem in rule_problems)
             continue
