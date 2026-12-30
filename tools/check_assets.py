@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.1 §12)
+"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.8 §12)
 
     python3 tools/check_assets.py            # 검사 + 리포트 (미제작 에셋은 경고)
     python3 tools/check_assets.py --strict   # 미제작 에셋도 오류로 처리 (배포 전용)
@@ -55,14 +55,15 @@ ASSETS: list[dict] = [
     *(A(f"character_celebrate_{i}.png", (52, 64), "sprite", "캐릭터") for i in range(4)),
     A("character_idle.png", (52, 64), "sprite", "캐릭터"),
     A("character_shadow.png", (44, 12), "sprite", "캐릭터"),
-    # 체크포인트 깃발 · 별 · 천체 (SPEC §5·§7·§12)
+    # 체크포인트 깃발 · 구름 · 별 · 날씨 아이콘 (SPEC §5·§7·§12)
     A("flag_off.png", (28, 36), "sprite", "깃발"),
     A("flag_on.png", (28, 36), "sprite", "깃발"),
-    A("star.png", (20, 20), "sprite", "천체"),
-    A("sun.png", (36, 36), "sprite", "천체"),
-    A("moon.png", (36, 36), "sprite", "천체"),
     A("cloud.png", (72, 28), "sprite", "천체"),
     A("stars.png", (450, 240), "mostly_transparent", "천체"),
+    # v1.8 WFF [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY] 날씨 아이콘 10종 (20×20, 2px 논리 블록)
+    *(A(f"weather_{key}.png", (20, 20), "sprite", "날씨")
+      for key in ("sunny", "clear_night", "partly_day", "partly_night", "cloudy",
+                  "fog", "rain", "snow", "thunderstorm", "windy")),
     # 목표 달성 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     *(A(f"confetti_{i}.png", (112, 88), "sprite", "폭죽") for i in range(6)),
     # HUD 아이콘 (v1.1: 숫자 옆 신발 제거 → icon_steps는 진행바 좌측 전용)
