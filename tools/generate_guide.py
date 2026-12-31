@@ -11,7 +11,8 @@ LAYOUT · EXTRA_BOXES · WAYPOINTS 를 그대로 가져오므로, 가이드와 w
   · 원형 베젤 r=225(흰 원), 안전 여유 10px 선 r=215(노란 원)
   · 하늘 4밴드 경계(70/60/55/55)와 격자 50px
   · HUD·진행바 박스와 배지 필(§3 v1.10), 날짜 아래 중앙 심박수 행(날짜 ON/OFF 두 자리),
-    상단 <Arc> 배터리 게이지·% 미니 필, 상단 우측 날씨·온도 미니 필(v1.9 1안), 9시 알림 편지봉투·배지
+    상단 <Arc> 배터리 게이지·% 미니 필, 상단 우측 날씨·온도 미니 필(v1.10 추가 B안 — 4색 도트 온도계 14×20 +
+    온도 24px), 12시 아크·시간 사이 36×36 분리 날씨 아이콘, 9시 알림 편지봉투·배지
   · 체크포인트 깃발 3개·도착지, 캐릭터 경로와 50% 캐릭터 (v1.8: 해·달 천체·50% 별·75% 불빛 제거)
   · v1.10: 6시 Now Bar(y > 402) 비음 — 진행률 필·텍스트 삭제(걸음수 한 줄로 통합), AOD 전용 진행률만 남김
   · 끝으로 원형 안전 여유를 수학적으로 다시 계산해 출력한다(0px 잘림 확인).
@@ -84,6 +85,7 @@ def build_guide() -> Image.Image:
     for key in ("hud_badge_row", "hr_badge", "battery_pct_pill", "weather_pill"):
         fill_box(gw.EXTRA_BOXES[key], "#0F172A", 120)
     fill_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", 60)
+    fill_box(gw.EXTRA_BOXES["weather_thermo"], "#38BDF8", 90)
     fill_box(gw.ENVELOPE_BOX, "#FFFFFF", 70)
     fill_box((gw.NOTIFY_BADGE_RIGHT - 32, gw.NOTIFY_BADGE_Y, 32, gw.NOTIFY_BADGE_H), "#E5484D", 80)
     fill_box(gw.AOD_PCT_BOX, "#8A93A6", 60)
@@ -192,15 +194,15 @@ def build_guide() -> Image.Image:
     tx2, ty2, tw2, th2 = gw.BATTERY_PCT_BOX
     outline_box(gw.BATTERY_PCT_BOX, "#94A3B8", f"bat text {tx2},{ty2} {tw2}×{th2}")
 
-    # v1.9 상단 우측 날씨·온도 미니 필 — 20×20 아이콘 + 온도 24px(4글자 12px 폴백)
+    # v1.10 추가(B안) 날씨·온도계 분리 — 12시 36×36 아이콘 (207, 41) + 우상단 필 안 4색 도트 온도계 14×20 + 온도 24px
     wx_, wy_, ww_, wh_ = gw.WEATHER_PILL_BOX
     outline_box(gw.WEATHER_PILL_BOX, "#FDE047",
-                f"WEATHER {wx_},{wy_} {ww_}×{wh_} r{gw.WEATHER_PILL_RADIUS} (v1.9 1안)", label_pos=(wx_ - 6, wy_ + wh_ + 2))
+                f"WEATHER {wx_},{wy_} {ww_}×{wh_} r{gw.WEATHER_PILL_RADIUS} · thermo {gw.WEATHER_THERMO_BOX[2]}×{gw.WEATHER_THERMO_BOX[3]} {gw.WEATHER_THERMO_BOX[0]},{gw.WEATHER_THERMO_BOX[1]} · temp {gw.WEATHER_TEMP_SIZE}px {gw.WEATHER_TEMP_BOX[0]},{gw.WEATHER_TEMP_BOX[1]}",
+                label_pos=(wx_ - 6, wy_ + wh_ + 2))
     ix_, iy_, iw_, ih_ = gw.EXTRA_BOXES["weather_icon"]
-    outline_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", f"20×20 icon {ix_},{iy_}", label_pos=(ix_, iy_ + ih_ + 10))
-    tx_, ty_, tw_, th_ = gw.EXTRA_BOXES["weather_temp"]
-    outline_box(gw.EXTRA_BOXES["weather_temp"], "#FFFFFF", f"temp {gw.WEATHER_TEMP_SIZE}px {tx_},{ty_}",
-                label_pos=(tx_, ty_ + th_ + 10))
+    outline_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", f"weather {iw_}×{ih_} {ix_},{iy_}", label_pos=(ix_ + iw_ + 3, iy_ + 2))
+    outline_box(gw.EXTRA_BOXES["weather_thermo"], "#38BDF8", "")
+    outline_box(gw.EXTRA_BOXES["weather_temp"], "#FFFFFF", "")
 
     # v1.10 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지 — Transform 없음, 주황 점(x 0..18) 회피
     outline_box(gw.ENVELOPE_BOX, "#FFFFFF", f"ENVELOPE {gw.ENVELOPE_BOX[0]},{gw.ENVELOPE_BOX[1]} {gw.ENVELOPE_BOX[2]}×{gw.ENVELOPE_BOX[3]}",

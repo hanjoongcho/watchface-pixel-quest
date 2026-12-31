@@ -26,8 +26,10 @@
        걸음수 한 줄 `5,000/10,000 (50%)`로 통합했다(24px로 280px 상자를 넘을 때만 12px 폴백)
      - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + 24px % 숫자 4방향 그림자,
        미니 다크 필, 100%는 12px 폴백, AOD 숨김)
-     - 상단 우측 날씨·온도(v1.8 1안) — Condition [WEATHER.IS_AVAILABLE], [WEATHER.CONDITION] 0~15 아이콘 + [WEATHER.IS_DAY],
-       %d° 온도 24px(4글자 -10° 이하·100° 이상은 12px 폴백) 4방향 ±1px 그림자, 미니 다크 필, AOD 숨김
+     - 상단 날씨·온도(v1.10 추가 B안 — 날씨·온도계 분리) — Condition [WEATHER.IS_AVAILABLE],
+       분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 × 2px 도트 + 2px #12161D 외곽선, [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]),
+       우상단 미니 다크 필(306, 71, 68×28) 안에 4색 도트 온도계 14×20 (311, 75, round([WEATHER.TEMPERATURE]) 4구간)
+       + %d° 온도 24px(4글자 -10° 이하·100° 이상은 12px 폴백, (326, 72, 46×28)) 4방향 ±1px 그림자, AOD 숨김
      - 9시 방향 고정 편지봉투 + 우상단 빨간 배지(v1.10 확정 1안: Condition [UNREAD_NOTIFICATION_COUNT] > 0,
        편지봉투 38×26 고정 좌표 (22, 212), 배지 16px 높이·자릿수별 너비(14/15/16/19/20/23/32),
        흰 숫자 12px · 99+ 정적 문자열, AOD 숨김)
@@ -101,12 +103,16 @@ EXTRA_BOXES = {
                                            #   시안 B 78×30에서 오른쪽 +2px: 3자리 100~199의 ±2px 그림자가 둥근 모서리 밖으로 나가지 않게
     "battery_pct_pill": (80, 69, 62, 32),  # v1.9 배터리 % 미니 다크 필 (반지름 11, AOD 숨김) — 아크 왼쪽 끝 아래, 24px "69%" 잉크 84..138
     # v1.9 날씨·온도 (1안 Top-Right Arc) — 필 (306, 71, 68×28, r11). 왼쪽 306은 48px 시간 잉크(그림자 포함
-    # 최대 x 299)와 7px 여유, 오른쪽 374는 베젤 여유 15.65px. 아이콘 20×20 (308, 75 — 시안 B 310에서 −2px
-    # 보정) + 온도 박스 (328, 72, 46×28) 중심 x 351. 두 자리 양수 24°·99°(advance 44px)까지 아이콘과 1px
-    # 간격으로 필 안에 들어간다.
-    "weather_pill": (306, 71, 68, 28),     # v1.9 날씨 미니 다크 필 (반지름 11, AOD 숨김)
-    "weather_icon": (308, 75, 20, 20),     # v1.9 날씨 조건 아이콘 20×20 (10×10 논리 픽셀 × 2)
-    "weather_temp": (328, 72, 46, 28),     # v1.9 온도 "%d°" CENTER — 기준선 y 96, 24px(기본)·12px(4글자 폴백)
+    # 최대 x 299)와 7px 여유, 오른쪽 374는 베젤 여유 15.65px.
+    # v1.10 추가(B안 · 날씨·온도계 분리): 필 안 왼쪽 아이콘을 4색 도트 온도계 14×20 (311, 75)로 바꾸고,
+    #   온도 박스는 (326, 72, 46×28) 중심 x 349 (v1.9 351에서 −2px 재중앙)로 옮겼다 —
+    #   시안의 (312, 75) · 중심 x 348은 두 자리 24°·99°(advance 44px, 그림자 포함 잉크 325..368)가
+    #   온도계(312..325)와 3px 겹쳤다. 온도계를 1px 왼쪽(311..324), 온도 글자를 1px 오른쪽(중심 349)으로
+    #   맞춰 24°/99° 잉크(326..369)와 온도계 사이 1px 여유 · 필 안 좌우 4px 여유를 맞췄다(겹침 0px).
+    "weather_pill": (306, 71, 68, 28),     # v1.10 날씨 미니 다크 필 (반지름 11, AOD 숨김)
+    "weather_icon": (207, 41, 36, 36),     # v1.10(B안) 분리 날씨 조건 아이콘 36×36 (16×16 논리 + 2px 외곽선) — 중심 (225, 59)
+    "weather_thermo": (311, 75, 14, 20),   # v1.10(B안) 우상단 필 안 4색 도트 온도계 14×20 (7×10 논리 × 2)
+    "weather_temp": (326, 72, 46, 28),     # v1.10(B안) 온도 "%d°" CENTER — 중심 x 349, 기준선 y 96, 24px(기본)·12px(4글자 폴백)
     "start_zone": (58, 288, 70, 68),       # §4 출발지 영역 (v1.1: 원형 안전)
     "goal_zone": (318, 132, 100, 106),     # §4 도착 건물 영역
     "aod_pct": AOD_PCT_BOX,                # v1.10 AOD 전용 진행률 텍스트 (인터랙티브 숨김)
@@ -213,14 +219,26 @@ COLOR_BATTERY_PCT_LOW = "#ffff9e9e"  # ≤20% 밝은 빨강 (#FF9E9E)
 BATTERY_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
 
 # v1.9 · 날씨·온도 (WFF v2 [WEATHER.*]) — SPEC §3·§5·§11
+# v1.10 추가(B안) · 날씨·온도계 분리: 날씨 아이콘은 12시 아크와 시간 사이 (207, 41, 36×36),
+#   우상단 필 (306, 71, 68×28)에는 4색 도트 온도계 (312, 75, 14×20) + 온도 (325, 72, 46×28).
 WEATHER_PILL_BOX = EXTRA_BOXES["weather_pill"]
 WEATHER_ICON_BOX = EXTRA_BOXES["weather_icon"]
+WEATHER_THERMO_BOX = EXTRA_BOXES["weather_thermo"]
 WEATHER_TEMP_BOX = EXTRA_BOXES["weather_temp"]
 WEATHER_PILL_RADIUS = 11
-WEATHER_ICON_SIZE = 20
+WEATHER_ICON_SIZE = 36
+WEATHER_THERMO_W, WEATHER_THERMO_H = 14, 20
 WEATHER_TEMP_SIZE = 24
 WEATHER_TEMP_LONG_SIZE = 12
 COLOR_WEATHER_TEMP = "#ffffffff"
+# v1.10(B안) 4색 도트 온도계 — round([WEATHER.TEMPERATURE]) 분기 (SPEC §3·§5):
+#   ≤ 0° cold #38BDF8 · 1–19° mild #4ADE80 · 20–29° warm #FACC15 · ≥ 30° hot #F87171
+WEATHER_THERMO_RULES = [
+    ("cold", "round([WEATHER.TEMPERATURE]) <= 0", "icon_thermometer_cold"),
+    ("mild", "round([WEATHER.TEMPERATURE]) >= 1 && round([WEATHER.TEMPERATURE]) <= 19", "icon_thermometer_mild"),
+    ("warm", "round([WEATHER.TEMPERATURE]) >= 20 && round([WEATHER.TEMPERATURE]) <= 29", "icon_thermometer_warm"),
+]
+WEATHER_THERMO_DEFAULT = ("hot", "icon_thermometer_hot")   # ≥ 30°
 # [WEATHER.CONDITION] 0~15 enum 매핑 (WFF v2 SourceType):
 #   1 CLEAR · 8 SUNNY → 맑음(낮 태양 / 밤 달+별)
 #   14 PARTLY_CLOUDY → 해+구름 (밤 달+구름)
@@ -1105,20 +1123,43 @@ def weather_icon_condition(parent: ET.Element) -> None:
                                            WEATHER_ICON_BOX, WEATHER_DEFAULT_ICON))
 
 
+def weather_thermo_condition(parent: ET.Element) -> None:
+    """v1.10(B안) 4색 도트 온도계 — round([WEATHER.TEMPERATURE]) 4구간을 14×20 아이콘으로 고른다.
+
+    ≤ 0° `icon_thermometer_cold` #38BDF8 · 1–19° `icon_thermometer_mild` #4ADE80 ·
+    20–29° `icon_thermometer_warm` #FACC15 · ≥ 30° `icon_thermometer_hot` #F87171.
+    """
+    compares = []
+    for key, expression, resource in WEATHER_THERMO_RULES:
+        def build(p: ET.Element, key=key, resource=resource) -> None:
+            part_image(p, f"weather_thermo_{key}", WEATHER_THERMO_BOX, resource)
+        compares.append((f"weather_thermo_{key}", build))
+    hot_key, hot_resource = WEATHER_THERMO_DEFAULT
+    condition(parent, [(f"weather_thermo_{key}", expression)
+                       for key, expression, _resource in WEATHER_THERMO_RULES],
+              compares,
+              default=lambda p: part_image(p, f"weather_thermo_{hot_key}",
+                                           WEATHER_THERMO_BOX, hot_resource))
+
+
 def build_weather(scene: ET.Element) -> None:
-    """15. 상단 우측 날씨·온도 (v1.9, 1안 Top-Right Arc) — SPEC §3·§5·§11.
+    """15. 날씨·온도 (v1.10 추가 B안 · 날씨·온도계 분리) — SPEC §3·§5·§11.
 
     Condition [WEATHER.IS_AVAILABLE] 안에만 두고 Default는 없다 — 데이터가 없으면
-    필·아이콘·온도가 함께 깡그리 숨는다. [WEATHER.IS_ERROR]여도 IS_AVAILABLE이 참인
+    날씨 아이콘·필·온도계·온도가 함께 깡그리 숨는다. [WEATHER.IS_ERROR]여도 IS_AVAILABLE이 참인
     stale 데이터는 그대로 보여 준다(WFF v2 문서).
-    미니 다크 필 (306, 71, 68×28, r11, #990F172A / #66CBD5E1 1px)은 상단 오른쪽 —
-    48px 시간 잉크(그림자 포함 최대 x 299)와 7px 여유, 베젤 여유 15.65px. 왼쪽에 20×20 조건
-    아이콘 (308, 75), 오른쪽 온도 상자 (328, 72, 46×28)에 `%d°` 24px(4글자 -10° 이하·100° 이상은
-    12px 폴백) — 4방향 ±1px #cc0b1020 그림자 PartText 4장, AOD 숨김.
+    · 분리 날씨 아이콘 (207, 41, 36×36) — 12시 아크와 시간 사이, 중심 (225, 59).
+      16×16 논리 × 2px 도트 + 2px #12161D 외곽선(18×18 논리), 아크와 12px · 시간 그림자(y 86)와 10px 여유.
+    · 우상단 미니 다크 필 (306, 71, 68×28, r11, #990F172A / #66CBD5E1 1px) — 상단 오른쪽,
+      48px 시간 잉크(그림자 포함 최대 x 299)와 7px 여유, 베젤 여유 10.72px.
+      필 안 왼쪽 4색 도트 온도계 (311, 75, 14×20, 7×10 논리 × 2px, #12161D 외곽선),
+      오른쪽 온도 상자 (326, 72, 46×28) 중심 x 349 에 `%d°` 24px(4글자 -10° 이하·100° 이상은
+      12px 폴백) — 4방향 ±1px #cc0b1020 그림자 PartText 4장, AOD 숨김.
     """
-    comment(scene, "15. 상단 우측 날씨·온도 (v1.9, 1안 Top-Right Arc) — Condition [WEATHER.IS_AVAILABLE], "
-                   "미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1), 20×20 아이콘 308,75 "
-                   "([WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]), 온도 24px/12px 4방향 ±1px 그림자, AOD 숨김")
+    comment(scene, "15. 날씨·온도 (v1.10 추가 B안 — 날씨·온도계 분리) — Condition [WEATHER.IS_AVAILABLE], "
+                   "분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 + 2px #12161D 외곽선 · [WEATHER.CONDITION] 0~15 + "
+                   "[WEATHER.IS_DAY]), 미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1) 안 4색 도트 온도계 "
+                   "14×20 (311, 75) + 온도 24px/12px 4방향 ±1px 그림자 (326, 72, 46×28), AOD 숨김")
     px, py, pw, ph = WEATHER_PILL_BOX
     cond = tag(scene, "Condition")
     exprs = tag(cond, "Expressions")
@@ -1133,7 +1174,11 @@ def build_weather(scene: ET.Element) -> None:
     tag(rect, "Fill", color=COLOR_BADGE_FILL)
     tag(rect, "Stroke", color=COLOR_BADGE_STROKE, thickness=1)
 
+    # 분리 날씨 아이콘 — 12시 아크와 시간 사이 (207, 41, 36×36)
     weather_icon_condition(available)
+
+    # 우상단 필 안 4색 도트 온도계 14×20 — round([WEATHER.TEMPERATURE]) 분기
+    weather_thermo_condition(available)
 
     temp_value = "round([WEATHER.TEMPERATURE])"
 
@@ -1305,6 +1350,25 @@ def verify_weather_conditions() -> list[str]:
     if missing:
         return [f"[WEATHER.CONDITION] {missing} 값이 아이콘 규칙에 없음"]
     return []
+
+
+def verify_weather_thermo() -> list[str]:
+    """v1.10(B안) 4색 도트 온도계 — round([WEATHER.TEMPERATURE]) 전 정수가 정확히 한 구간에 덮이는지 검산.
+
+    ≤ 0° cold · 1–19° mild · 20–29° warm · ≥ 30° hot(Default).
+    """
+    problems: list[str] = []
+    rules = [(key, expression) for key, expression, _resource in WEATHER_THERMO_RULES]
+    for temperature in range(-60, 101):
+        env = {"[WEATHER.TEMPERATURE]": float(temperature)}
+        hits = [key for key, expression in rules if _wff_eval(expression, env)]
+        want = ("cold" if temperature <= 0 else "mild" if temperature <= 19
+                else "warm" if temperature <= 29 else "hot")
+        got = hits[0] if hits else WEATHER_THERMO_DEFAULT[0]
+        if got != want or len(hits) > 1:
+            problems.append(f"온도계 구간 {temperature}°: 식 {got}({len(hits)}건) != 기대 {want}")
+            break
+    return problems
 
 
 def verify_battery_arc() -> list[str]:
@@ -1745,7 +1809,7 @@ def verify_text_layout() -> tuple[list[str], dict]:
     hud_row = _pill_mask(EXTRA_BOXES["hud_badge_row"], 22)
     arc = _arc_border_mask()
     heart_icon = _rect_mask(LAYOUT["heart_icon"])
-    # 날씨 아이콘은 20×20 상자 모서리가 투명하므로 실제 불투명 픽셀 합집합으로 검사한다(10종 모두)
+    # 날씨 아이콘은 36×36 상자 모서리가 투명하므로 실제 불투명 픽셀 합집합으로 검사한다(10종 모두)
     from PIL import Image
     wx_icon = np.zeros((CANVAS, CANVAS), dtype=bool)
     wx_icon_names = {icon if isinstance(icon, str) else v for _k, _v, icon in WEATHER_ICON_RULES
@@ -1756,6 +1820,15 @@ def verify_text_layout() -> tuple[list[str], dict]:
         ix0, iy0 = WEATHER_ICON_BOX[:2]
         _m[iy0:iy0 + _alpha.shape[0], ix0:ix0 + _alpha.shape[1]] = _alpha
         wx_icon |= _m
+    # v1.10(B안) 4색 도트 온도계 — 4종 불투명 픽셀 합집합 (14×20)
+    wx_thermo = np.zeros((CANVAS, CANVAS), dtype=bool)
+    _thermo_names = [resource for _k, _expr, resource in WEATHER_THERMO_RULES] + [WEATHER_THERMO_DEFAULT[1]]
+    for _thermo_name in _thermo_names:
+        _alpha = np.array(Image.open(ROOT / f"app/src/main/res/drawable-nodpi/{_thermo_name}.png").convert("RGBA"))[..., 3] > 0
+        _m = np.zeros((CANVAS, CANVAS), dtype=bool)
+        ix0, iy0 = WEATHER_THERMO_BOX[:2]
+        _m[iy0:iy0 + _alpha.shape[0], ix0:ix0 + _alpha.shape[1]] = _alpha
+        wx_thermo |= _m
     am_pm_rect = _rect_mask(LAYOUT["am_pm"])
 
     # ---- 1) 시간 48px — 24시간 1,440분 + 12시간제 1~12시 전부 ----
@@ -1895,15 +1968,29 @@ def verify_text_layout() -> tuple[list[str], dict]:
     bx0, by0, bw, bh = EXTRA_BOXES["battery_pct_pill"]
     bat_pads = {"left": b[0] - bx0, "right": (bx0 + bw) - b[2], "top": b[1] - by0, "bottom": (by0 + bh) - b[3]}
 
-    # ---- 7) 날씨: 필·아이콘·온도 24px(4글자 12px 폴백) ----
+    # ---- 7) 날씨: 분리 아이콘(12시) · 우상단 필(온도계 + 온도 24px/12px 폴백) ----
     wx_x, wx_y, wx_w, wx_h = WEATHER_PILL_BOX
-    wx_icon_box = WEATHER_ICON_BOX
-    if overlap(wx_icon, ~wx_pill):
-        problems.append(f"날씨 아이콘이 weather_pill 밖으로 {overlap(wx_icon, ~wx_pill)}px")
+    wx_icon_x, wx_icon_y, wx_icon_w, wx_icon_h = WEATHER_ICON_BOX
+    # v1.10(B안) 분리 날씨 아이콘 — 36×36 (207, 41). 아크·시간·필·온도계와 겹침 0px
+    if overlap(wx_icon, ~_rect_mask(WEATHER_ICON_BOX)):
+        problems.append("날씨 아이콘이 자기 박스(36×36) 밖으로 나감")
+    if overlap(wx_icon, wx_pill):
+        problems.append(f"날씨 아이콘이 weather_pill과 겹침 {overlap(wx_icon, wx_pill)}px")
+    if overlap(wx_icon, wx_thermo):
+        problems.append(f"날씨 아이콘이 온도계와 겹침 {overlap(wx_icon, wx_thermo)}px")
     if overlap(wx_icon, _rect_mask(WEATHER_TEMP_BOX)):
         problems.append("날씨 아이콘과 온도 상자가 겹침")
+    wx_icon_arc_gap = None
+    if overlap(wx_icon, arc):
+        problems.append(f"날씨 아이콘이 상단 Arc 테두리와 겹침 {overlap(wx_icon, arc)}px")
+    _arc_rows, _arc_cols = np.nonzero(arc)
+    _near = (_arc_cols >= wx_icon_x) & (_arc_cols < wx_icon_x + wx_icon_w)
+    if _near.any():
+        wx_icon_arc_gap = wx_icon_y - int(_arc_rows[_near].max()) - 1
     if overlap(wx_pill, arc):
         problems.append(f"weather_pill이 상단 Arc 테두리와 겹침 {overlap(wx_pill, arc)}px")
+    if overlap(wx_thermo, ~wx_pill):
+        problems.append(f"온도계가 weather_pill 밖으로 {overlap(wx_thermo, ~wx_pill)}px")
     wx_ink = np.zeros((CANVAS, CANVAS), dtype=bool)
     temp_advances = {}
     for text in ("0°", "9°", "12°", "19°", "24°", "99°", "-9°"):
@@ -1919,15 +2006,28 @@ def verify_text_layout() -> tuple[list[str], dict]:
     if overlap(wx_ink, ~wx_pill):
         problems.append(f"날씨 온도 잉크가 weather_pill 밖으로 {overlap(wx_ink, ~wx_pill)}px")
     if overlap(wx_ink, wx_icon):
-        problems.append(f"날씨 온도 잉크가 아이콘과 겹침 {overlap(wx_ink, wx_icon)}px")
+        problems.append(f"날씨 온도 잉크가 날씨 아이콘과 겹침 {overlap(wx_ink, wx_icon)}px")
+    if overlap(wx_ink, wx_thermo):
+        problems.append(f"날씨 온도 잉크가 온도계와 겹침 {overlap(wx_ink, wx_thermo)}px")
     wxi = bbox(_wff_masks("12°", WEATHER_TEMP_SIZE, WEATHER_TEMP_BOX, "CENTER", BATTERY_SHADOW_OFFSETS)[1])
     wxl = bbox(_wff_masks("-12°", WEATHER_TEMP_LONG_SIZE, WEATHER_TEMP_BOX, "CENTER", BATTERY_SHADOW_OFFSETS)[1])
-    icon_cols = np.nonzero(wx_icon.any(axis=0))[0]
+    icon_cols = np.nonzero(wx_thermo.any(axis=0))[0]
     gap_wx_icon_24 = int(wxi[0]) - int(icon_cols.max()) - 1
     gap_wx_icon_long = int(wxl[0]) - int(icon_cols.max()) - 1
     if gap_wx_icon_24 < 0 or gap_wx_icon_long < 0:
-        problems.append(f"날씨 아이콘 ↔ 온도 간격 부족: 24px {gap_wx_icon_24}px · 12px {gap_wx_icon_long}px")
+        problems.append(f"온도계 ↔ 온도 간격 부족: 24px {gap_wx_icon_24}px · 12px {gap_wx_icon_long}px")
     wx_pads = {"left": wxi[0] - wx_x, "right": (wx_x + wx_w) - wxi[2], "top": wxi[1] - wx_y, "bottom": (wx_y + wx_h) - wxi[3]}
+    wx_icon_bbox = bbox(wx_icon)
+    gap_wx_icon_time = int(t_ink_box[1]) - int(wx_icon_bbox[3] - 1)
+    if gap_wx_icon_time < 0:
+        problems.append(f"날씨 아이콘 ↔ 시간 잉크 겹침 {-gap_wx_icon_time}px")
+    gap_thermo_time = int(np.nonzero(wx_thermo.any(axis=0))[0].min()) - int(t_ink_box[2] - 1)
+    if gap_thermo_time < 0:
+        problems.append(f"온도계 ↔ 시간 잉크 겹침 {-gap_thermo_time}px")
+    wx_thermo_pads = {"left": int(np.nonzero(wx_thermo.any(axis=0))[0].min()) - wx_x,
+                      "right": (wx_x + wx_w) - 1 - int(np.nonzero(wx_thermo.any(axis=0))[0].max()),
+                      "top": int(np.nonzero(wx_thermo.any(axis=1))[0].min()) - wx_y,
+                      "bottom": (wx_y + wx_h) - 1 - int(np.nonzero(wx_thermo.any(axis=1))[0].max())}
 
     # ---- 8) AM/PM 12px (12시간제) ----
     am_pm_ink = np.zeros((CANVAS, CANVAS), dtype=bool)
@@ -2008,8 +2108,12 @@ def verify_text_layout() -> tuple[list[str], dict]:
         "gaps": {"time_battery_pill": gap_time_bat, "time_weather_pill": gap_time_wx,
                  "date_hr_badge": gap_date_hr, "hr_icon_2digit": gap_hr_icon_2,
                  "hr_icon_3digit": gap_hr_icon_3, "time_hr_badge_no_date": gap_time_hr_off,
-                 "weather_icon_24px": gap_wx_icon_24, "weather_icon_12px": gap_wx_icon_long},
-        "pads": {"steps": steps_pads, "aod_pct": pct_pads, "battery": bat_pads, "weather": wx_pads},
+                 "weather_thermo_24px": gap_wx_icon_24, "weather_thermo_12px": gap_wx_icon_long,
+                 "weather_icon_arc": wx_icon_arc_gap, "weather_icon_time": gap_wx_icon_time,
+                 "weather_thermo_time": gap_thermo_time},
+        "pads": {"steps": steps_pads, "aod_pct": pct_pads, "battery": bat_pads,
+                 "weather": wx_pads, "weather_thermo": wx_thermo_pads},
+        "weather_icon_bbox": wx_icon_bbox,
         "nowbar_lowest_ty": nowbar_lowest,
         "aa_total": aa_total,
         "steps_samples": steps_samples_info,
@@ -2054,6 +2158,9 @@ def main() -> int:
     weather_condition_problems = verify_weather_conditions()
     for problem in weather_condition_problems:
         print(f"날씨 조건 검증 실패: {problem}", file=sys.stderr)
+    weather_thermo_problems = verify_weather_thermo()
+    for problem in weather_thermo_problems:
+        print(f"온도계 구간 검증 실패: {problem}", file=sys.stderr)
     battery_problems = verify_battery_arc()
     for problem in battery_problems:
         print(f"배터리 아크 검증 실패: {problem}", file=sys.stderr)
@@ -2068,6 +2175,8 @@ def main() -> int:
     print(f"  {text_info['time_note']}")
     print(f"  {text_info['weather_note']}")
     print("  간격(px):", ", ".join(f"{k} {v}" for k, v in text_info["gaps"].items()))
+    print(f"  날씨 분리 아이콘 잉크 {text_info['weather_icon_bbox']} (박스 {WEATHER_ICON_BOX} 36×36) · "
+          f"온도계 박스 {WEATHER_THERMO_BOX} 14×20")
     print("  여백(px):", ", ".join(f"{k} {v}" for k, v in text_info["pads"].items()),
           "· 인터랙티브 최저 y", text_info["nowbar_lowest_ty"], "(6시 Now Bar y>402 비음)")
     print("  날씨 온도 advance:", ", ".join(f"{k} {v:.0f}px"
@@ -2086,7 +2195,7 @@ def main() -> int:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 
     if (failures or macro_problems or font_effect_problems or weather_condition_problems
-            or battery_problems or text_problems or expression_problems):
+            or weather_thermo_problems or battery_problems or text_problems or expression_problems):
         return 1
 
     # 4) 파일 쓰기

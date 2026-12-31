@@ -4,7 +4,7 @@
 | --- | --- |
 | 문서 버전 | 1.10 |
 | 최종 개정일 | 2026-12-31 (최초 작성 2026-12-22) |
-| 상태 | 제작 진행 중 (v1.10 — Galmuri11-Bold 정수배 글자 48/24/12px · 맵 3px 도트 28색 · 9시 편지봉투 38×26 + 우상단 빨간 배지 · 걸음수 한 줄 `5,000/10,000 (50%)` · 6시 Now Bar 비움) |
+| 상태 | 제작 진행 중 (v1.10 — Galmuri11-Bold 정수배 글자 48/24/12px · 맵 3px 도트 28색 · 9시 편지봉투 38×26 + 우상단 빨간 배지 · 걸음수 한 줄 `5,000/10,000 (50%)` · 6시 Now Bar 비움 · 날씨 아이콘 36×36 분리 + 4색 도트 온도계) |
 | 플랫폼 | Wear OS, Watch Face Format(WFF) |
 | 기준 해상도 | 450 × 450, 원형 디스플레이 |
 | 앱 이름 | Pixel Quest |
@@ -31,6 +31,19 @@ v0.1.5 실기기 확인 뒤 사용자가 확정한 두 가지 — **9시 방향 
   - `ScreenReader` `sr_steps`는 `Steps %1$s of %2$s (%3$s%%)` / `걸음수 %1$s / %2$s (%3$s%%)`로 진행률 인자를 더했다.
   - **AOD**: 인터랙티브 진행률 텍스트·필은 없어지고, 어두운 회색 24px `50%`가 같은 자리 `(191, 410, 70×24)`의 **AOD 전용** `progress_ambient`(인터랙티브 `alpha="0"`, `Variant AMBIENT alpha="255"`)로만 남는다. AOD에는 Now Bar가 없으므로 이 자리는 AOD에서만 그린다.
 - **버전·도구·문서** — `app/build.gradle.kts` `versionCode 7` · `versionName 0.1.6`. `tools/generate_watchface.py`(v1.10 검증: 편지봉투·배지 폭/잉크/AOD·6시 Now Bar 공백·`steps` 한 줄 advance/12px 폴백/필 내부, WFF 식 평가기 내장), `tools/check_assets.py`(편지봉투 2px 도트·6색 검사), `tools/pixelate_assets.py`(편지봉투 38×26 빌더), `tools/generate_guide.py`(guide_450x450.png v1.10), `docs/images/demo-*.png` 6장 · `preview-aod-watch.png` · `res/drawable-nodpi/preview.png` 재생성(검수 시트 `downloads/watchface-pixel-quest/v016-readme-demo-sheet.png`), `SPEC.md` v1.10 · `README.md`/`README_ko.md` 1:1 대칭 · `AGENTS.md` · 위키 미러 동기화.
+
+#### v1.10 추가 — 날씨·온도계 분리(B안, 2026-12-31)
+
+PR #7(v0.1.6) 검수에서 사용자가 고른 **B안** — "온도 표시 왼쪽에 있던 날씨 아이콘을 큼지막하게 12시 하단 여유 공간에 배치하고 온도 표시 왼쪽 아이콘은 온도계로 바꾸자" — 을 반영했다. `versionCode 7` · `versionName 0.1.6`은 그대로다.
+
+- **분리 날씨 아이콘 36×36 — 12시 아크와 시간 사이 `(207, 41)`**: 중심 `(225, 59)`, 16×16 논리 픽셀 × 2px 도트 + 1 논리 셀(2px) `#12161D` 외곽선 = 18×18 논리 = **36×36 px**(α 0/255 · AA 0px). 상단 배터리 `<Arc>` 테두리 하단(y 28)과 **12px**, 시간 잉크(그림자 포함 상단 y 86)와 **10px** 여유, 필·날짜·구름·캐릭터와 겹침 0px. `[WEATHER.IS_AVAILABLE]`일 때만, AOD에서는 숨긴다.
+  - 기존 `weather_*.png` 10종(20×20)을 모두 36×36으로 다시 그렸다 — 4종(sunny·clear_night·rain·snow)은 시안의 16×16 미니 스프라이트 그대로, 나머지 6종(partly_day·partly_night·cloudy·fog·thunderstorm·windy)은 같은 팔레트·2px 도트 규칙으로 새로 그렸다. 팔레트는 v1.8 날씨 색 + `#12161D` 외곽선뿐이다. `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]` 매핑은 그대로다.
+- **우상단 `weather_pill` `(306, 71, 68×28, r 11)` — 4색 도트 온도계 아이콘 14×20**:
+  - 새 에셋 4종 `icon_thermometer_cold`(≤ 0° `#38BDF8`) · `icon_thermometer_mild`(1–19° `#4ADE80`) · `icon_thermometer_warm`(20–29° `#FACC15`) · `icon_thermometer_hot`(≥ 30° `#F87171`) — 7×10 논리 픽셀 × 2px = **14×20 px**, `#12161D` 외곽선 + `#F1F5F9` 유리, α 0/255 · AA 0px. 모양은 같고 수은주 색만 구간별로 바꾼다.
+  - 배치 `(311, 75, 14×20)` + `Condition round([WEATHER.TEMPERATURE])` 4구간 분기(`<= 0` cold · `1..19` mild · `20..29` warm · else hot — `verify_weather_thermo()`가 −60~100° 정수 전 구간을 검산한다).
+  - 온도 텍스트 박스 `(326, 72, 46×28)` — 중심 x **349**(v1.9 351에서 −2px). 24px `%d°` 유지, `-10°` 이하·`100°` 이상은 12px 폴백. 시안의 `(312, 75)`·중심 x 348은 두 자리 `24°`·`99°`(advance 44px, 그림자 포함 잉크 325..368)가 온도계(312..325)와 3px 겹쳐서, 온도계를 1px 왼쪽(311..324)으로 · 온도 글자를 1px 오른쪽(중심 349)으로 옮겼다 — `24°`·`99°` 잉크 326..369와 온도계 사이 1px, 필 안 좌우 5·4px 여유, 겹침 0px.
+  - `[WEATHER.IS_AVAILABLE]`일 때만, AOD에서는 숨긴다.
+- **도구·문서·프리뷰** — `tools/check_assets.py`(에셋 62종 = 61 drawables + 1 font: 날씨 10종 36×36 `check_weather()` 2px 도트·날씨 팔레트·AA 0 검사, 온도계 4종 14×20 `check_thermometer()` 구간 수은주 색 검사), `tools/generate_watchface.py`(분리 아이콘 36×36·온도계 14×20 검증: 아크 12px·시간 10px·겹침 0px, 온도계↔온도 간격, 온도계 구간 161건 검산), `tools/generate_guide.py`(guide_450x450.png), `docs/images/demo-*.png` 6장 · `preview-aod-watch.png` · `res/drawable-nodpi/preview.png` 재생성(검수 시트 `downloads/watchface-pixel-quest/v016-readme-demo-sheet.png` — 날씨 아이콘 10종 ×3 + 온도계 4색 ×6 + 필 컷 ×3 + 12시 아이콘 컷 ×3), `SPEC.md` v1.10 · `README.md`/`README_ko.md` 1:1 대칭 · `AGENTS.md` · 위키 미러 동기화.
 
 ### v1.9.1 변경 사항 (2026-12-31)
 
@@ -178,8 +191,8 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 6. 설정에서 목표 걸음수를 고를 수 있다. 기본값은 시스템 목표 연동이다.
 7. 심박수는 날짜(또는 날짜를 끄면 시간) 아래 중앙에 표시하고, 하트 아이콘의 색으로 구간을 표현한다.
 8. v1에는 컴플리케이션 슬롯, 알림 내용 표시, 진동, 별도 컴패니언 앱을 넣지 않는다(v1.6부터 읽지 않은 알림 개수를 보여 주고, v1.10부터 **9시 방향 고정 편지봉투 + 우상단 빨간 배지**로 표시하며, v1.8부터 WFF v2 기본 **날씨·온도**를 표시한다).
-9. 상단 우측에 날씨 아이콘·온도를 WFF v2 `[WEATHER.*]`로 표시한다(데이터가 없으면 숨김).
-10. 글자는 Galmuri11-Bold(SIL OFL 1.1) 정수배 크기만 쓴다 — 시간 48px · 본문 24px · 드문 긴 값 12px, AA 0%(v1.9). 맵은 3px 도트 28색(v1.9.1), 캐릭터·맵 아이콘·편지봉투는 2px 도트(v1.9·v1.10). 하단 진행률은 걸음수 한 줄에 합치고 6시 Now Bar(y > 402)를 비운다(v1.10).
+9. 날씨는 WFF v2 `[WEATHER.*]`로 표시한다 — 12시 아크와 시간 사이의 36×36 조건 아이콘과, 우상단 미니 필의 4색 도트 온도계 14×20 + 온도(데이터가 없으면 모두 숨김, v1.10 B안).
+10. 글자는 Galmuri11-Bold(SIL OFL 1.1) 정수배 크기만 쓴다 — 시간 48px · 본문 24px · 드문 긴 값 12px, AA 0%(v1.9). 맵은 3px 도트 28색(v1.9.1), 캐릭터·맵 아이콘·편지봉투·날씨 아이콘·온도계는 2px 도트(v1.9·v1.10). 하단 진행률은 걸음수 한 줄에 합치고 6시 Now Bar(y > 402)를 비운다(v1.10).
 
 ### 비목표
 
@@ -221,13 +234,14 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 | AOD 진행률 (전용) | 191 | 410 | 70 | 24 | v1.10 AOD 전용 24px `50%` (`progress_ambient`) — 인터랙티브 `alpha="0"` · `Variant AMBIENT alpha="255"` · `100%`까지 24px(advance 66px ≤ 70px) · AOD에는 Now Bar가 없다 |
 | 배터리 `<Arc>` 게이지 | 중심 225,225 | — | 트랙 407 | 트랙 407 | `<Arc>` 중심선 R 203.5·두께 9px(`cap="ROUND"`), ±33°, 테두리 R 204·두께 14px `#960b1020`, 트랙 `#58cbd5e1`, 채움 3단계(≤20 `#F87171` / 21~50 `#FACC15` / 51~100 `#4ADE80`), AOD 숨김 |
 | 배터리 % 숫자 | 81 | 70 | 62 | 32 | v1.9 — CENTER, 24px, 21~100% 흰색 `#FFFFFF` · ≤20% `#FF9E9E`, 4방향 ±1px 그림자 `#cc0b1020`, 뒤에 미니 다크 필 `(80, 69, 62 × 32)`(반지름 11, `#990F172A` / `#66CBD5E1`, AOD 숨김), `100%`는 12px 폴백 |
-| 날씨 미니 필 | 306 | 71 | 68 | 28 | v1.9 1안 — 반투명 다크 필(`#990F172A`) + 테두리(`#66CBD5E1` 1px), 반지름 11, AOD 숨김, `[WEATHER.IS_AVAILABLE]`일 때만 |
-| 날씨 아이콘 | 308 | 75 | 20 | 20 | v1.9 — 20 × 20(10 × 10 논리 픽셀 × 2), `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]` (시안 B 310에서 −2px) |
-| 날씨 온도 | 328 | 72 | 46 | 28 | v1.9 — CENTER(중심 x 351 · 기준선 y 96), `%d°`, 24px(4글자 `-10°` 이하·`100°` 이상은 12px 폴백), 4방향 ±1px 그림자 `#cc0b1020`, AOD 숨김 |
+| 날씨 미니 필 | 306 | 71 | 68 | 28 | v1.10 1안 — 반투명 다크 필(`#990F172A`) + 테두리(`#66CBD5E1` 1px), 반지름 11, AOD 숨김, `[WEATHER.IS_AVAILABLE]`일 때만 |
+| 분리 날씨 아이콘 | 207 | 41 | 36 | 36 | v1.10 추가(B안) — 12시 아크와 시간 사이, 16 × 16 논리 픽셀 × 2px + 1 논리 셀(2px) `#12161D` 외곽선 = 36 × 36, `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]`, AOD 숨김 |
+| 온도계 아이콘 | 311 | 75 | 14 | 20 | v1.10 추가(B안) — 우상단 필 안 4색 도트 온도계(7 × 10 논리 픽셀 × 2px · `#12161D` 외곽선), `round([WEATHER.TEMPERATURE])` 4구간 분기, AOD 숨김 |
+| 날씨 온도 | 326 | 72 | 46 | 28 | v1.10 추가(B안) — CENTER(중심 x 349 · 기준선 y 96), `%d°`, 24px(4글자 `-10°` 이하·`100°` 이상은 12px 폴백), 4방향 ±1px 그림자 `#cc0b1020`, AOD 숨김 |
 | 알림 편지봉투 | 22 | 212 | 38 | 26 | v1.10 확정 1안 — 9시 방향 고정 좌표(Transform 없음), `icon_notification_envelope.png` (2px 도트 19×13 · 6색 · AA 0%), `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만, AOD 숨김 |
 | 알림 배지 | 66−폭 | 203 | 폭 | 16 | v1.10 편지봉투 우상단 빨간 배지 — 오른쪽 끝 x 66 고정, 폭 `1`14 / `2~9`15 / `11`16 / `x1`19 / `1x`20 / 두 자리 23 / `99+`32 (WFF 식), 외곽 2px `#12161D` · 채움 `#E5484D` · 상단 1px `#F87171`(y 205) · 하단 1px `#991B1B`(y 216) · 흰 숫자 Galmuri11-Bold 12px CENTER(`99+`는 정적 문자열), AOD 숨김 |
 
-> 위 표(v1.10)의 모든 박스는 원형 베젤(중심 225,225 · 반지름 225) 안쪽 **최소 10px 여유(r ≤ 215)** 를 만족한다. 가장 타이트한 박스는 v1.9 `weather_pill` `(306, 71, 68 × 28)`(최악 모서리 (374, 71) · r=214.3 · **여유 10.72px**)이고, `goal_zone` 10.76px · `weather_temp` 11.44px · `aod_pct` 12.92px · `battery_pct_pill` 12.02px · `shoe_icon`·`finish_flag` 13.32px · `hud_badge_row` 13.56px다. `hr_badge` 여유 155.80px(날짜 ON)·127.4px(날짜 OFF), 시간 박스 `(107, 76, 240 × 72)` 32.43px, 날짜 `(106, 133, 240 × 34)` 73.00px, AM/PM `(311, 100, 44 × 24)` 44.65px, `steps` 20.59px, `progress_bg` 32.37px, 알림 편지봉투 `(22, 212, 38 × 26)` 21.58px, 배지 최대 박스 `(34, 203, 32 × 16)` 32.74px다. 배터리 게이지는 테두리 바깥 반지름 211(여유 14px)이다. 수학 검증은 `tools/generate_watchface.py`가, 시각 확인은 `design/guides/guide_450x450.png`가 담당한다.
+> 위 표(v1.10)의 모든 박스는 원형 베젤(중심 225,225 · 반지름 225) 안쪽 **최소 10px 여유(r ≤ 215)** 를 만족한다. 가장 타이트한 박스는 v1.9 `weather_pill` `(306, 71, 68 × 28)`(최악 모서리 (374, 71) · r=214.3 · **여유 10.72px**)이고, `goal_zone` 10.76px · `battery_pct_pill` 12.02px · `weather_temp` 12.83px · `aod_pct` 12.92px · `shoe_icon`·`finish_flag` 13.32px · `hud_badge_row` 13.56px다. `weather_icon` `(207, 41, 36 × 36)` 40.12px · `weather_thermo` `(311, 75, 14 × 20)` 44.72px, `hr_badge` 여유 155.80px(날짜 ON)·127.4px(날짜 OFF), 시간 박스 `(107, 76, 240 × 72)` 32.43px, 날짜 `(106, 133, 240 × 34)` 73.00px, AM/PM `(311, 100, 44 × 24)` 44.65px, `steps` 20.59px, `progress_bg` 32.37px, 알림 편지봉투 `(22, 212, 38 × 26)` 21.58px, 배지 최대 박스 `(34, 203, 32 × 16)` 32.74px다. 배터리 게이지는 테두리 바깥 반지름 211(여유 14px)이다. 수학 검증은 `tools/generate_watchface.py`가, 시각 확인은 `design/guides/guide_450x450.png`가 담당한다.
 
 ### HUD 표시 규칙
 
@@ -238,13 +252,15 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 - HUD 텍스트는 흰 글씨(`#ffffffff`) 뒤에 그림자 `PartText`를 깔아 밝은 하늘·어두운 필 어디서나 읽히게 한다. `<Font>`의 `<Outline>`·`<Shadow>` 자식은 쓰지 않는다(Wear OS 5에서 글자를 가로로 두 번 그리는 버그). 시간·날짜·AM/PM·심박수(±2px)는 `#cc0b1020` 그림자를 4방향에 4장(AM/PM·배터리 %는 ±1px), 걸음수는 `(+2,+2)` 1장이며 모두 AOD에서 숨긴다.
 - 진행바: 좌측 신발 아이콘 `(112, 380, 24 × 24)` + 녹색 채움 + 우측 흰 깃발 아이콘 `(314, 380, 24 × 24)`(y 380..404, 진행바 `(149, 382, 152×20)` y 382..402). v1.10에서 그 아래 진행률 필(`hud_badge_pct`)과 텍스트(`progress_text`)를 삭제해 **6시 Now Bar(y > 402)가 인터랙티브 모드에서 완전히 빈다**. 진행률 숫자는 어두운 회색 24px `50%`가 같은 자리 `(191, 410, 70 × 24)`의 **AOD 전용** `progress_ambient`(`alpha="0"` 인터랙티브 · `Variant AMBIENT alpha="255"`)로만 남는다(필 없음, `100%` advance 66px ≤ 70px — 24px 유지).
 - 배터리: 상단 외곽 `<Arc>` 게이지(중심 225,225 · ±33°)가 `[BATTERY_PERCENT]`만큼 `#F87171`(≤20%) / `#FACC15`(21~50%) / `#4ADE80`(51~100%)로 차고, 아크 왼쪽 끝 아래 미니 다크 필 `(80, 69, 62 × 32, r 11)` 위 텍스트 박스 `(81, 70, 62 × 32)`에 `24px` `69%` 숫자가 놓인다(21~100% 흰색, ≤20%만 밝은 빨강 `#FF9E9E`). `69%` 잉크 84..138 · y 74..96(필 좌우 3px · 위아래 4px 여유), `100%`는 `[BATTERY_PERCENT] >= 100`에서 12px(잉크 96..128). AOD에서는 숨긴다.
-- 날씨: `[WEATHER.IS_AVAILABLE]`이 참일 때만 상단 오른쪽 미니 다크 필 `(306, 71, 68 × 28, r 11)` 위에 `20 × 20` 날씨 아이콘 `(308, 75)`과 온도 `(328, 72, 46 × 28)` 24px(`12°` 잉크 332..367 · `24°`·`99°` 329..370 · `-9°` 331..368)가 놓인다. 네 글자가 되는 온도(`round([WEATHER.TEMPERATURE]) <= -10 || >= 100` — `-10°`·`-11°`·`-12°`·`-99°`·`-100°`·`100°`·`999°`)는 12px(잉크 336..363 등, 아이콘과 7~11px)로 줄인다. 데이터가 없으면 필·아이콘·온도가 모두 숨는다. `[WEATHER.IS_ERROR]` 참이어도 `IS_AVAILABLE`이 참인 stale 데이터는 그대로 보여 준다. AOD에서는 숨긴다.
+- 날씨: `[WEATHER.IS_AVAILABLE]`이 참일 때만 아래 둘을 보여 준다(v1.10 추가 B안 — 날씨·온도계 분리). 데이터가 없으면 날씨 아이콘·필·온도계·온도가 모두 숨는다. `[WEATHER.IS_ERROR]` 참이어도 `IS_AVAILABLE`이 참인 stale 데이터는 그대로 보여 준다. AOD에서는 숨긴다.
+  - **분리 날씨 아이콘** `(207, 41, 36 × 36)` — 12시 아크와 시간 사이, 중심 `(225, 59)`. 16×16 논리 픽셀 × 2px 도트 + 2px `#12161D` 외곽선. 아크 테두리 하단(y 28)과 12px · 시간 잉크(그림자 포함 상단 y 86)와 10px 여유, 필·온도계·온도 상자와 겹침 0px.
+  - **우상단 미니 다크 필** `(306, 71, 68 × 28, r 11)` 안 왼쪽에 4색 도트 온도계 `(311, 75, 14 × 20)`(필 왼쪽 5px), 오른쪽에 온도 `(326, 72, 46 × 28)`(중심 x 349) 24px — `12°` 잉크 329..366 · `24°`·`99°` 326..369 · `-9°` 328..367, 네 글자가 되는 온도(`round([WEATHER.TEMPERATURE]) <= -10 || >= 100` — `-10°`·`-11°`·`-12°`·`-99°`·`-100°`·`100°`·`999°`)는 12px(잉크 332..365 등)로 줄인다. 온도계(311..324)와 두 자리 24°·99° 잉크 사이 1px, 최장 잉크와 필 오른쪽 끝 사이 4px, 겹침 0px. 온도계 색은 `round([WEATHER.TEMPERATURE])` 4구간 — ≤ 0° `icon_thermometer_cold` `#38BDF8` · 1–19° `icon_thermometer_mild` `#4ADE80` · 20–29° `icon_thermometer_warm` `#FACC15` · ≥ 30° `icon_thermometer_hot` `#F87171`.
 - 알림: `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만 9시 방향 고정 자리 `(22, 212, 38 × 26)`에 2px 도트 편지봉투(19×13 · 6색 · AA 0%)가 뜨고, 그 우상단에 빨간 배지(높이 16 · y 203..218 · 오른쪽 끝 x 66 고정 · 왼쪽 x = 66 − 폭)가 붙는다. 배지 폭은 확정 시안과 같은 WFF 식으로 `1` 14 · `2~9` 15 · `11` 16 · `x1` 19 · `1x` 20 · 그 외 두 자리 23 · `99+` 32다(`12` 20×16 · `99` 23×16). 배지는 외곽 2px `#12161D` · 채움 `#E5484D` · 상단 1px `#F87171`(y 205) · 하단 1px `#991B1B`(y 216)이고, 숫자는 흰색 12px(CENTER, 기준선 216 → 잉크 y 205..215, AA 0px, 채움 밖 0px)이다. 100개 이상(`[UNREAD_NOTIFICATION_COUNT] > 99`)은 정적 문자열 `99+`(폭 32)다. 편지봉투와 배지는 Wear OS 시스템 주황 점(x 0..18, y 218..234)을 피해 3px 여유를 두고, 시간·날짜·심박·걸음수·진행바·배터리·날씨·캐릭터와 겹침 0px다. 0개면 완전히 숨고 AOD에서도 숨긴다(v1.10에서 캐릭터 머리 위 50×39 말풍선은 삭제).
 - HUD 텍스트에는 글자 외곽선(`#ff0b1020`)과 반투명 검은 그림자가 들어간다(위 규칙). WFF `<Font>`의 `<Shadow>`·`<Outline>` 자식은 쓰지 않고 별도 `PartText` 그림자 레이어로 그린다.
 
-### 날씨 아이콘 매핑 (v1.8)
+### 날씨 아이콘 매핑 (v1.8 · v1.10 아이콘 36×36)
 
-WFF v2 `[WEATHER.CONDITION]` enum 0~15를 빠짐없이 매핑한다. 맑음·구름 조금은 `[WEATHER.IS_DAY]`로 낮/밤 아이콘을 고르고, 나머지는 조건 하나당 아이콘 하나다.
+WFF v2 `[WEATHER.CONDITION]` enum 0~15를 빠짐없이 매핑한다. 맑음·구름 조금은 `[WEATHER.IS_DAY]`로 낮/밤 아이콘을 고르고, 나머지는 조건 하나당 아이콘 하나다. v1.10부터 모든 아이콘은 36×36(16×16 논리 픽셀 × 2px + 2px `#12161D` 외곽선 · α 0/255 · AA 0px)이다.
 
 | `[WEATHER.CONDITION]` | 이름 | 아이콘 리소스 |
 | --- | --- | --- |
@@ -550,9 +566,9 @@ v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == 
 13. 진행바(신발 아이콘 · 채움 · 도착 깃발 아이콘) — v1.10: 인터랙티브 진행률 필·텍스트 없음(6시 Now Bar 비움)
 14. AOD 전용 텍스트 — 시간(`time_*_ambient`)과 진행률 `progress_ambient`(`(191, 410, 70 × 24)` 24px, 인터랙티브 `alpha="0"`, `Variant mode="AMBIENT" alpha="255"` 트윈)
 15. 상단 `<Arc>` 배터리 게이지 (v1.6) — `battery_arc_base`(테두리·트랙) + `battery_pct_pill`(v1.9 `(80, 69, 62 × 32)` r11 % 미니 필) + 3단계 Condition(채움 `<Arc>`·24px % 숫자, 100%는 12px 폴백), AOD 숨김
-16. 상단 우측 날씨·온도 (v1.9 1안) — `Condition [WEATHER.IS_AVAILABLE]` 안 `weather_pill`(306, 71, 68×28, r11) + `[WEATHER.CONDITION]` 0~15 아이콘 Condition(낮/밤 `[WEATHER.IS_DAY]`, `(308, 75, 20×20)`) + 온도 Condition(24px / `round()` 기준 `-10` 이하·`100` 이상은 12px, 4방향 ±1px 그림자 4장, `ScreenReader sr_weather`), AOD 숨김
+16. 날씨·온도 (v1.10 추가 B안 — 날씨·온도계 분리) — `Condition [WEATHER.IS_AVAILABLE]` 안에 `weather_pill`(306, 71, 68×28, r11) + `[WEATHER.CONDITION]` 0~15 분리 날씨 아이콘 Condition(낮/밤 `[WEATHER.IS_DAY]`, `(207, 41, 36×36)`) + 온도계 Condition(`round([WEATHER.TEMPERATURE])` 4구간, `(311, 75, 14×20)`) + 온도 Condition(24px / `round()` 기준 `-10` 이하·`100` 이상은 12px, `(326, 72, 46×28)`, 4방향 ±1px 그림자 4장, `ScreenReader sr_weather`), AOD 숨김
 
-맵 선택은 `ListConfiguration` 구조로 구현한다. 하늘 단계, 체크포인트, 캐릭터 상태, 심박수 색, 12/24시간 분기, 배터리 3단계 색, 알림 유무·배지 폭·`99+`(`[UNREAD_NOTIFICATION_COUNT] > 0` · `floor`/`%` 자리 추출·`> 99`), 날씨 유무·조건(`[WEATHER.CONDITION]` 0~15)·낮/밤(`[WEATHER.IS_DAY]`)·온도 길이(`round([WEATHER.TEMPERATURE]) <= -10 || >= 100`), `show_date`·`show_heart_rate`의 `== "TRUE"`, v1.9/v1.10의 12px 폴백(`[BATTERY_PERCENT] >= 100` · `[HEART_RATE] >= 200` · v1.10 `steps_overflow` — `5,000/10,000 (50%)` 한 줄 24px advance > 280 px) 분기는 `Condition`으로 구현한다. 캐릭터 위치, 진행바 너비, 배터리 채움 각도(`Transform target="endAngle"`), 알림 배지의 x·폭(`Transform target="x"`·`target="width"`)은 `Transform`으로 구현한다. 앰비언트 숨김/표시는 `Variant mode="AMBIENT"`로 한다.
+맵 선택은 `ListConfiguration` 구조로 구현한다. 하늘 단계, 체크포인트, 캐릭터 상태, 심박수 색, 12/24시간 분기, 배터리 3단계 색, 알림 유무·배지 폭·`99+`(`[UNREAD_NOTIFICATION_COUNT] > 0` · `floor`/`%` 자리 추출·`> 99`), 날씨 유무·조건(`[WEATHER.CONDITION]` 0~15)·낮/밤(`[WEATHER.IS_DAY]`)·온도계 색 구간(`round([WEATHER.TEMPERATURE])` 4구간)·온도 길이(`round([WEATHER.TEMPERATURE]) <= -10 || >= 100`), `show_date`·`show_heart_rate`의 `== "TRUE"`, v1.9/v1.10의 12px 폴백(`[BATTERY_PERCENT] >= 100` · `[HEART_RATE] >= 200` · v1.10 `steps_overflow` — `5,000/10,000 (50%)` 한 줄 24px advance > 280 px) 분기는 `Condition`으로 구현한다. 캐릭터 위치, 진행바 너비, 배터리 채움 각도(`Transform target="endAngle"`), 알림 배지의 x·폭(`Transform target="x"`·`target="width"`)은 `Transform`으로 구현한다. 앰비언트 숨김/표시는 `Variant mode="AMBIENT"`로 한다.
 
 글자 외곽선·그림자는 WFF `<Font>`의 `<Outline>`·`<Shadow>` 자식 대신, 같은 글자를 offset만큼 민 별도 `PartText` 그림자 레이어 여러 장으로 그린다(뒤에 그림자 레이어 → 맨 위 흰 본문 1장). Wear OS 5 엔진이 `<Font>` 안의 `<Outline>`·`<Shadow>`를 만나면 글자를 겹치지 않고 가로로 두 번 그리는 버그(0.1.2 실기기 확인) 때문에 `<Outline>`/`<Shadow>` 태그는 `watchface.xml` 전체에 0개여야 한다. WFF v2 XSD의 `TimeText > Font`에도 이 자식들이 없어, 상단 시간은 `PartText`로 만든다.
 
@@ -574,7 +590,7 @@ v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == 
 
 모든 픽셀 아트는 정수 배율로 확대하고, 보간으로 흐려지지 않게 nearest-neighbor 방식으로 내보낸다.
 
-**v1.10 도트 규칙(맵 3px · 캐릭터/아이콘/편지봉투 2px)** — `tools/pixelate_assets.py`가 맵 6종(450×450 ← 원본 150×150 평균 다운샘플 → Median-Cut **28색** → ×3 NEAREST), 캐릭터 13종(52×64 ← 26×32 → **16색**(celebrate_3은 15색) · 알파 평균 128 기준 0/255 이진화 → ×2), 맵 아이콘 6종(96×96 ← 48×48 → **29~32색** → ×2)을 만들고, `aod_character.png`은 `character_idle`의 2px 실루엣을 1색 `#8A93A6`으로 복사한다. 맵은 모든 3×3 블록이, 캐릭터·맵 아이콘·AOD 실루엣·편지봉투는 모든 2×2 블록이 같은 RGBA 값이고 알파는 0/255뿐이다(안티앨리어싱 0). v1.10 알림 편지봉투는 2px 도트 19×13 직접 작성 스프라이트(38×26, 6색 `#FFFFFF`·`#DCE3EC`·`#B6C2D1`·`#E5484D`·`#B91C1C`·`#12161D`, 알파 0/255)를 같은 도구가 생성한다(v1.9.1의 50×39 오벌 말풍선은 삭제). 이미 목표 도트이고 색 수가 목표 이하인 파일은 그대로 두므로 두 번 실행해도 결과가 같다(멱등). 깃발·구름·별·폭죽·HUD 아이콘·날씨 아이콘·그림자는 v1.4/v1.8 에셋 그대로다.
+**v1.10 도트 규칙(맵 3px · 캐릭터/아이콘/편지봉투 2px)** — `tools/pixelate_assets.py`가 맵 6종(450×450 ← 원본 150×150 평균 다운샘플 → Median-Cut **28색** → ×3 NEAREST), 캐릭터 13종(52×64 ← 26×32 → **16색**(celebrate_3은 15색) · 알파 평균 128 기준 0/255 이진화 → ×2), 맵 아이콘 6종(96×96 ← 48×48 → **29~32색** → ×2)을 만들고, `aod_character.png`은 `character_idle`의 2px 실루엣을 1색 `#8A93A6`으로 복사한다. 맵은 모든 3×3 블록이, 캐릭터·맵 아이콘·AOD 실루엣·편지봉투는 모든 2×2 블록이 같은 RGBA 값이고 알파는 0/255뿐이다(안티앨리어싱 0). v1.10 알림 편지봉투는 2px 도트 19×13 직접 작성 스프라이트(38×26, 6색 `#FFFFFF`·`#DCE3EC`·`#B6C2D1`·`#E5484D`·`#B91C1C`·`#12161D`, 알파 0/255)를 같은 도구가 생성한다(v1.9.1의 50×39 오벌 말풍선은 삭제). 날씨 아이콘 10종은 v1.10에서 36×36(16×16 논리 × 2px + 1 논리 셀 `#12161D` 외곽선)으로, 4색 도트 온도계 4종은 14×20(7×10 논리 × 2px)으로 그렸다 — 둘 다 모든 2×2 블록이 같은 RGBA·알파 0/255이고, `tools/check_assets.py`의 `check_weather()`(날씨 팔레트 18색만) · `check_thermometer()`(유리 `#F1F5F9`·외곽 `#12161D` + 그 구간 수은주 1색만)가 검사한다. 이미 목표 도트이고 색 수가 목표 이하인 파일은 그대로 두므로 두 번 실행해도 결과가 같다(멱등). 깃발·구름·별·폭죽·HUD 아이콘·그림자는 v1.4/v1.8 에셋 그대로다.
 
 | 파일명 | 크기 | 수량 | 비고 |
 | --- | --- | --- | --- |
@@ -593,7 +609,8 @@ v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == 
 | `flag_off.png`, `flag_on.png` | 28 × 36 | 2 | 체크포인트·도착 깃발 |
 | `cloud.png` | 72 × 28 | 1 | 낮과 새벽 |
 | `stars.png` | 450 × 240 | 1 | 투명 배경 |
-| `weather_sunny.png`, `weather_clear_night.png`, `weather_partly_day.png`, `weather_partly_night.png`, `weather_cloudy.png`, `weather_fog.png`, `weather_rain.png`, `weather_snow.png`, `weather_thunderstorm.png`, `weather_windy.png` | 20 × 20 | 10 | v1.8 날씨 아이콘 (10 × 10 논리 픽셀 × 2, 안티앨리어싱 없음, `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]`) |
+| `weather_sunny.png`, `weather_clear_night.png`, `weather_partly_day.png`, `weather_partly_night.png`, `weather_cloudy.png`, `weather_fog.png`, `weather_rain.png`, `weather_snow.png`, `weather_thunderstorm.png`, `weather_windy.png` | 36 × 36 | 10 | v1.10 날씨 아이콘 (16 × 16 논리 픽셀 × 2px + 1 논리 셀 `#12161D` 외곽선, α 0/255·AA 0px, `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]`) |
+| `icon_thermometer_cold.png`, `icon_thermometer_mild.png`, `icon_thermometer_warm.png`, `icon_thermometer_hot.png` | 14 × 20 | 4 | v1.10 4색 도트 온도계 (7 × 10 논리 픽셀 × 2px, `#12161D` 외곽선 + `#F1F5F9` 유리) — 수은주 ≤ 0° `#38BDF8` · 1–19° `#4ADE80` · 20–29° `#FACC15` · ≥ 30° `#F87171` |
 | `confetti_0.png`~`_5.png` | 112 × 88 | 6 | 목표 달성 (v1.1) |
 | `icon_steps.png` | 24 × 24 | 1 | 진행바 좌측 신발 아이콘 (걸음수 숫자 옆에는 두지 않음) |
 | `icon_heart_gray.png`, `icon_heart_blue.png`, `icon_heart_green.png`, `icon_heart_yellow.png`, `icon_heart_red.png` | 24 × 24 | 5 | 회색, 파랑, 초록, 노랑, 빨강 |
@@ -605,7 +622,7 @@ v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == 
 
 폰트는 숫자 가독성이 좋은 픽셀 폰트(`res/font/galmuri_11_bold.ttf`, WFF family `galmuri_11_bold` — v1.9.1 리네임, Wear OS 폰트 캐시 방지)를 사용한다. v1.9부터 **Galmuri11-Bold v2.40.4**(`quiple/galmuri`, © 2019–2025 Lee Minseo, SIL Open Font License 1.1) 서브셋으로 ASCII(`0x20–0x7E`)·NBSP·`°`(U+00B0)·한글 `월화수목금토일오전후`를 담는다(**107 코드포인트, 10,356 bytes**). 네이티브 12px 격자의 정수배(48/24/12px)만 쓴다. 배포 전에 폰트 라이선스 원문을 확인하고 라이선스 파일(`LICENSES/OFL-1.1-Galmuri.txt`)을 저장소에 포함한다. 한국어 설정 문자열은 시스템 폰트로 표시해도 된다.
 
-에셋 체크리스트(57 drawables + 1 font = 58종)와 크기·투명 영역·파일명 규칙, v1.10 도트 규칙(맵 3px 3×3 블록·≤28색, 캐릭터·맵 아이콘·AOD 실루엣·편지봉투 2px 2×2 블록, 모두 알파 0/255), 편지봉투 6색·AA 0%는 `tools/check_assets.py`로 검사한다.
+에셋 체크리스트(61 drawables + 1 font = 62종)와 크기·투명 영역·파일명 규칙, v1.10 도트 규칙(맵 3px 3×3 블록·≤28색, 캐릭터·맵 아이콘·AOD 실루엣·편지봉투·날씨 아이콘·온도계 2px 2×2 블록, 모두 알파 0/255), 편지봉투 6색·AA 0%, 날씨 팔레트·온도계 4구간 수은주 색은 `tools/check_assets.py`로 검사한다.
 
 ## 13. AOD(앰비언트 모드)
 
@@ -765,13 +782,13 @@ pixel-quest-watchface/
 | 심박수 100·139·199 | 노랑·빨강 하트 + 24px 3자리 숫자(잉크 222..261, 그림자 220..263) — 2자리와 같은 필 `(187, 170, 80 × 30)`·하트 `(195, 174)`·숫자 박스 `(221, 171, 44 × 30)` 안, 하트와 1px(그림자 기준) 이상 |
 | 심박수 200·255 | 빨강 하트 + 12px 3자리 숫자(잉크 229..256, `[HEART_RATE] >= 200` 폴백) |
 
-### 날씨와 온도 (v1.8)
+### 날씨와 온도 (v1.8 · v1.10 날씨·온도계 분리)
 
 | 조건 | 기대 결과 |
 | --- | --- |
-| `[WEATHER.IS_AVAILABLE]` 거짓 (데이터 없음) | 날씨 필·아이콘·온도가 모두 숨는다(Default 없음) |
+| `[WEATHER.IS_AVAILABLE]` 거짓 (데이터 없음) | 분리 날씨 아이콘·날씨 필·온도계·온도가 모두 숨는다(Default 없음) |
 | `IS_AVAILABLE` 참 + `IS_ERROR` 참 (stale) | 있는 날씨 데이터를 그대로 표시한다 |
-| `CONDITION` 1 CLEAR · 8 SUNNY, 낮 | 태양 아이콘 `weather_sunny` + 온도 (예: `12°`) |
+| `CONDITION` 1 CLEAR · 8 SUNNY, 낮 | 12시 자리 36×36 태양 아이콘 `weather_sunny` + 온도 (예: `12°`) |
 | `CONDITION` 1 · 8, 밤 (`IS_DAY` 거짓) | 달+별 아이콘 `weather_clear_night` |
 | `CONDITION` 14 PARTLY_CLOUDY, 낮 / 밤 | `weather_partly_day` / `weather_partly_night` |
 | `CONDITION` 2 CLOUDY · 0 UNKNOWN_VALUE | 구름 아이콘 `weather_cloudy` |
@@ -780,11 +797,16 @@ pixel-quest-watchface/
 | `CONDITION` 5 HEAVY_SNOW · 7 SNOW · 10 SLEET · 11 LIGHT_SNOW | 눈 `weather_snow` |
 | `CONDITION` 9 THUNDERSTORM | 번개 `weather_thunderstorm` |
 | `CONDITION` 15 WINDY | 바람 `weather_windy` |
-| 온도 `0°` · `9°` · `12°` · `19°` · `-9°` | 24px `%d°`, 상자 (328, 72, 46 × 28) 안(advance 28~40px) |
-| 온도 `24°` · `99°` (두 자리 양수) | 24px `%d°`(advance 44px, 잉크 329..370) — 아이콘(308..327)과 1px 간격, 필 안 |
-| 온도 `-10°` · `-11°` · `-12°` · `-99°` · `-100°` · `100°` · `999°` | `round([WEATHER.TEMPERATURE])` 기준 12px 폴백(advance 22~33px, 잉크 336..363 등) — 46px 상자에 잘리지 않는다 |
-| 위치 | 필 (306, 71, 68 × 28): 48px 시간 잉크(그림자 포함 최대 x 299)와 7px · Arc 캡과 겹침 0px · 베젤 여유 10.72px |
-| AOD | 날씨 필·아이콘·온도 모두 숨김 |
+| 온도 `≤ 0°` (예: `0°` · `-9°` · `-12°`) | 온도계 `icon_thermometer_cold` — 수은주 `#38BDF8` |
+| 온도 `1–19°` (예: `1°` · `12°` · `19°`) | 온도계 `icon_thermometer_mild` — 수은주 `#4ADE80` |
+| 온도 `20–29°` (예: `20°` · `24°` · `29°`) | 온도계 `icon_thermometer_warm` — 수은주 `#FACC15` |
+| 온도 `≥ 30°` (예: `30°` · `32°` · `99°`) | 온도계 `icon_thermometer_hot` — 수은주 `#F87171` |
+| 온도 `0°` · `9°` · `12°` · `19°` · `-9°` | 24px `%d°`, 상자 (326, 72, 46 × 28) 안(advance 28~40px, 잉크 329..366 등) |
+| 온도 `24°` · `99°` (두 자리 양수) | 24px `%d°`(advance 44px, 잉크 326..369) — 온도계(311..324)와 1px 간격, 필 오른쪽 끝(373)과 4px |
+| 온도 `-10°` · `-11°` · `-12°` · `-99°` · `-100°` · `100°` · `999°` | `round([WEATHER.TEMPERATURE])` 기준 12px 폴백(advance 22~33px, 잉크 332..365 등, 온도계와 11px) — 46px 상자에 잘리지 않는다 |
+| 분리 아이콘 위치 | (207, 41, 36 × 36) — 아크 테두리 하단(y 28)과 12px · 시간 잉크(그림자 포함 상단 y 86)와 10px · 필·온도계·날짜·구름·캐릭터와 겹침 0px · 베젤 여유 40.12px |
+| 필 위치 | 필 (306, 71, 68 × 28): 48px 시간 잉크(그림자 포함 최대 x 299)와 7px · Arc 캡과 겹침 0px · 베젤 여유 10.72px |
+| AOD | 분리 날씨 아이콘·날씨 필·온도계·온도 모두 숨김 |
 
 ### 배터리와 알림 (v1.6)
 

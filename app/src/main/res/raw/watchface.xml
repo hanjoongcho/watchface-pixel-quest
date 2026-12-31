@@ -1486,7 +1486,7 @@
         </Condition>
       </Default>
     </Condition>
-    <!-- 15. 상단 우측 날씨·온도 (v1.9, 1안 Top-Right Arc) — Condition [WEATHER.IS_AVAILABLE], 미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1), 20×20 아이콘 308,75 ([WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]), 온도 24px/12px 4방향 ±1px 그림자, AOD 숨김 -->
+    <!-- 15. 날씨·온도 (v1.10 추가 B안 — 날씨·온도계 분리) — Condition [WEATHER.IS_AVAILABLE], 분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 + 2px #12161D 외곽선 · [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]), 미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1) 안 4색 도트 온도계 14×20 (311, 75) + 온도 24px/12px 4방향 ±1px 그림자 (326, 72, 46×28), AOD 숨김 -->
     <Condition>
       <Expressions>
         <Expression name="weather_available"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
@@ -1516,13 +1516,13 @@
                 <Expression name="weather_is_day"><![CDATA[[WEATHER.IS_DAY]]]></Expression>
               </Expressions>
               <Compare expression="weather_is_day">
-                <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_sunny">
+                <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_sunny">
                   <Variant mode="AMBIENT" target="alpha" value="0" />
                   <Image resource="weather_sunny" />
                 </PartImage>
               </Compare>
               <Default>
-                <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_clear_night">
+                <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_clear_night">
                   <Variant mode="AMBIENT" target="alpha" value="0" />
                   <Image resource="weather_clear_night" />
                 </PartImage>
@@ -1535,13 +1535,13 @@
                 <Expression name="weather_is_day"><![CDATA[[WEATHER.IS_DAY]]]></Expression>
               </Expressions>
               <Compare expression="weather_is_day">
-                <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_partly_day">
+                <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_partly_day">
                   <Variant mode="AMBIENT" target="alpha" value="0" />
                   <Image resource="weather_partly_day" />
                 </PartImage>
               </Compare>
               <Default>
-                <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_partly_night">
+                <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_partly_night">
                   <Variant mode="AMBIENT" target="alpha" value="0" />
                   <Image resource="weather_partly_night" />
                 </PartImage>
@@ -1549,45 +1549,76 @@
             </Condition>
           </Compare>
           <Compare expression="weather_cloudy">
-            <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_cloudy">
+            <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_cloudy">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="weather_cloudy" />
             </PartImage>
           </Compare>
           <Compare expression="weather_fog">
-            <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_fog">
+            <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_fog">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="weather_fog" />
             </PartImage>
           </Compare>
           <Compare expression="weather_rain">
-            <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_rain">
+            <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_rain">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="weather_rain" />
             </PartImage>
           </Compare>
           <Compare expression="weather_snow">
-            <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_snow">
+            <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_snow">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="weather_snow" />
             </PartImage>
           </Compare>
           <Compare expression="weather_storm">
-            <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_thunderstorm">
+            <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_thunderstorm">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="weather_thunderstorm" />
             </PartImage>
           </Compare>
           <Compare expression="weather_windy">
-            <PartImage x="308" y="75" width="20" height="20" name="weather_icon_weather_windy">
+            <PartImage x="207" y="41" width="36" height="36" name="weather_icon_weather_windy">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="weather_windy" />
             </PartImage>
           </Compare>
           <Default>
-            <PartImage x="308" y="75" width="20" height="20" name="weather_icon_default">
+            <PartImage x="207" y="41" width="36" height="36" name="weather_icon_default">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="weather_cloudy" />
+            </PartImage>
+          </Default>
+        </Condition>
+        <Condition>
+          <Expressions>
+            <Expression name="weather_thermo_cold"><![CDATA[round([WEATHER.TEMPERATURE]) <= 0]]></Expression>
+            <Expression name="weather_thermo_mild"><![CDATA[round([WEATHER.TEMPERATURE]) >= 1 && round([WEATHER.TEMPERATURE]) <= 19]]></Expression>
+            <Expression name="weather_thermo_warm"><![CDATA[round([WEATHER.TEMPERATURE]) >= 20 && round([WEATHER.TEMPERATURE]) <= 29]]></Expression>
+          </Expressions>
+          <Compare expression="weather_thermo_cold">
+            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_cold">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Image resource="icon_thermometer_cold" />
+            </PartImage>
+          </Compare>
+          <Compare expression="weather_thermo_mild">
+            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_mild">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Image resource="icon_thermometer_mild" />
+            </PartImage>
+          </Compare>
+          <Compare expression="weather_thermo_warm">
+            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_warm">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Image resource="icon_thermometer_warm" />
+            </PartImage>
+          </Compare>
+          <Default>
+            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_hot">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Image resource="icon_thermometer_hot" />
             </PartImage>
           </Default>
         </Condition>
@@ -1596,7 +1627,7 @@
             <Expression name="weather_temp_long"><![CDATA[round([WEATHER.TEMPERATURE]) <= -10 || round([WEATHER.TEMPERATURE]) >= 100]]></Expression>
           </Expressions>
           <Compare expression="weather_temp_long">
-            <PartText x="327" y="72" width="46" height="28" name="weather_temp_long_sh_w">
+            <PartText x="325" y="72" width="46" height="28" name="weather_temp_long_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1605,7 +1636,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="329" y="72" width="46" height="28" name="weather_temp_long_sh_e">
+            <PartText x="327" y="72" width="46" height="28" name="weather_temp_long_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1614,7 +1645,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="328" y="71" width="46" height="28" name="weather_temp_long_sh_n">
+            <PartText x="326" y="71" width="46" height="28" name="weather_temp_long_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1623,7 +1654,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="328" y="73" width="46" height="28" name="weather_temp_long_sh_s">
+            <PartText x="326" y="73" width="46" height="28" name="weather_temp_long_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1632,7 +1663,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="328" y="72" width="46" height="28" name="weather_temp_long">
+            <PartText x="326" y="72" width="46" height="28" name="weather_temp_long">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#ffffffff">
@@ -1647,7 +1678,7 @@
             </PartText>
           </Compare>
           <Default>
-            <PartText x="327" y="72" width="46" height="28" name="weather_temp_sh_w">
+            <PartText x="325" y="72" width="46" height="28" name="weather_temp_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1656,7 +1687,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="329" y="72" width="46" height="28" name="weather_temp_sh_e">
+            <PartText x="327" y="72" width="46" height="28" name="weather_temp_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1665,7 +1696,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="328" y="71" width="46" height="28" name="weather_temp_sh_n">
+            <PartText x="326" y="71" width="46" height="28" name="weather_temp_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1674,7 +1705,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="328" y="73" width="46" height="28" name="weather_temp_sh_s">
+            <PartText x="326" y="73" width="46" height="28" name="weather_temp_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1683,7 +1714,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="328" y="72" width="46" height="28" name="weather_temp">
+            <PartText x="326" y="72" width="46" height="28" name="weather_temp">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#ffffffff">
