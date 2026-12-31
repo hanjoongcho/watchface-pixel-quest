@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.8 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.9.1 §3)
 
     python3 tools/generate_guide.py
 
 design/guides/guide_450x450.png 를 만든다. 레이아웃 좌표는 tools/generate_watchface.py 의
 LAYOUT · EXTRA_BOXES · WAYPOINTS 를 그대로 가져오므로, 가이드와 watchface.xml 은
-항상 같은 v1.8 좌표를 쓴다.
+항상 같은 v1.9.1 좌표를 쓴다.
 
 그리는 내용:
   · 원형 베젤 r=225(흰 원), 안전 여유 10px 선 r=215(노란 원)
   · 하늘 4밴드 경계(70/60/55/55)와 격자 50px
-  · HUD·진행바 박스와 배지 필(§3 v1.7), 날짜 아래 중앙 심박수 행(날짜 ON/OFF 두 자리),
-    상단 <Arc> 배터리 게이지·% 미니 필, 상단 우측 날씨·온도 미니 필(v1.8 1안), 알림 말풍선 경로
+  · HUD·진행바 박스와 배지 필(§3 v1.9), 날짜 아래 중앙 심박수 행(날짜 ON/OFF 두 자리),
+    상단 <Arc> 배터리 게이지·% 미니 필, 상단 우측 날씨·온도 미니 필(v1.9 1안), 알림 말풍선 경로
   · 체크포인트 깃발 3개·도착지, 캐릭터 경로와 50% 캐릭터 (v1.8: 해·달 천체·50% 별·75% 불빛 제거)
   · 끝으로 원형 안전 여유를 수학적으로 다시 계산해 출력한다(0px 잘림 확인).
 """
@@ -80,8 +80,7 @@ def build_guide() -> Image.Image:
     for key in ("flag_25", "flag_50", "flag_75", "arrival_flag"):
         fill_box(gw.EXTRA_BOXES[key], "#FF5A5A", 60)
     fill_box(gw.EXTRA_BOXES["confetti"], "#FF78FF", 46)
-    for key in ("hud_badge_row", "hud_badge_pct", "hr_badge", "hr_badge_wide",
-                "battery_pct_pill", "weather_pill"):
+    for key in ("hud_badge_row", "hud_badge_pct", "hr_badge", "battery_pct_pill", "weather_pill"):
         fill_box(gw.EXTRA_BOXES[key], "#0F172A", 120)
     fill_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", 60)
     bubble_boxes = []
@@ -89,15 +88,13 @@ def build_guide() -> Image.Image:
         if pct in (0, 50, 100):
             box = (fx + gw.BUBBLE_DX, fy + gw.BUBBLE_DY, gw.BUBBLE_W, gw.BUBBLE_H)
             bubble_boxes.append((pct, box))
-            fill_box(box, "#FDE047", 80)
-    for key in ("time", "date", "steps", "heart_icon", "heart_rate", "heart_icon_wide",
-                "heart_rate_wide", "shoe_icon", "progress_bg", "progress_fill", "finish_flag",
-                "progress_text", "am_pm"):
+            fill_box(box, "#FFFFFF", 80)
+    for key in ("time", "date", "steps", "heart_icon", "heart_rate", "shoe_icon",
+                "progress_bg", "progress_fill", "finish_flag", "progress_text", "am_pm"):
         fill_box(gw.LAYOUT[key], HUD_COLORS[key], 60)
     # v1.7 show_date OFF일 때 심박수 행이 올라가는 자리 (Group Transform y −34)
-    for key in ("hr_badge", "hr_badge_wide"):
-        bx, by, bw, bh = gw.EXTRA_BOXES[key]
-        fill_box((bx, by + gw.HEART_ROW_DY_NO_DATE, bw, bh), "#64748B", 70)
+    bx, by, bw, bh = gw.EXTRA_BOXES["hr_badge"]
+    fill_box((bx, by + gw.HEART_ROW_DY_NO_DATE, bw, bh), "#64748B", 70)
     half = gw.WAYPOINTS[5]
     fill_box((half[1] - gw.CHARACTER_W // 2, half[2] - gw.CHARACTER_H, gw.CHARACTER_W, gw.CHARACTER_H),
              "#00FFC8", 70)
@@ -162,28 +159,23 @@ def build_guide() -> Image.Image:
     outline_box(gw.LAYOUT["date"], HUD_COLORS["date"],
                 f"DATE {dx_},{dy_} {dw_}×{dh_} {gw.DATE_SIZE}px")
     outline_box(gw.LAYOUT["am_pm"], HUD_COLORS["am_pm"], f"AM/PM {ax_},{ay_}")
-    outline_box(gw.LAYOUT["steps"], HUD_COLORS["steps"], "STEPS 85,334 280×40 CENTER")
-    # v1.7 심박수 행 — 날짜 아래 중앙(2자리 / 3자리 두 레이아웃) 과 날짜 OFF 자리(아래 상자)
-    for key, label in (("hr_badge", "HR 필 191,170 68×30 r15"),
-                       ("hr_badge_wide", "HR 필(3자리) 187,170 78×30")):
-        outline_box(gw.EXTRA_BOXES[key], "#CBD5E1", label, label_pos=(gw.EXTRA_BOXES[key][0] + 2, 201))
-        bx, by, bw, bh = gw.EXTRA_BOXES[key]
-        outline_box((bx, by + gw.HEART_ROW_DY_NO_DATE, bw, bh), "#94A3B8",
-                    "HR 날짜 OFF y−34", label_pos=(bx + 2, by + gw.HEART_ROW_DY_NO_DATE - 10))
-    outline_box(gw.LAYOUT["heart_icon"], HUD_COLORS["heart_icon"], "♥ 199,174")
-    outline_box(gw.LAYOUT["heart_rate"], HUD_COLORS["heart_rate"], "HR 226,167 26×32",
-                label_pos=(252, 187))
-    outline_box(gw.LAYOUT["heart_icon_wide"], HUD_COLORS["heart_icon"], "♥ 195,174 3자리",
-                label_pos=(160, 156))
-    outline_box(gw.LAYOUT["heart_rate_wide"], HUD_COLORS["heart_rate"], "HR 220,167 38×32",
-                label_pos=(220, 156))
+    outline_box(gw.LAYOUT["steps"], HUD_COLORS["steps"], f"STEPS 86,333 280×40 {gw.STEPS_SIZE}px CENTER")
+    # v1.9 심박수 행 — 날짜 아래 중앙(2·3자리 공용 필) 과 날짜 OFF 자리(아래 상자)
+    hx, hy, hw, hh = gw.EXTRA_BOXES["hr_badge"]
+    outline_box(gw.EXTRA_BOXES["hr_badge"], "#CBD5E1", f"HR 필 {hx},{hy} {hw}×{hh} r{gw.HEART_BADGE_RADIUS}",
+                label_pos=(hx + 2, 201))
+    outline_box((hx, hy + gw.HEART_ROW_DY_NO_DATE, hw, hh), "#94A3B8",
+                "HR 날짜 OFF y−34", label_pos=(hx + 2, hy + gw.HEART_ROW_DY_NO_DATE - 10))
+    outline_box(gw.LAYOUT["heart_icon"], HUD_COLORS["heart_icon"], "♥ 195,174")
+    outline_box(gw.LAYOUT["heart_rate"], HUD_COLORS["heart_rate"], "HR 221,171 44×30",
+                label_pos=(248, 156))
     outline_box(gw.LAYOUT["shoe_icon"], HUD_COLORS["shoe_icon"], "112,380", label_pos=(104, 405))
     outline_box(gw.LAYOUT["progress_bg"], HUD_COLORS["progress_bg"], "BAR 149,382 152×20",
                 label_pos=(232, 371))
     outline_box(gw.LAYOUT["progress_fill"], HUD_COLORS["progress_fill"],
                 "fill 151,384 max 148×16", label_pos=(153, 385))
     outline_box(gw.LAYOUT["finish_flag"], HUD_COLORS["finish_flag"], "314,380", label_pos=(300, 405))
-    outline_box(gw.LAYOUT["progress_text"], HUD_COLORS["progress_text"], "50% 190,409 70×24")
+    outline_box(gw.LAYOUT["progress_text"], HUD_COLORS["progress_text"], "50% 191,410 70×24 24px (100% 12px)")
 
     # v1.6 상단 <Arc> 배터리 게이지 — 중심(225,225) ±33°, 트랙 R203.5 9px / 테두리 R204 14px
     cx_ = cy_ = gw.CENTER
@@ -194,19 +186,25 @@ def build_guide() -> Image.Image:
                  fill=rgba(color, 220), width=width)
     draw.text((150, 16), "BATTERY ARC ±33° R203.5 9px (border R204 14px)", font=font_small,
               fill=(255, 255, 255, 240))
-    bx_, by_, bw_, bh_ = gw.BATTERY_PCT_BOX
-    outline_box(gw.BATTERY_PCT_BOX, "#FFFFFF", f"BAT % 20px {bx_},{by_} {bw_}×{bh_} r10")
+    bx_, by_, bw_, bh_ = gw.EXTRA_BOXES["battery_pct_pill"]
+    outline_box(gw.EXTRA_BOXES["battery_pct_pill"], "#FFFFFF",
+                f"BAT % {gw.BATTERY_PCT_SIZE}px {bx_},{by_} {bw_}×{bh_} r{gw.BATTERY_PCT_PILL_RADIUS} (100% 12px)")
+    tx2, ty2, tw2, th2 = gw.BATTERY_PCT_BOX
+    outline_box(gw.BATTERY_PCT_BOX, "#94A3B8", f"bat text {tx2},{ty2} {tw2}×{th2}")
 
-    # v1.8 상단 우측 날씨·온도 미니 필 — 배터리 % 필과 좌우 대칭, 20×20 아이콘 + 온도
+    # v1.9 상단 우측 날씨·온도 미니 필 — 20×20 아이콘 + 온도 24px(4글자 12px 폴백)
     wx_, wy_, ww_, wh_ = gw.WEATHER_PILL_BOX
     outline_box(gw.WEATHER_PILL_BOX, "#FDE047",
-                f"WEATHER {wx_},{wy_} {ww_}×{wh_} r10 (v1.8 1안)", label_pos=(wx_ - 6, wy_ + wh_ + 2))
-    outline_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", "20×20 icon", label_pos=(311, 94))
-    outline_box(gw.EXTRA_BOXES["weather_temp"], "#FFFFFF", "temp 20px", label_pos=(333, 94))
+                f"WEATHER {wx_},{wy_} {ww_}×{wh_} r{gw.WEATHER_PILL_RADIUS} (v1.9 1안)", label_pos=(wx_ - 6, wy_ + wh_ + 2))
+    ix_, iy_, iw_, ih_ = gw.EXTRA_BOXES["weather_icon"]
+    outline_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", f"20×20 icon {ix_},{iy_}", label_pos=(ix_, iy_ + ih_ + 10))
+    tx_, ty_, tw_, th_ = gw.EXTRA_BOXES["weather_temp"]
+    outline_box(gw.EXTRA_BOXES["weather_temp"], "#FFFFFF", f"temp {gw.WEATHER_TEMP_SIZE}px {tx_},{ty_}",
+                label_pos=(tx_, ty_ + th_ + 10))
 
-    # v1.6 알림 말풍선 — (FOOT_X-14, FOOT_Y-86, 28×22), 0% · 50% · 100% 자리
+    # v1.9.1 알림 말풍선 — (FOOT_X-35, FOOT_Y-100, 50×39), 0% · 50% · 100% 자리
     for pct, box in bubble_boxes:
-        outline_box(box, "#FDE047", f"BUBBLE {pct}% 28×22", label_pos=(box[0] + 2, box[1] + 2))
+        outline_box(box, "#FFFFFF", f"BUBBLE {pct}% {gw.BUBBLE_W}×{gw.BUBBLE_H}", label_pos=(box[0] + 2, box[1] + 2))
 
     # 안전 여유 원(r=215)과 베젤(r=225)
     cx = cy = gw.CENTER
@@ -215,7 +213,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.8 · 450×450", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.9.1 · 450×450 · Galmuri11-Bold", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)
