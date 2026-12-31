@@ -70,12 +70,13 @@ LAYOUT = {
     # v1.9 시간 48px(4×12px) — WFF 박스 (107, 76, 240×72): 기준선 y 132, 1440분 전부 48px에서
     #   양옆 확대 필(배터리 80..142 · 날씨 306..374)과 0px 겹침 (가장 넓은 23:59 잉크 153..297, 그림자 151..299)
     "time": (107, 76, 240, 72),            # 17:20 단독, 중앙 정렬 (48px, 잉크 중심 225,110)
-    "date": (106, 133, 240, 34),           # 설정에서 켠 경우만, 시간 아래 24px (영어 잉크 중심 225,151)
+    "date": (106, 139, 240, 34),           # 설정에서 켠 경우만, 시간 아래 24px (v1.11 v2: y 133 → 139 — 시간↔날짜 흰 글자 6 → 12px)
     "steps": (86, 333, 280, 40),           # v1.10 하단 RPG 상태 바 단독 중앙 정렬 24px `5,000/10,000 (50%)` (배지 필 77..373 안, 시각 cy 354)
-    # v1.9 심박수 행 — 날짜 박스 아래 중앙(시각 중심 cy 185). 2자리·3자리 모두 같은 필(187..265)과 하트(195,174),
-    #   숫자 박스 중심 x 243 (88 잉크 227..257 · 100 잉크 222..262 — 하트와 3px~8px 간격, 필 안)
-    "heart_icon": (195, 174, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 185)
-    "heart_rate": (221, 171, 44, 30),      # 심박수 숫자 24px (2·3자리 공용) — 기준선 y 196, 중심 x 243
+    # v1.9 심박수 행 — 날짜 박스 아래 중앙. 2자리·3자리 모두 같은 필(187..265)과 하트(195,182),
+    #   숫자 박스 중심 x 243 (88 잉크 227..257 · 100 잉크 222..262 — 하트와 3px~8px 간격, 필 안).
+    #   v1.11 v2: 날짜(+6px)·필(+8px)에 맞춰 심박 행 전체를 +8px 내렸다(y 174→182 · 171→179 · 필 170→178).
+    "heart_icon": (195, 182, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 193)
+    "heart_rate": (221, 179, 44, 30),      # 심박수 숫자 24px (2·3자리 공용) — 기준선 y 204, 중심 x 243
     # v1.10 갱신(A안) → v1.11 하단 진행바 폭 축소(132px, A안): 32×32 아이콘(등산화·체커 깃발) 좌우 간격을
     #   3px → 11px로 떨어뜨렸다. 세로 중심은 모두 395 그대로 — shoe_icon (118, 379) 잉크 120..147 ·
     #   progress_bg (159, 385, 132×20) · finish_flag (298, 379) 잉크 302..330 → 좌우 잉크 간격 11px/11px.
@@ -83,7 +84,7 @@ LAYOUT = {
     "progress_bg": (159, 385, 132, 20),    # 진행바 배경 (v1.11: 151,385 148×20 → 159,385 132×20)
     "progress_fill": (161, 387, 128, 16),  # 진행바 채움 (최대 너비 128)
     "finish_flag": (298, 379, 32, 32),     # 진행바 우측 체커보드 골인 깃발 32×32 (icon_finish_flag, v1.10)
-    "am_pm": (311, 100, 44, 24),           # v1.11 12시간제일 때만 [AMPM_STATE] == 0 → ampm_am / 기본 → ampm_pm, 12px (48px 시간 잉크 끝 298 밖, 날씨 필 아래 y 105..117)
+    "am_pm": (303, 115, 44, 24),           # v1.11 12시간제일 때만 [AMPM_STATE] == 0 → ampm_am / 기본 → ampm_pm, 12px — v2: (311,100) → (303,115) 시간 우측 하단 기준선 정렬(y 잉크 하단 132 = 시간 기준선) · x −8px로 04:12 간격 20 → 12px
 }
 
 # v1.10 · AOD 진행률 — 6시 Now Bar(y > 402)를 비우기 위해 인터랙티브 진행률 필·텍스트(구 hud_badge_pct·
@@ -104,7 +105,7 @@ EXTRA_BOXES = {
     "arrival_flag": (331, 196, 28, 36),
     "confetti": (292, 110, 112, 88),       # 100% 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     "hud_badge_row": (77, 332, 296, 44),   # 하단 HUD 배지 필 (B안 v2, 반지름 22, AOD 숨김)
-    "hr_badge": (187, 170, 80, 30),        # v1.9 심박수 행 미니 다크 필 (2·3자리 공용, 반지름 15, AOD 숨김) — 중심 227,185
+    "hr_badge": (187, 178, 80, 30),        # v1.9 심박수 행 미니 다크 필 (2·3자리 공용, 반지름 15, AOD 숨김) — 중심 227,193 (v1.11 v2: 170 → 178)
                                            #   시안 B 78×30에서 오른쪽 +2px: 3자리 100~199의 ±2px 그림자가 둥근 모서리 밖으로 나가지 않게
     "battery_pct_pill": (76, 71, 74, 32),  # v1.11 배터리 % 미니 다크 필 (반지름 11, AOD 숨김) — 62→74px 확장: `100%`(advance 66px)도 24px 유지, 24px 잉크 좌우 4px 여유, 베젤 여유 10.72px
     # v1.9 날씨·온도 (1안 Top-Right Arc) — 필 (306, 71, 68×28, r11). 왼쪽 306은 48px 시간 잉크(그림자 포함
@@ -194,7 +195,7 @@ HUD_SHADOW_OFFSETS = (("se", 2, 2),)
 # v1.7 · 날짜 아래 중앙 심박수 행 — SPEC §3·§9·§11
 HEART_RATE_SIZE = 24
 HEART_RATE_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
-HEART_ROW_DY_NO_DATE = -34        # show_date OFF면 날짜 자리(시간 바로 아래)로 올라간다 (170 → 136)
+HEART_ROW_DY_NO_DATE = -42        # show_date OFF면 날짜 자리(시간 바로 아래)로 올라간다 (v1.11 v2: 필 178 → 136, OFF 배지 y 136 유지)
 HEART_BADGE_RADIUS = 15           # h=30 꽉 찬 알약(반지름 15)
 
 # v1.6 · 상단 <Arc> 배터리 게이지 (B안) — SPEC §3·§11
@@ -833,16 +834,18 @@ def build_time(scene: ET.Element) -> None:
     condition(scene, [("time_24h", "[IS_24_HOUR_MODE]")], [("time_24h", time_24)],
               default=time_12)
 
-    # 12시간제일 때만 시간 오른쪽에 작은 AM/PM (v1.11 — 12px, AA 0)
-    #   [AMPM_STRING_SHORT]는 실기기에서 안 떴다 → [AMPM_STATE] == 0(오전) 분기 +
-    #   문자열 리소스 템플릿 `ampm_am` / `ampm_pm`(values `AM`/`PM` · values-ko `오전`/`오후`, date_format 과 같은 방식).
-    #   WFF XSD가 Template에 Parameter 를 최소 1개 요구해 [AMPM_STATE]를 인자로 붙인다 — 리소스에 자리표시자가 없어 인자는 무시된다(Java Formatter).
+    # 12시간제일 때만 시간 오른쪽 아래에 작은 AM/PM (v1.11 — 12px, AA 0, 시간 우측 하단 기준선 정렬)
+    #   [AMPM_STRING_SHORT]는 실기기에서 안 떴고, `<Template>ampm_am<Parameter expression="[AMPM_STATE]"/></Template>`
+    #   (자리표시자 없는 리소스 + 인자 1개)는 Wear OS 5 실기기에서 "Error"로 그렸다.
+    #   v1.11 v2 확정 문법: `<Template>%s<Parameter expression="ampm_am"/></Template>` — 자리표시자 %s 1개 ↔ Parameter 1개,
+    #   Parameter 식에 문자열 리소스 이름을 `@string/` 접두사 없이 그대로 쓴다(AOSP SimpleDigital 샘플과 같은 형식).
+    #   리소스 `ampm_am` / `ampm_pm`(values `AM`/`PM` · values-ko `오전`/`오후`)와 [AMPM_STATE] == 0(오전) 분기는 그대로다.
     ax, ay, aw, ah = LAYOUT["am_pm"]
 
     def ampm_part(name: str, string_res: str):
         def build(parent: ET.Element) -> None:
             outlined_part_text(parent, name, (ax, ay, aw, ah), align="START", size=AM_PM_SIZE,
-                               color=COLOR_TEXT, template=string_res, params=["[AMPM_STATE]"],
+                               color=COLOR_TEXT, template="%s", params=[string_res],
                                shadow_offsets=AM_PM_SHADOW_OFFSETS)
         return build
 
@@ -927,19 +930,19 @@ def build_steps(scene: ET.Element) -> None:
 def build_heart_rate(scene: ET.Element) -> None:
     """11. 날짜 아래 중앙: 하트 아이콘(5구간 색) + 심박수 24px 또는 `--` (v1.9).
 
-    v1.9(Galmuri11-Bold 24px): 2자리·3자리를 같은 미니 다크 필(187, 170, 80×30, 반지름 15 — 시안 B
-    78×30에서 오른쪽 +2px 보정)과 하트 아이콘(195, 174, 24×24) 하나로 그린다. 숫자 박스(221, 171, 44×30,
-    중심 x 243, 기준선 196)는 `88` 잉크(그림자 포함) 225..259, `100`~`199` 잉크 220..263로 둘 다 둥근 필
+    v1.9(Galmuri11-Bold 24px): 2자리·3자리를 같은 미니 다크 필(187, 178, 80×30, 반지름 15 — 시안 B
+    78×30에서 오른쪽 +2px 보정, v1.11 v2: y 170 → 178)과 하트 아이콘(195, 182, 24×24) 하나로 그린다. 숫자 박스(221, 179, 44×30,
+    중심 x 243, 기준선 204)는 `88` 잉크(그림자 포함) 225..259, `100`~`199` 잉크 220..263로 둘 다 둥근 필
     안에 들어가고(그림자 포함) 하트·숫자 간격이 양수다. 200~255는 Condition [HEART_RATE] >= 200에서
     12px(advance 10~24px) 폴백 — 24px 3자리(advance 48px)는 필 안 44px을 넘기 때문이다.
     뒤에 미니 반투명 다크 필(반지름 15, AOD 숨김)을 깔아 설산 흰 눈·우주·노을 어디서나 읽히게 하고,
     숫자는 4방향 ±2px(#cc0b1020) 그림자 PartText 4장을 깐다.
-    show_date가 OFF면 Group heart_rate_row의 <Transform target="y">가 -34만큼 올려
-    시간 바로 아래(날짜 자리)에 놓인다.
+    show_date가 OFF면 Group heart_rate_row의 <Transform target="y">가 -42만큼 올려
+    시간 바로 아래(날짜 자리)에 놓인다(필 y 178 → 136 — v1.11 v2에서도 OFF 배지 y 136 그대로).
     """
     comment(scene, "11. 날짜 아래 중앙 심박수 행 (v1.9) — 하트 24×24 + 24px 숫자(200+는 12px, 4방향 ±2px #cc0b1020 그림자 4장), "
-                   "뒤에 미니 다크 필 #990F172A/#66CBD5E1(187,170 80×30, 반지름 15, AOD 숨김). "
-                   "Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -34")
+                   "뒤에 미니 다크 필 #990F172A/#66CBD5E1(187,178 80×30, 반지름 15, AOD 숨김). "
+                   "Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -42")
     heart_value = "round([HEART_RATE])"
     icon_box = LAYOUT["heart_icon"]
     text_box = LAYOUT["heart_rate"]
@@ -2282,27 +2285,39 @@ def verify_hud_icons() -> tuple[list[str], dict]:
 
 
 def verify_ampm_config(xml_text: str) -> list[str]:
-    """v1.11 12시간제 AM/PM — [AMPM_STRING_SHORT] 삭제, [AMPM_STATE] == 0 분기 + ampm_am/ampm_pm 리소스 템플릿 검증."""
+    """v1.11 12시간제 AM/PM — [AMPM_STRING_SHORT] 삭제, [AMPM_STATE] == 0 분기 +
+    v1.11 v2 확정 문법 `<Template>%s<Parameter expression="ampm_am"/></Template>` 검증.
+
+    기존 `<Template>ampm_am<Parameter expression="[AMPM_STATE]"/></Template>`(자리표시자 없는 리소스 + 인자 1개)는
+    Wear OS 5 실기기에서 "Error"로 출력됐다. 공식 문법은 자리표시자 `%s` 1개 ↔ Parameter 1개이고,
+    Parameter 식에 문자열 리소스 이름을 `@string/` 접두사 없이 그대로 쓰는 것이다(AOSP SimpleDigital 샘플).
+    """
     problems: list[str] = []
     if "AMPM_STRING_SHORT" in xml_text:
         problems.append("watchface.xml에 [AMPM_STRING_SHORT] 가 남아 있음 — [AMPM_STATE] 분기로 교체해야 함")
     if "[AMPM_STATE] == 0" not in xml_text:
         problems.append("watchface.xml에 [AMPM_STATE] == 0 분기가 없음")
+    if "@string/" in xml_text:
+        problems.append("watchface.xml에 @string/ 접두사가 있음 — WFF Template Parameter에는 리소스 이름만 쓴다")
     for res_name in ("ampm_am", "ampm_pm"):
-        if f"<Template>{res_name}" not in xml_text:
-            problems.append(f"watchface.xml이 {res_name} 문자열 리소스 템플릿을 쓰지 않음")
+        if f'<Parameter expression="{res_name}"' not in xml_text:
+            problems.append(f"watchface.xml이 {res_name} 문자열 리소스를 Parameter expression으로 쓰지 않음")
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError as exc:
         return problems + [f"watchface.xml 파싱 실패: {exc}"]
-    # AM/PM PartText의 Font Template과 Condition 식 검사
+    # AM/PM PartText의 Font Template과 Condition 식 검사 — `%s` + Parameter `ampm_am`/`ampm_pm`
     templates = []
     for el in root.iter("Template"):
-        if el.text and el.text.strip().startswith("ampm_"):
-            templates.append(el.text.strip())
-            params = [p.get("expression") for p in el.findall("Parameter")]
-            if not params:
-                problems.append(f"{el.text.strip()} Template에 Parameter가 없음 (WFF XSD 위반)")
+        text = (el.text or "").strip()
+        params = [p.get("expression") for p in el.findall("Parameter")]
+        if text in ("ampm_am", "ampm_pm") or any(p in ("ampm_am", "ampm_pm") for p in params):
+            if text != "%s":
+                problems.append(f"AM/PM Template {text!r} — v1.11 v2 문법은 '%s' + Parameter 리소스 이름이다")
+            if len(params) != 1 or params[0] not in ("ampm_am", "ampm_pm"):
+                problems.append(f"AM/PM Template Parameter {params} — 'ampm_am' 또는 'ampm_pm' 하나여야 함")
+            else:
+                templates.append(params[0])
     for want in ("ampm_am", "ampm_pm"):
         if want not in templates:
             problems.append(f"Template 목록에 {want} 없음: {templates}")

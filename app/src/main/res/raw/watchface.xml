@@ -569,94 +569,94 @@
         <Expression name="twelve_hour"><![CDATA[![IS_24_HOUR_MODE]]]></Expression>
       </Expressions>
       <Compare expression="ampm_am_on">
-        <PartText x="310" y="100" width="44" height="24" name="am_pm_am_sh_w">
+        <PartText x="302" y="115" width="44" height="24" name="am_pm_am_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_am" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="312" y="100" width="44" height="24" name="am_pm_am_sh_e">
+        <PartText x="304" y="115" width="44" height="24" name="am_pm_am_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_am" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="99" width="44" height="24" name="am_pm_am_sh_n">
+        <PartText x="303" y="114" width="44" height="24" name="am_pm_am_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_am" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="101" width="44" height="24" name="am_pm_am_sh_s">
+        <PartText x="303" y="116" width="44" height="24" name="am_pm_am_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_am" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="100" width="44" height="24" name="am_pm_am">
+        <PartText x="303" y="115" width="44" height="24" name="am_pm_am">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#ffffffff">
-              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_am" />
               </Template>
             </Font>
           </Text>
         </PartText>
       </Compare>
       <Compare expression="twelve_hour">
-        <PartText x="310" y="100" width="44" height="24" name="am_pm_pm_sh_w">
+        <PartText x="302" y="115" width="44" height="24" name="am_pm_pm_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_pm" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="312" y="100" width="44" height="24" name="am_pm_pm_sh_e">
+        <PartText x="304" y="115" width="44" height="24" name="am_pm_pm_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_pm" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="99" width="44" height="24" name="am_pm_pm_sh_n">
+        <PartText x="303" y="114" width="44" height="24" name="am_pm_pm_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_pm" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="101" width="44" height="24" name="am_pm_pm_sh_s">
+        <PartText x="303" y="116" width="44" height="24" name="am_pm_pm_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_pm" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="100" width="44" height="24" name="am_pm_pm">
+        <PartText x="303" y="115" width="44" height="24" name="am_pm_pm">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#ffffffff">
-              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              <Template>%s<Parameter expression="ampm_pm" />
               </Template>
             </Font>
           </Text>
@@ -669,7 +669,7 @@
         <Expression name="show_date_on"><![CDATA[[CONFIGURATION.show_date] == "TRUE"]]></Expression>
       </Expressions>
       <Compare expression="show_date_on">
-        <PartText x="104" y="133" width="240" height="34" name="date_sh_w">
+        <PartText x="104" y="139" width="240" height="34" name="date_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
             <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -680,7 +680,7 @@
             </Font>
           </Text>
         </PartText>
-        <PartText x="108" y="133" width="240" height="34" name="date_sh_e">
+        <PartText x="108" y="139" width="240" height="34" name="date_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
             <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -691,7 +691,7 @@
             </Font>
           </Text>
         </PartText>
-        <PartText x="106" y="131" width="240" height="34" name="date_sh_n">
+        <PartText x="106" y="137" width="240" height="34" name="date_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
             <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -702,7 +702,7 @@
             </Font>
           </Text>
         </PartText>
-        <PartText x="106" y="135" width="240" height="34" name="date_sh_s">
+        <PartText x="106" y="141" width="240" height="34" name="date_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
             <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -713,7 +713,7 @@
             </Font>
           </Text>
         </PartText>
-        <PartText x="106" y="133" width="240" height="34" name="date">
+        <PartText x="106" y="139" width="240" height="34" name="date">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
             <Font family="galmuri_11_bold" size="24" color="#ffffffff">
@@ -790,17 +790,17 @@
         </PartText>
       </Default>
     </Condition>
-    <!-- 11. 날짜 아래 중앙 심박수 행 (v1.9) — 하트 24×24 + 24px 숫자(200+는 12px, 4방향 ±2px #cc0b1020 그림자 4장), 뒤에 미니 다크 필 #990F172A/#66CBD5E1(187,170 80×30, 반지름 15, AOD 숨김). Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -34 -->
+    <!-- 11. 날짜 아래 중앙 심박수 행 (v1.9) — 하트 24×24 + 24px 숫자(200+는 12px, 4방향 ±2px #cc0b1020 그림자 4장), 뒤에 미니 다크 필 #990F172A/#66CBD5E1(187,178 80×30, 반지름 15, AOD 숨김). Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -42 -->
     <Condition>
       <Expressions>
         <Expression name="show_heart_rate_on"><![CDATA[[CONFIGURATION.show_heart_rate] == "TRUE"]]></Expression>
       </Expressions>
       <Compare expression="show_heart_rate_on">
         <Group name="heart_rate_row" x="0" y="0" width="450" height="450">
-          <Transform target="y" value="[CONFIGURATION.show_date] == &quot;TRUE&quot; ? 0 : -34" />
+          <Transform target="y" value="[CONFIGURATION.show_date] == &quot;TRUE&quot; ? 0 : -42" />
           <PartDraw x="0" y="0" width="450" height="450" name="hr_badge">
             <Variant mode="AMBIENT" target="alpha" value="0" />
-            <RoundRectangle x="187" y="170" width="80" height="30" cornerRadiusX="15" cornerRadiusY="15">
+            <RoundRectangle x="187" y="178" width="80" height="30" cornerRadiusX="15" cornerRadiusY="15">
               <Fill color="#990F172A" />
               <Stroke color="#66CBD5E1" thickness="1" />
             </RoundRectangle>
@@ -813,35 +813,35 @@
               <Expression name="hr_yellow"><![CDATA[[HEART_RATE] < 120]]></Expression>
             </Expressions>
             <Compare expression="hr_none">
-              <PartImage x="195" y="174" width="24" height="24" name="heart_gray">
+              <PartImage x="195" y="182" width="24" height="24" name="heart_gray">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Image resource="icon_heart_gray" />
               </PartImage>
-              <PartText x="219" y="171" width="44" height="30" name="heart_rate_gray_sh_w">
+              <PartText x="219" y="179" width="44" height="30" name="heart_rate_gray_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
-              <PartText x="223" y="171" width="44" height="30" name="heart_rate_gray_sh_e">
+              <PartText x="223" y="179" width="44" height="30" name="heart_rate_gray_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="169" width="44" height="30" name="heart_rate_gray_sh_n">
+              <PartText x="221" y="177" width="44" height="30" name="heart_rate_gray_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="173" width="44" height="30" name="heart_rate_gray_sh_s">
+              <PartText x="221" y="181" width="44" height="30" name="heart_rate_gray_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="171" width="44" height="30" name="heart_rate_gray">
+              <PartText x="221" y="179" width="44" height="30" name="heart_rate_gray">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#ffc7ced8">--</Font>
@@ -850,11 +850,11 @@
               </PartText>
             </Compare>
             <Compare expression="hr_blue">
-              <PartImage x="195" y="174" width="24" height="24" name="heart_blue">
+              <PartImage x="195" y="182" width="24" height="24" name="heart_blue">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Image resource="icon_heart_blue" />
               </PartImage>
-              <PartText x="219" y="171" width="44" height="30" name="heart_rate_blue_sh_w">
+              <PartText x="219" y="179" width="44" height="30" name="heart_rate_blue_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -863,7 +863,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="223" y="171" width="44" height="30" name="heart_rate_blue_sh_e">
+              <PartText x="223" y="179" width="44" height="30" name="heart_rate_blue_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -872,7 +872,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="169" width="44" height="30" name="heart_rate_blue_sh_n">
+              <PartText x="221" y="177" width="44" height="30" name="heart_rate_blue_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -881,7 +881,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="173" width="44" height="30" name="heart_rate_blue_sh_s">
+              <PartText x="221" y="181" width="44" height="30" name="heart_rate_blue_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -890,7 +890,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="171" width="44" height="30" name="heart_rate_blue">
+              <PartText x="221" y="179" width="44" height="30" name="heart_rate_blue">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#ffffffff">
@@ -904,11 +904,11 @@
               </PartText>
             </Compare>
             <Compare expression="hr_green">
-              <PartImage x="195" y="174" width="24" height="24" name="heart_green">
+              <PartImage x="195" y="182" width="24" height="24" name="heart_green">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Image resource="icon_heart_green" />
               </PartImage>
-              <PartText x="219" y="171" width="44" height="30" name="heart_rate_green_sh_w">
+              <PartText x="219" y="179" width="44" height="30" name="heart_rate_green_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -917,7 +917,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="223" y="171" width="44" height="30" name="heart_rate_green_sh_e">
+              <PartText x="223" y="179" width="44" height="30" name="heart_rate_green_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -926,7 +926,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="169" width="44" height="30" name="heart_rate_green_sh_n">
+              <PartText x="221" y="177" width="44" height="30" name="heart_rate_green_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -935,7 +935,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="173" width="44" height="30" name="heart_rate_green_sh_s">
+              <PartText x="221" y="181" width="44" height="30" name="heart_rate_green_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -944,7 +944,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="171" width="44" height="30" name="heart_rate_green">
+              <PartText x="221" y="179" width="44" height="30" name="heart_rate_green">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#ffffffff">
@@ -958,11 +958,11 @@
               </PartText>
             </Compare>
             <Compare expression="hr_yellow">
-              <PartImage x="195" y="174" width="24" height="24" name="heart_yellow">
+              <PartImage x="195" y="182" width="24" height="24" name="heart_yellow">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Image resource="icon_heart_yellow" />
               </PartImage>
-              <PartText x="219" y="171" width="44" height="30" name="heart_rate_yellow_sh_w">
+              <PartText x="219" y="179" width="44" height="30" name="heart_rate_yellow_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -971,7 +971,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="223" y="171" width="44" height="30" name="heart_rate_yellow_sh_e">
+              <PartText x="223" y="179" width="44" height="30" name="heart_rate_yellow_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -980,7 +980,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="169" width="44" height="30" name="heart_rate_yellow_sh_n">
+              <PartText x="221" y="177" width="44" height="30" name="heart_rate_yellow_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -989,7 +989,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="173" width="44" height="30" name="heart_rate_yellow_sh_s">
+              <PartText x="221" y="181" width="44" height="30" name="heart_rate_yellow_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -998,7 +998,7 @@
                   </Font>
                 </Text>
               </PartText>
-              <PartText x="221" y="171" width="44" height="30" name="heart_rate_yellow">
+              <PartText x="221" y="179" width="44" height="30" name="heart_rate_yellow">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
                   <Font family="galmuri_11_bold" size="24" color="#ffffffff">
@@ -1012,7 +1012,7 @@
               </PartText>
             </Compare>
             <Default>
-              <PartImage x="195" y="174" width="24" height="24" name="heart_red">
+              <PartImage x="195" y="182" width="24" height="24" name="heart_red">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Image resource="icon_heart_red" />
               </PartImage>
@@ -1021,7 +1021,7 @@
                   <Expression name="hr_over_200"><![CDATA[[HEART_RATE] >= 200]]></Expression>
                 </Expressions>
                 <Compare expression="hr_over_200">
-                  <PartText x="219" y="171" width="44" height="30" name="heart_rate_red_long_sh_w">
+                  <PartText x="219" y="179" width="44" height="30" name="heart_rate_red_long_sh_w">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1030,7 +1030,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="223" y="171" width="44" height="30" name="heart_rate_red_long_sh_e">
+                  <PartText x="223" y="179" width="44" height="30" name="heart_rate_red_long_sh_e">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1039,7 +1039,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="221" y="169" width="44" height="30" name="heart_rate_red_long_sh_n">
+                  <PartText x="221" y="177" width="44" height="30" name="heart_rate_red_long_sh_n">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1048,7 +1048,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="221" y="173" width="44" height="30" name="heart_rate_red_long_sh_s">
+                  <PartText x="221" y="181" width="44" height="30" name="heart_rate_red_long_sh_s">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1057,7 +1057,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="221" y="171" width="44" height="30" name="heart_rate_red_long">
+                  <PartText x="221" y="179" width="44" height="30" name="heart_rate_red_long">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="12" color="#ffffffff">
@@ -1071,7 +1071,7 @@
                   </PartText>
                 </Compare>
                 <Default>
-                  <PartText x="219" y="171" width="44" height="30" name="heart_rate_red_sh_w">
+                  <PartText x="219" y="179" width="44" height="30" name="heart_rate_red_sh_w">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1080,7 +1080,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="223" y="171" width="44" height="30" name="heart_rate_red_sh_e">
+                  <PartText x="223" y="179" width="44" height="30" name="heart_rate_red_sh_e">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1089,7 +1089,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="221" y="169" width="44" height="30" name="heart_rate_red_sh_n">
+                  <PartText x="221" y="177" width="44" height="30" name="heart_rate_red_sh_n">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1098,7 +1098,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="221" y="173" width="44" height="30" name="heart_rate_red_sh_s">
+                  <PartText x="221" y="181" width="44" height="30" name="heart_rate_red_sh_s">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1107,7 +1107,7 @@
                       </Font>
                     </Text>
                   </PartText>
-                  <PartText x="221" y="171" width="44" height="30" name="heart_rate_red">
+                  <PartText x="221" y="179" width="44" height="30" name="heart_rate_red">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
                       <Font family="galmuri_11_bold" size="24" color="#ffffffff">
