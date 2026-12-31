@@ -266,7 +266,7 @@ NOTIFY_BADGE_TEXT_SIZE = 12
 NOTIFY_BADGE_TEXT_LONG_EXPR = "[UNREAD_NOTIFICATION_COUNT] > 99"
 NOTIFY_BADGE_TEXT_LONG = "99+"
 COLOR_BADGE_OUTLINE = "#ff12161d"       # #12161D 외곽 2px
-COLOR_BADGE_FILL = "#ffe5484d"          # #E5484D 채움
+COLOR_NOTIFY_BADGE_FILL = "#ffe5484d"   # #E5484D 채움 (알림 빨간 배지 전용)
 COLOR_BADGE_HI = "#fff87171"            # #F87171 상단 1px 하이라이트
 COLOR_BADGE_SHADE = "#ff991b1b"         # #991B1B 하단 1px 음영
 COLOR_BADGE_TEXT = "#ffffffff"          # 흰 숫자
@@ -1181,7 +1181,7 @@ def build_notification_envelope(scene: ET.Element) -> None:
     rect = tag(badge, "RoundRectangle", x=53, y=NOTIFY_BADGE_Y + 1, width=12,
                height=NOTIFY_BADGE_H - 2,
                cornerRadiusX=NOTIFY_BADGE_RADIUS - 1, cornerRadiusY=NOTIFY_BADGE_RADIUS - 1)
-    tag(rect, "Fill", color=COLOR_BADGE_FILL)
+    tag(rect, "Fill", color=COLOR_NOTIFY_BADGE_FILL)
     tag(rect, "Stroke", color=COLOR_BADGE_OUTLINE, thickness=NOTIFY_BADGE_BORDER)
     tag(rect, "Transform", target="x", value=f"({bx} + 1)")
     tag(rect, "Transform", target="width", value=f"({w} - 2)")
