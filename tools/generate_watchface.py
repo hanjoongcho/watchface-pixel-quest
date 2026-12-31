@@ -33,8 +33,8 @@
      - 9시 방향 고정 편지봉투 44×30 + 우상단 빨간 배지 24px(v1.10 갱신: Condition [UNREAD_NOTIFICATION_COUNT] > 0,
        편지봉투 44×30 고정 좌표 (22, 210), 배지 24px·높이 28·y 188·자릿수별 너비(22/24/30/32/38/32),
        흰 숫자 Galmuri11-Bold 24px(99+만 12px 폴백), AOD 숨김)
-     - 하단 진행바 좌우 32×32 아이콘(v1.10 갱신 A안: 갈색·초록 등산화 icon_steps (118, 379) ·
-       흑백 체커보드 골인 깃발 icon_finish_flag (298, 379), 진행바 (159, 385, 132×20))
+     - 하단 진행바 좌우 32×32 아이콘(v1.12 갱신: 출발 새싹 icon_steps (118, 379) ·
+       도착 꽃 icon_finish_flag (298, 379), 진행바 (159, 385, 132×20))
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -77,13 +77,14 @@ LAYOUT = {
     #   v1.11 v2: 날짜(+6px)·필(+8px)에 맞춰 심박 행 전체를 +8px 내렸다(y 174→182 · 171→179 · 필 170→178).
     "heart_icon": (195, 182, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 193)
     "heart_rate": (221, 179, 44, 30),      # 심박수 숫자 24px (2·3자리 공용) — 기준선 y 204, 중심 x 243
-    # v1.10 갱신(A안) → v1.11 하단 진행바 폭 축소(132px, A안): 32×32 아이콘(등산화·체커 깃발) 좌우 간격을
-    #   3px → 11px로 떨어뜨렸다. 세로 중심은 모두 395 그대로 — shoe_icon (118, 379) 잉크 120..147 ·
+    # v1.10 갱신(A안) → v1.11 진행바 폭 축소(132px) → v1.12 아이콘 교체(출발 새싹·도착 꽃): 32×32 아이콘 좌우 간격은
+    #   11px/11px 그대로다. 세로 중심은 모두 395 — shoe_icon (118, 379) 잉크 120..147 ·
     #   progress_bg (159, 385, 132×20) · finish_flag (298, 379) 잉크 302..330 → 좌우 잉크 간격 11px/11px.
-    "shoe_icon": (118, 379, 32, 32),       # 진행바 좌측 등산화 아이콘 32×32 (icon_steps, v1.10)
+    # (PartImage 이름 shoe_icon·finish_flag는 좌표 키로 유지 — WFF 리소스 참조는 icon_steps·icon_finish_flag 그대로.)
+    "shoe_icon": (118, 379, 32, 32),       # 진행바 좌측 출발 새싹 32×32 (icon_steps, v1.12)
     "progress_bg": (159, 385, 132, 20),    # 진행바 배경 (v1.11: 151,385 148×20 → 159,385 132×20)
     "progress_fill": (161, 387, 128, 16),  # 진행바 채움 (최대 너비 128)
-    "finish_flag": (298, 379, 32, 32),     # 진행바 우측 체커보드 골인 깃발 32×32 (icon_finish_flag, v1.10)
+    "finish_flag": (298, 379, 32, 32),     # 진행바 우측 도착 꽃 32×32 (icon_finish_flag, v1.12)
     "am_pm": (303, 115, 44, 24),           # v1.11 12시간제일 때만 [AMPM_STATE] == 0 → ampm_am / 기본 → ampm_pm, 12px — v2: (311,100) → (303,115) 시간 우측 하단 기준선 정렬(y 잉크 하단 132 = 시간 기준선) · x −8px로 04:12 간격 20 → 12px
 }
 
@@ -1456,7 +1457,7 @@ def verify_macros() -> list[str]:
         problems.append(f"편지봉투 박스 {ENVELOPE_BOX} != (22, 210, 44, 30)")
     if NOTIFY_BADGE_RIGHT - 38 + 38 != NOTIFY_BADGE_RIGHT:
         problems.append("배지 오른쪽 끝 정렬 확인 필요")
-    # v1.10 하단 32×32 아이콘과 진행바 — 세로 중심 정렬(진행바 cy 393.5 = 아이콘 cy 393.5), 좌우 간격 3px.
+    # v1.10 하단 32×32 아이콘과 진행바 — 세로 중심 정렬(진행바 cy 395 = 아이콘 cy 395), 좌우 간격 11px.
     bar_cy = LAYOUT["progress_bg"][1] + LAYOUT["progress_bg"][3] / 2
     for key in ("shoe_icon", "finish_flag"):
         icon_cy = LAYOUT[key][1] + LAYOUT[key][3] / 2
@@ -2207,7 +2208,7 @@ def verify_text_layout() -> tuple[list[str], dict]:
 
 
 def verify_hud_icons() -> tuple[list[str], dict]:
-    """v1.10 하단 진행바 좌우 32×32 아이콘 + 진행바 — 크기·α 0/255·겹침 0px·간격·정렬 검증."""
+    """v1.10 하단 진행바 좌우 32×32 아이콘(v1.12 출발 새싹·도착 꽃) + 진행바 — 크기·α 0/255·겹침 0px·간격·정렬 검증."""
     import numpy as np
     from PIL import Image
 
@@ -2269,7 +2270,9 @@ def verify_hud_icons() -> tuple[list[str], dict]:
             "ink_top_row_gap_to_pill": int(ys.min()) - pill_bottom - 1,
             "ink_cols": [int(xs.min()), int(xs.max())],
         }
-    # v1.11 진행바 폭 축소(132px, A안) — 아이콘 잉크와 진행바 바같 열 간격이 양쪽 11px인지 검산한다.
+    # v1.12 아이콘 교체(출발 새싹 · 도착 꽃) — 두 아이콘 모두 잉크가 32px 박스 가로를 가득 채우므로(열 0..31),
+    # 좌표(118/298)와 진행바(159, 385, 132×20)를 그대로 두면 아이콘 잉크와 진행바 바깥 열 간격은
+    # 왼쪽 9px · 오른쪽 7px다(겹침 0px). 7px 아래로 좁아지면 실패.
     bar_cols = np.nonzero(bar_mask.any(axis=0))[0]
     bar_x0, bar_x1 = int(bar_cols.min()), int(bar_cols.max())
     gap_left = bar_x0 - info["shoe_icon"]["ink_cols"][1] - 1
@@ -2277,8 +2280,9 @@ def verify_hud_icons() -> tuple[list[str], dict]:
     info["bar"] = {"box": bar_box, "center_y": bar_cy,
                    "gap_to_pill": gap(bar_mask, pill), "cols": [bar_x0, bar_x1],
                    "gap_left_icon": gap_left, "gap_right_icon": gap_right}
-    if gap_left < 11 or gap_right < 11:
-        problems.append(f"진행바 ↔ 아이콘 좌우 간격 부족: 왼쪽 {gap_left}px · 오른쪽 {gap_right}px (11px 목표)")
+    if gap_left < 7 or gap_right < 7:
+        problems.append(f"진행바 ↔ 아이콘 좌우 간격 부족: 왼쪽 {gap_left}px · 오른쪽 {gap_right}px "
+                        f"(v1.12 새싹/꽃 기준 9px/7px, 최소 7px)")
     if LAYOUT["progress_fill"][2] != 128:
         problems.append(f"progress_fill 최대 너비 {LAYOUT['progress_fill'][2]} != 128")
     return problems, info

@@ -79,7 +79,7 @@ ASSETS: list[dict] = [
     A("icon_thermometer_hot.png", (16, 24), "sprite", "날씨"),    # ≥ 30°  #F87171
     # 목표 달성 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     *(A(f"confetti_{i}.png", (112, 88), "sprite", "폭죽") for i in range(6)),
-    # HUD 아이콘 (v1.10: 진행바 좌우 32×32 — 갈색·초록 가죽 등산화 · 흑백 체커보드 골인 깃발)
+    # HUD 아이콘 (v1.12: 진행바 좌우 32×32 — 출발 새싹 · 도착 꽃)
     A("icon_steps.png", (32, 32), "sprite", "HUD"),
     A("icon_heart_gray.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_blue.png", (24, 24), "sprite", "HUD"),
@@ -111,8 +111,8 @@ DOT2_MAX_COLORS: dict[str, int] = {
     "character_idle.png": 16,
     **{f"icon_map_{key}.png": 32 for key in ("forest", "beach", "snow", "desert", "space", "blossom")},
     "aod_character.png": 1,
-    "icon_steps.png": 10,          # v1.10 등산화 (16×16 논리 × 2px + #12161D 외곽선)
-    "icon_finish_flag.png": 4,     # v1.10 체커보드 골인 깃발 (16×16 논리 × 2px + #12161D 외곽선)
+    "icon_steps.png": 10,          # v1.12 출발 새싹 (16×16 논리 × 2px + #12161D 외곽선, 불투명 9색 · 상한 10)
+    "icon_finish_flag.png": 16,    # v1.12 도착 꽃 (16×16 논리 × 2px + #12161D 외곽선, 불투명 15색 · 상한 16)
 }
 
 # v1.10 알림 편지봉투 — 2px 도트 22×15 · AA 0%(알파 0/255) 허용 색 6종
