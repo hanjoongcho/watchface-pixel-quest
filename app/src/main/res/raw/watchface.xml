@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.10).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.11).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
   도구의 레이아웃 상수(SPEC §3 v1.10)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
@@ -565,50 +565,98 @@
     </Condition>
     <Condition>
       <Expressions>
+        <Expression name="ampm_am_on"><![CDATA[![IS_24_HOUR_MODE] && [AMPM_STATE] == 0]]></Expression>
         <Expression name="twelve_hour"><![CDATA[![IS_24_HOUR_MODE]]]></Expression>
       </Expressions>
-      <Compare expression="twelve_hour">
-        <PartText x="310" y="100" width="44" height="24" name="am_pm_sh_w">
+      <Compare expression="ampm_am_on">
+        <PartText x="310" y="100" width="44" height="24" name="am_pm_am_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="312" y="100" width="44" height="24" name="am_pm_sh_e">
+        <PartText x="312" y="100" width="44" height="24" name="am_pm_am_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="99" width="44" height="24" name="am_pm_sh_n">
+        <PartText x="311" y="99" width="44" height="24" name="am_pm_am_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="101" width="44" height="24" name="am_pm_sh_s">
+        <PartText x="311" y="101" width="44" height="24" name="am_pm_am_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
               </Template>
             </Font>
           </Text>
         </PartText>
-        <PartText x="311" y="100" width="44" height="24" name="am_pm">
+        <PartText x="311" y="100" width="44" height="24" name="am_pm_am">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
             <Font family="galmuri_11_bold" size="12" color="#ffffffff">
-              <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
+              <Template>ampm_am<Parameter expression="[AMPM_STATE]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Compare>
+      <Compare expression="twelve_hour">
+        <PartText x="310" y="100" width="44" height="24" name="am_pm_pm_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
+              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="312" y="100" width="44" height="24" name="am_pm_pm_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
+              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="311" y="99" width="44" height="24" name="am_pm_pm_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
+              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="311" y="101" width="44" height="24" name="am_pm_pm_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
+              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="311" y="100" width="44" height="24" name="am_pm_pm">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="START">
+            <Font family="galmuri_11_bold" size="12" color="#ffffffff">
+              <Template>ampm_pm<Parameter expression="[AMPM_STATE]" />
               </Template>
             </Font>
           </Text>
@@ -1081,15 +1129,15 @@
     <!-- 12. 진행바 — 좌측 신발 아이콘 + 녹색 채움 + 우측 흰 깃발 아이콘 (v1.10: 인터랙티브 진행률 필·텍스트 삭제 — 진행률은 걸음수 한 줄에 통합, AOD 전용 50%만 남김) -->
     <PartDraw x="0" y="0" width="450" height="450" name="progress_background">
       <Variant mode="AMBIENT" target="alpha" value="0" />
-      <RoundRectangle x="151" y="385" width="148" height="20" cornerRadiusX="10" cornerRadiusY="10">
+      <RoundRectangle x="159" y="385" width="132" height="20" cornerRadiusX="10" cornerRadiusY="10">
         <Fill color="#ff1f2937" />
         <Stroke color="#ff000000" thickness="2" />
       </RoundRectangle>
     </PartDraw>
     <PartDraw x="0" y="0" width="450" height="450" name="progress_fill">
       <Variant mode="AMBIENT" target="alpha" value="0" />
-      <RoundRectangle x="153" y="387" width="144" height="16" cornerRadiusX="8" cornerRadiusY="8">
-        <Transform target="width" value="144 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100)) / 100">
+      <RoundRectangle x="161" y="387" width="128" height="16" cornerRadiusX="8" cornerRadiusY="8">
+        <Transform target="width" value="128 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100)) / 100">
           <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
         </Transform>
         <Fill color="#ff22c55e" />
@@ -1115,7 +1163,7 @@
         <Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
       </ScreenReader>
     </PartText>
-    <!-- 13. 상단 <Arc> 배터리 게이지 (v1.9 B안) — 중심 225,225 ±33°, 테두리 R204·14px #960b1020 / 트랙 R203.5·9px #58cbd5e1 / 채움 3단계(#F87171≤20 · #FACC15 21~50 · #4ADE80 51~100), % 24px(흰색, ≤20%만 #FF9E9E · 100%는 12px 폴백) + 미니 다크 필 80,69 62×32 r11, AOD 숨김 -->
+    <!-- 13. 상단 <Arc> 배터리 게이지 (v1.11 B안) — 중심 225,225 ±33°, 테두리 R204·14px #960b1020 / 트랙 R203.5·9px #58cbd5e1 / 채움 3단계(#F87171≤20 · #FACC15 21~50 · #4ADE80 51~100), % 24px 0~100% 고정(흰색, ≤20%만 #FF9E9E) + 미니 다크 필 76,71 74×32 r11, AOD 숨김 -->
     <PartDraw x="0" y="0" width="450" height="450" name="battery_arc_base">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Arc centerX="225.0" centerY="225.0" width="408" height="408" startAngle="-33" endAngle="33">
@@ -1127,7 +1175,7 @@
     </PartDraw>
     <PartDraw x="0" y="0" width="450" height="450" name="battery_pct_pill">
       <Variant mode="AMBIENT" target="alpha" value="0" />
-      <RoundRectangle x="80" y="69" width="62" height="32" cornerRadiusX="11" cornerRadiusY="11">
+      <RoundRectangle x="76" y="71" width="74" height="32" cornerRadiusX="11" cornerRadiusY="11">
         <Fill color="#990F172A" />
         <Stroke color="#66CBD5E1" thickness="1" />
       </RoundRectangle>
@@ -1147,111 +1195,54 @@
             <Stroke color="#fff87171" thickness="9" cap="ROUND" />
           </Arc>
         </PartDraw>
-        <Condition>
-          <Expressions>
-            <Expression name="battery_full"><![CDATA[[BATTERY_PERCENT] >= 100]]></Expression>
-          </Expressions>
-          <Compare expression="battery_full">
-            <PartText x="80" y="70" width="62" height="32" name="battery_pct_low_full_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="82" y="70" width="62" height="32" name="battery_pct_low_full_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="69" width="62" height="32" name="battery_pct_low_full_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="71" width="62" height="32" name="battery_pct_low_full_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="70" width="62" height="32" name="battery_pct_low_full">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#ffff9e9e">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_battery">
-                <Parameter expression="[BATTERY_PERCENT]" />
-              </ScreenReader>
-            </PartText>
-          </Compare>
-          <Default>
-            <PartText x="80" y="70" width="62" height="32" name="battery_pct_low_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="82" y="70" width="62" height="32" name="battery_pct_low_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="69" width="62" height="32" name="battery_pct_low_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="71" width="62" height="32" name="battery_pct_low_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="70" width="62" height="32" name="battery_pct_low">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#ffff9e9e">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_battery">
-                <Parameter expression="[BATTERY_PERCENT]" />
-              </ScreenReader>
-            </PartText>
-          </Default>
-        </Condition>
+        <PartText x="76" y="72" width="74" height="32" name="battery_pct_low_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="78" y="72" width="74" height="32" name="battery_pct_low_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="71" width="74" height="32" name="battery_pct_low_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="73" width="74" height="32" name="battery_pct_low_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="72" width="74" height="32" name="battery_pct_low">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#ffff9e9e">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+          <ScreenReader stringId="sr_battery">
+            <Parameter expression="[BATTERY_PERCENT]" />
+          </ScreenReader>
+        </PartText>
       </Compare>
       <Compare expression="battery_mid">
         <PartDraw x="0" y="0" width="450" height="450" name="battery_arc_fill_mid">
@@ -1263,111 +1254,54 @@
             <Stroke color="#fffacc15" thickness="9" cap="ROUND" />
           </Arc>
         </PartDraw>
-        <Condition>
-          <Expressions>
-            <Expression name="battery_full"><![CDATA[[BATTERY_PERCENT] >= 100]]></Expression>
-          </Expressions>
-          <Compare expression="battery_full">
-            <PartText x="80" y="70" width="62" height="32" name="battery_pct_mid_full_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="82" y="70" width="62" height="32" name="battery_pct_mid_full_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="69" width="62" height="32" name="battery_pct_mid_full_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="71" width="62" height="32" name="battery_pct_mid_full_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="70" width="62" height="32" name="battery_pct_mid_full">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#ffffffff">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_battery">
-                <Parameter expression="[BATTERY_PERCENT]" />
-              </ScreenReader>
-            </PartText>
-          </Compare>
-          <Default>
-            <PartText x="80" y="70" width="62" height="32" name="battery_pct_mid_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="82" y="70" width="62" height="32" name="battery_pct_mid_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="69" width="62" height="32" name="battery_pct_mid_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="71" width="62" height="32" name="battery_pct_mid_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="70" width="62" height="32" name="battery_pct_mid">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#ffffffff">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_battery">
-                <Parameter expression="[BATTERY_PERCENT]" />
-              </ScreenReader>
-            </PartText>
-          </Default>
-        </Condition>
+        <PartText x="76" y="72" width="74" height="32" name="battery_pct_mid_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="78" y="72" width="74" height="32" name="battery_pct_mid_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="71" width="74" height="32" name="battery_pct_mid_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="73" width="74" height="32" name="battery_pct_mid_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="72" width="74" height="32" name="battery_pct_mid">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#ffffffff">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+          <ScreenReader stringId="sr_battery">
+            <Parameter expression="[BATTERY_PERCENT]" />
+          </ScreenReader>
+        </PartText>
       </Compare>
       <Default>
         <PartDraw x="0" y="0" width="450" height="450" name="battery_arc_fill_high">
@@ -1379,114 +1313,57 @@
             <Stroke color="#ff4ade80" thickness="9" cap="ROUND" />
           </Arc>
         </PartDraw>
-        <Condition>
-          <Expressions>
-            <Expression name="battery_full"><![CDATA[[BATTERY_PERCENT] >= 100]]></Expression>
-          </Expressions>
-          <Compare expression="battery_full">
-            <PartText x="80" y="70" width="62" height="32" name="battery_pct_high_full_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="82" y="70" width="62" height="32" name="battery_pct_high_full_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="69" width="62" height="32" name="battery_pct_high_full_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="71" width="62" height="32" name="battery_pct_high_full_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="70" width="62" height="32" name="battery_pct_high_full">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#ffffffff">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_battery">
-                <Parameter expression="[BATTERY_PERCENT]" />
-              </ScreenReader>
-            </PartText>
-          </Compare>
-          <Default>
-            <PartText x="80" y="70" width="62" height="32" name="battery_pct_high_sh_w">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="82" y="70" width="62" height="32" name="battery_pct_high_sh_e">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="69" width="62" height="32" name="battery_pct_high_sh_n">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="71" width="62" height="32" name="battery_pct_high_sh_s">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-            </PartText>
-            <PartText x="81" y="70" width="62" height="32" name="battery_pct_high">
-              <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="24" color="#ffffffff">
-                  <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
-                  </Template>
-                </Font>
-              </Text>
-              <ScreenReader stringId="sr_battery">
-                <Parameter expression="[BATTERY_PERCENT]" />
-              </ScreenReader>
-            </PartText>
-          </Default>
-        </Condition>
+        <PartText x="76" y="72" width="74" height="32" name="battery_pct_high_sh_w">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="78" y="72" width="74" height="32" name="battery_pct_high_sh_e">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="71" width="74" height="32" name="battery_pct_high_sh_n">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="73" width="74" height="32" name="battery_pct_high_sh_s">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="77" y="72" width="74" height="32" name="battery_pct_high">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Text align="CENTER">
+            <Font family="galmuri_11_bold" size="24" color="#ffffffff">
+              <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
+              </Template>
+            </Font>
+          </Text>
+          <ScreenReader stringId="sr_battery">
+            <Parameter expression="[BATTERY_PERCENT]" />
+          </ScreenReader>
+        </PartText>
       </Default>
     </Condition>
-    <!-- 15. 날씨·온도 (v1.10 추가 B안 — 날씨·온도계 분리) — Condition [WEATHER.IS_AVAILABLE], 분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 + 2px #12161D 외곽선 · [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]), 미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1) 안 4색 도트 온도계 14×20 (311, 75) + 온도 24px/12px 4방향 ±1px 그림자 (326, 72, 46×28), AOD 숨김 -->
+    <!-- 15. 날씨·온도 (v1.10 추가 B안 — 날씨·온도계 분리) — Condition [WEATHER.IS_AVAILABLE], 분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 + 2px #12161D 외곽선 · [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]), 미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1) 안 v1.11 슬림 도트 온도계 16×24 (309, 73, 1px 도트 · 구간별 수은 기둥 높이) + 온도 24px/12px 4방향 ±1px 그림자 (327, 72, 46×28), AOD 숨김 -->
     <Condition>
       <Expressions>
         <Expression name="weather_available"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
@@ -1598,25 +1475,25 @@
             <Expression name="weather_thermo_warm"><![CDATA[round([WEATHER.TEMPERATURE]) >= 20 && round([WEATHER.TEMPERATURE]) <= 29]]></Expression>
           </Expressions>
           <Compare expression="weather_thermo_cold">
-            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_cold">
+            <PartImage x="309" y="73" width="16" height="24" name="weather_thermo_cold">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_thermometer_cold" />
             </PartImage>
           </Compare>
           <Compare expression="weather_thermo_mild">
-            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_mild">
+            <PartImage x="309" y="73" width="16" height="24" name="weather_thermo_mild">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_thermometer_mild" />
             </PartImage>
           </Compare>
           <Compare expression="weather_thermo_warm">
-            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_warm">
+            <PartImage x="309" y="73" width="16" height="24" name="weather_thermo_warm">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_thermometer_warm" />
             </PartImage>
           </Compare>
           <Default>
-            <PartImage x="311" y="75" width="14" height="20" name="weather_thermo_hot">
+            <PartImage x="309" y="73" width="16" height="24" name="weather_thermo_hot">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Image resource="icon_thermometer_hot" />
             </PartImage>
@@ -1627,7 +1504,7 @@
             <Expression name="weather_temp_long"><![CDATA[round([WEATHER.TEMPERATURE]) <= -10 || round([WEATHER.TEMPERATURE]) >= 100]]></Expression>
           </Expressions>
           <Compare expression="weather_temp_long">
-            <PartText x="325" y="72" width="46" height="28" name="weather_temp_long_sh_w">
+            <PartText x="326" y="72" width="46" height="28" name="weather_temp_long_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1636,7 +1513,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="327" y="72" width="46" height="28" name="weather_temp_long_sh_e">
+            <PartText x="328" y="72" width="46" height="28" name="weather_temp_long_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1645,7 +1522,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="326" y="71" width="46" height="28" name="weather_temp_long_sh_n">
+            <PartText x="327" y="71" width="46" height="28" name="weather_temp_long_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1654,7 +1531,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="326" y="73" width="46" height="28" name="weather_temp_long_sh_s">
+            <PartText x="327" y="73" width="46" height="28" name="weather_temp_long_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
@@ -1663,7 +1540,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="326" y="72" width="46" height="28" name="weather_temp_long">
+            <PartText x="327" y="72" width="46" height="28" name="weather_temp_long">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#ffffffff">
@@ -1678,7 +1555,7 @@
             </PartText>
           </Compare>
           <Default>
-            <PartText x="325" y="72" width="46" height="28" name="weather_temp_sh_w">
+            <PartText x="326" y="72" width="46" height="28" name="weather_temp_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1687,7 +1564,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="327" y="72" width="46" height="28" name="weather_temp_sh_e">
+            <PartText x="328" y="72" width="46" height="28" name="weather_temp_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1696,7 +1573,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="326" y="71" width="46" height="28" name="weather_temp_sh_n">
+            <PartText x="327" y="71" width="46" height="28" name="weather_temp_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1705,7 +1582,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="326" y="73" width="46" height="28" name="weather_temp_sh_s">
+            <PartText x="327" y="73" width="46" height="28" name="weather_temp_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
@@ -1714,7 +1591,7 @@
                 </Font>
               </Text>
             </PartText>
-            <PartText x="326" y="72" width="46" height="28" name="weather_temp">
+            <PartText x="327" y="72" width="46" height="28" name="weather_temp">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="24" color="#ffffffff">

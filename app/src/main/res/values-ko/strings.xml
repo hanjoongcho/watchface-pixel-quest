@@ -2,7 +2,7 @@
 <!--
   Pixel Quest 워치페이스 리소스 (한국어).
   watchface.xml의 displayName · screenReaderText · ScreenReader stringId가 가리키는 이름들이다.
-  (SPEC v1.8 §10·§15)
+  (SPEC v1.11 §10·§15)
 -->
 <resources>
     <string name="watch_face_name">Pixel Quest</string>
@@ -38,6 +38,11 @@
     <!-- 날짜 표기 형식 — 한국어 기기에서 선택된다. 예: `12월 23일 (수)`
          인자: %1$s=[MONTH_S](=12월), %2$d=[DAY], %3$s=[DAY_OF_WEEK_S](=수) -->
     <string name="date_format">%1$s %2$d일 (%3$s)</string>
+
+    <!-- 12시간제 오전/오후 — watchface.xml이 [AMPM_STATE] == 0(오전)이면 ampm_am, 아니면 ampm_pm
+         리소스 템플릿을 부른다(date_format과 같은 방식). -->
+    <string name="ampm_am">오전</string>
+    <string name="ampm_pm">오후</string>
 
     <!-- 화면 읽기(TalkBack) 설명 -->
     <string name="sr_time">시간 %1$s:%2$s</string>

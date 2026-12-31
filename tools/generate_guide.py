@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.10 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.11 §3)
 
     python3 tools/generate_guide.py
 
 design/guides/guide_450x450.png 를 만든다. 레이아웃 좌표는 tools/generate_watchface.py 의
 LAYOUT · EXTRA_BOXES · WAYPOINTS 를 그대로 가져오므로, 가이드와 watchface.xml 은
-항상 같은 v1.10 좌표를 쓴다.
+항상 같은 v1.11 좌표를 쓴다.
 
 그리는 내용:
   · 원형 베젤 r=225(흰 원), 안전 여유 10px 선 r=215(노란 원)
   · 하늘 4밴드 경계(70/60/55/55)와 격자 50px
-  · HUD·진행바 박스와 배지 필(§3 v1.10), 날짜 아래 중앙 심박수 행(날짜 ON/OFF 두 자리),
-    상단 <Arc> 배터리 게이지·% 미니 필, 상단 우측 날씨·온도 미니 필(v1.10 추가 B안 — 4색 도트 온도계 14×20 +
+  · HUD·진행바 박스와 배지 필(§3 v1.11), 날짜 아래 중앙 심박수 행(날짜 ON/OFF 두 자리),
+    상단 <Arc> 배터리 게이지·% 미니 필(74×32 — 100%까지 24px), 상단 우측 날씨·온도 미니 필(v1.11 슬림 도트 온도계 16×24 +
     온도 24px), 12시 아크·시간 사이 36×36 분리 날씨 아이콘, 9시 알림 편지봉투·배지
   · 체크포인트 깃발 3개·도착지, 캐릭터 경로와 50% 캐릭터 (v1.8: 해·달 천체·50% 별·75% 불빛 제거)
   · v1.10: 6시 Now Bar(y > 402) 비음 — 진행률 필·텍스트 삭제(걸음수 한 줄로 통합), AOD 전용 진행률만 남김
@@ -171,10 +171,10 @@ def build_guide() -> Image.Image:
     outline_box(gw.LAYOUT["heart_rate"], HUD_COLORS["heart_rate"], "HR 221,171 44×30",
                 label_pos=(248, 156))
     outline_box(gw.LAYOUT["shoe_icon"], HUD_COLORS["shoe_icon"], "118,379 32×32", label_pos=(100, 412))
-    outline_box(gw.LAYOUT["progress_bg"], HUD_COLORS["progress_bg"], "BAR 151,385 148×20",
+    outline_box(gw.LAYOUT["progress_bg"], HUD_COLORS["progress_bg"], "BAR 159,385 132×20",
                 label_pos=(214, 374))
     outline_box(gw.LAYOUT["progress_fill"], HUD_COLORS["progress_fill"],
-                "fill 153,387 max 144×16", label_pos=(155, 389))
+                "fill 161,387 max 128×16", label_pos=(162, 389))
     outline_box(gw.LAYOUT["finish_flag"], HUD_COLORS["finish_flag"], "298,379 32×32", label_pos=(292, 412))
     # v1.10 AOD 전용 진행률 (인터랙티브 숨김) — 6시 Now Bar(y > 402)는 인터랙티브에서 빈다
     outline_box(gw.AOD_PCT_BOX, "#8A93A6", "AOD-only 50% (interactive α=0)", label_pos=(188, 438))
@@ -190,7 +190,7 @@ def build_guide() -> Image.Image:
               fill=(255, 255, 255, 240))
     bx_, by_, bw_, bh_ = gw.EXTRA_BOXES["battery_pct_pill"]
     outline_box(gw.EXTRA_BOXES["battery_pct_pill"], "#FFFFFF",
-                f"BAT % {gw.BATTERY_PCT_SIZE}px {bx_},{by_} {bw_}×{bh_} r{gw.BATTERY_PCT_PILL_RADIUS} (100% 12px)")
+                f"BAT % {gw.BATTERY_PCT_SIZE}px {bx_},{by_} {bw_}×{bh_} r{gw.BATTERY_PCT_PILL_RADIUS} (0~100% 24px)")
     tx2, ty2, tw2, th2 = gw.BATTERY_PCT_BOX
     outline_box(gw.BATTERY_PCT_BOX, "#94A3B8", f"bat text {tx2},{ty2} {tw2}×{th2}")
 
@@ -219,7 +219,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.10 · 450×450 · Galmuri11-Bold", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.11 · 450×450 · Galmuri11-Bold", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)

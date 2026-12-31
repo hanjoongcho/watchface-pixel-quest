@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.10 §12)
+"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.11 §12)
 
     python3 tools/check_assets.py            # 검사 + 리포트 (미제작 에셋은 경고)
     python3 tools/check_assets.py --strict   # 미제작 에셋도 오류로 처리 (배포 전용)
@@ -21,7 +21,9 @@
      맵 아이콘 6종(≤32색)·AOD 실루엣(1색)은 **2px 도트**(2×2 블록 정렬·알파 0/255)다(안티앨리어싱 0).
   7. 알림 편지봉투(v1.10): 38×26, 2px 도트 블록 정렬, 알파 0/255(AA 0%), 색은 #FFFFFF·#DCE3EC·#B6C2D1·#E5484D·#B91C1C·#12161D 6색만.
   8. 날씨 아이콘 10종(v1.10 추가): 36×36, 16×16 논리 × 2px 도트 + 1 논리 셀(2px) #12161D 외곽선, 알파 0/255(AA 0%),
-     기존 날씨 팔레트만. 온도계 4종(v1.10 추가): 14×20, 7×10 논리 × 2px 도트, #12161D 외곽선 + 수은주 색이 구간별로 맞다.
+     기존 날씨 팔레트만. 슬림 도트 온도계 4종(v1.11): 16×24, 1px 도트, α 0/255(AA 0%), #12161D 외곽선 + 밝은 유리
+     #F1F5F9 + 연회색 음영 #CBD5E1 + 하이라이트 #FFFFFF + 그 구간의 수은주 색 1색만. 수은 기둥 높이가
+     cold < mild < warm < hot 순으로 단계적으로 높아진다(콜드가 가장 낮게).
 
 1단계 스캐폴드에서는 아직 그리지 않은 에셋이 많으므로, 없는 파일은 "미제작(pending)"
 경고로 묶어 리포트하고 종료 코드는 0이다. 크기·투명 규칙을 어긴 기존 파일은 오류(exit 1).
@@ -70,11 +72,11 @@ ASSETS: list[dict] = [
     *(A(f"weather_{key}.png", (36, 36), "sprite", "날씨")
       for key in ("sunny", "clear_night", "partly_day", "partly_night", "cloudy",
                   "fog", "rain", "snow", "thunderstorm", "windy")),
-    # v1.10 추가(B안) 4색 도트 온도계 14×20 (7×10 논리 × 2px) — round([WEATHER.TEMPERATURE]) 4구간
-    A("icon_thermometer_cold.png", (14, 20), "sprite", "날씨"),   # ≤ 0°   #38BDF8
-    A("icon_thermometer_mild.png", (14, 20), "sprite", "날씨"),   # 1–19°  #4ADE80
-    A("icon_thermometer_warm.png", (14, 20), "sprite", "날씨"),   # 20–29° #FACC15
-    A("icon_thermometer_hot.png", (14, 20), "sprite", "날씨"),    # ≥ 30°  #F87171
+    # v1.11 슬림 도트 온도계 4종 16×24 (1px 도트) — round([WEATHER.TEMPERATURE]) 4구간
+    A("icon_thermometer_cold.png", (16, 24), "sprite", "날씨"),   # ≤ 0°   #38BDF8
+    A("icon_thermometer_mild.png", (16, 24), "sprite", "날씨"),   # 1–19°  #4ADE80
+    A("icon_thermometer_warm.png", (16, 24), "sprite", "날씨"),   # 20–29° #FACC15
+    A("icon_thermometer_hot.png", (16, 24), "sprite", "날씨"),    # ≥ 30°  #F87171
     # 목표 달성 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     *(A(f"confetti_{i}.png", (112, 88), "sprite", "폭죽") for i in range(6)),
     # HUD 아이콘 (v1.10: 진행바 좌우 32×32 — 갈색·초록 가죽 등산화 · 흑백 체커보드 골인 깃발)
@@ -131,14 +133,16 @@ WEATHER_COLORS = {
     (18, 22, 29),                                                       # #12161D 외곽선
 }
 
-# v1.10 추가(B안) 4색 도트 온도계 14×20 (7×10 논리 × 2px) — 유리 #F1F5F9 · 외곽 #12161D · 수은주 4색
-THERMO_GLASS_COLORS = {(241, 245, 249), (18, 22, 29)}
+# v1.11 슬림 도트 온도계 16×24 (1px 도트 · α 0/255 · AA 0) — 외곽 #12161D · 유리 #F1F5F9 · 음영 #CBD5E1 · 하이라이트 #FFFFFF + 수은주 4색
+THERMO_GLASS_COLORS = {(241, 245, 249), (203, 213, 225), (255, 255, 255), (18, 22, 29)}
 THERMO_MERCURY = {
     "icon_thermometer_cold.png": (56, 189, 248),    # ≤ 0°   #38BDF8
     "icon_thermometer_mild.png": (74, 222, 128),    # 1–19°  #4ADE80
     "icon_thermometer_warm.png": (250, 204, 21),    # 20–29° #FACC15
     "icon_thermometer_hot.png": (248, 113, 113),    # ≥ 30°  #F87171
 }
+# 수은 기둥 꼭대기 — 구간별로 단계적으로 높아진다: cold(가장 낮게) < mild < warm < hot
+THERMO_TIER_ORDER = ["cold", "mild", "warm", "hot"]
 
 
 def check_dot(image, block: int, max_colors: int) -> list[str]:
@@ -199,18 +203,40 @@ def check_weather(image) -> list[str]:
 
 
 def check_thermometer(image, mercury) -> list[str]:
-    """v1.10 4색 도트 온도계 — 2px 도트 · AA 0% · 유리/외곽 2색 + 그 구간의 수은주 1색만."""
-    problems = _dot_block_problems(image, 2)
+    """v1.11 슬림 도트 온도계 16×24 — 1px 도트 · AA 0% · 외곽/유리/음영/하이라이트 + 그 구간의 수은주 1색만."""
+    import numpy as np
+
+    problems: list[str] = []
+    a = np.array(image.convert("RGBA"))
+    alpha_levels = set(np.unique(a[..., 3]).tolist())
+    if not alpha_levels <= {0, 255}:
+        problems.append(f"알파가 0/255가 아님(AA 발생): {sorted(alpha_levels)[:6]}")
+    if image.size != (16, 24):
+        problems.append(f"크기 {image.size[0]}×{image.size[1]} != 16×24")
     colors = _palette(image)
     extra = colors - THERMO_GLASS_COLORS - {mercury}
     if extra:
         problems.append(f"허용하지 않은 색: {sorted(extra)}")
+    for needed, label in (((18, 22, 29), "외곽선 #12161D"), ((241, 245, 249), "유리 #F1F5F9"),
+                          ((203, 213, 225), "음영 #CBD5E1"), ((255, 255, 255), "하이라이트 #FFFFFF")):
+        if needed not in colors:
+            problems.append(f"{label} 없음")
     if mercury not in colors:
         problems.append(f"구간 수은주 색 {mercury} 없음")
     other = set(THERMO_MERCURY.values()) - {mercury}
     if colors & other:
         problems.append(f"다른 구간 수은주 색이 섞임: {sorted(colors & other)}")
     return problems
+
+
+def thermo_column_top(image, mercury) -> int:
+    """관 부분(행 0..13)에서 수은주 색이 처음 나타나는 행 — 작을수록 수은 기둥이 높다."""
+    import numpy as np
+
+    a = np.array(image.convert("RGBA"))
+    hit = (a[..., 0] == mercury[0]) & (a[..., 1] == mercury[1]) & (a[..., 2] == mercury[2]) & (a[..., 3] > 0)
+    rows = np.nonzero(hit.any(axis=1))[0]
+    return int(rows.min()) if len(rows) else 999
 
 
 def check_envelope(image) -> list[str]:
@@ -325,6 +351,7 @@ def main() -> int:
 
     errors: list[str] = []
     pending: list[str] = []
+    thermo_columns: dict[str, int] = {}
     ok_count = 0
     checked_names = {spec["name"] for spec in ASSETS}
 
@@ -355,6 +382,9 @@ def main() -> int:
             rule_problems = rule_problems + check_weather(image)
         if spec["name"] in THERMO_MERCURY:
             rule_problems = rule_problems + check_thermometer(image, THERMO_MERCURY[spec["name"]])
+        if spec["name"] in THERMO_MERCURY:
+            thermo_columns[spec["name"].split("_")[2].split(".")[0]] = thermo_column_top(
+                image, THERMO_MERCURY[spec["name"]])
         if rule_problems:
             errors.extend(f"{spec['name']}: {problem} (규칙 {spec['rule']})" for problem in rule_problems)
             continue
@@ -369,6 +399,17 @@ def main() -> int:
             ok_count += 1
         else:
             pending.append(f"[{font['group']}] res/font/{font['name']}")
+
+    # 2-1) 수은 기둥 높이 — cold < mild < warm < hot 순으로 단계적으로 높아져야 한다 (꼭대기 행이 작을수록 높다)
+    if len(thermo_columns) == len(THERMO_TIER_ORDER):
+        tops = [thermo_columns[tier] for tier in THERMO_TIER_ORDER]
+        print("온도계 수은 기둥 꼭대기 행:", ", ".join(
+            f"{tier} {thermo_columns[tier]}" for tier in THERMO_TIER_ORDER))
+        if not all(a > b for a, b in zip(tops, tops[1:])):
+            errors.append(f"온도계 수은 기둥 높이 단계 실패: {dict(zip(THERMO_TIER_ORDER, tops))} "
+                          f"(cold < mild < warm < hot 순으로 높아야 함)")
+    else:
+        errors.append(f"온도계 4종 중 일부가 없어 수은 기둥 높이를 검사할 수 없음: {sorted(thermo_columns)}")
 
     # 3) 체크리스트에 없는 PNG 파일 (파일명 규칙 포함)
     if args.dir.exists():
