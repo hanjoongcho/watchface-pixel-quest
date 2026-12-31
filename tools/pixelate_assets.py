@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Pixel Quest 도트 에셋 변환기 (SPEC v1.10 §12)
+"""Pixel Quest 도트 에셋 변환기 (SPEC v1.11 §12)
 
-    python3 tools/pixelate_assets.py              # 도트화 + 알림 편지봉투 생성 + 보고서
+    python3 tools/pixelate_assets.py              # 도트화 + 편지봉투·온도계 생성 + 보고서
     python3 tools/pixelate_assets.py --check      # 파일을 쓰지 않고 현재 상태만 검사
 
 v0.1.5(v1.9)에서 캐릭터·맵 아이콘을 2px 도트로, v1.9.1(v0.1.5 v2)에서 맵 6종을 **3px 도트(28색)** 로,
-v1.10(v0.1.6)에서 알림 편지봉투 44×30(2px 도트 22×15)과 하단 진행바 좌우 아이콘 32×32(등산화·체커 깃발)를 바꿨다.
+v1.10(v0.1.6)에서 알림 편지봉투 44×30(2px 도트 22×15)과 하단 진행바 좌우 아이콘 32×32(등산화·체커 깃발)를,
+v1.11(v0.1.7)에서 슬림 도트 온도계 4종을 16×24 (1px 도트)로 바꿨다.
   1. 맵 6종  map_*.png       450×450 → 150×150 평균 다운샘플 → Median-Cut 28색 → ×3 NEAREST 450×450
      (v1.9.1 3px 재생성은 2px(v1.9) 맵에 다시 돌린 것이 아니라, v0.1.4 원본 450×450에서 한 번에 변환한 것이다 —
       이중 열화 금지. 이미 3px·≤28색이면 SKIP하므로 두 번 실행해도 결과가 같다.)
@@ -17,6 +18,10 @@ v1.10(v0.1.6)에서 알림 편지봉투 44×30(2px 도트 22×15)과 하단 진�
      #DCE3EC 접힌 덮개 · #B6C2D1 V 접힘선 · #E5484D 빨간 실링 · #B91C1C 실링 음영 · #12161D 외곽선, AA 0%).
   6. 하단 진행바 좌우 아이콘 32×32 — 16×16 논리 × 2px 도트 직접 작성 스프라이트(α 0/255, AA 0%):
      icon_steps.png 갈색·초록 가죽 등산화(A안 시작) · icon_finish_flag.png 흑백 체커보드 골인 깃발(A안 도착).
+  7. 슬림 도트 온도계 4종 icon_thermometer_{cold,mild,warm,hot}.png 16×24 — 1px 도트(α 0/255, AA 0%),
+     슬림 유리관 8px + 둥근 구부 14px + 얇은 중앙 수은 기둥 2px + 우측 유리 안 눈금 + 왼쪽 하이라이트/오른쪽 연회색 음영.
+     수은주 색 4구간(≤0 #38BDF8 · 1–19 #4ADE80 · 20–29 #FACC15 · ≥30 #F87171)과 기둥 높이가 구간별로 다르다
+     (cold 낮게 → hot 높게).
 
 이미 목표 도트이고 색 수가 목표 이하인 파일은 그대로 둔다(두 번 실행해도 같은 결과 — 멱등).
 픽셀 아트의 길·깃발·다리·집 좌표는 다운샘플이 블록 경계에서만 이뤄지므로 그대로 유지된다.
@@ -276,6 +281,103 @@ def build_hud_icon(name: str):
     return img
 
 
+# v1.11 슬림 도트 온도계 4종 — 16×24 (1px 도트 · α 0/255 · AA 0px)
+#   참고 이미지(슬림하고 긴 유리관 + 아래 둥근 구부 + 얇은 중앙 수은 기둥 + 우측 유리 안 눈금 +
+#   밝은 회색/연회색 반사 음영)를 1px 격자로 그린다. 관은 8px(외곽선 포함) · 구부는 14×10 · 수은 기둥 2px.
+THERMO_W, THERMO_H = 16, 24
+THERMO_PALETTE = {
+    "D": (18, 22, 29, 255),      # #12161D 외곽선
+    "G": (241, 245, 249, 255),   # #F1F5F9 밝은 유리
+    "S": (203, 213, 225, 255),   # #CBD5E1 연회색 음영
+    "W": (255, 255, 255, 255),   # #FFFFFF 하이라이트
+}
+THERMO_MERCURY = {
+    "icon_thermometer_cold": ((56, 189, 248, 255), "cold"),   # #38BDF8 ≤ 0°
+    "icon_thermometer_mild": ((74, 222, 128, 255), "mild"),   # #4ADE80 1–19°
+    "icon_thermometer_warm": ((250, 204, 21, 255), "warm"),   # #FACC15 20–29°
+    "icon_thermometer_hot": ((248, 113, 113, 255), "hot"),    # #F87171 ≥ 30°
+}
+# 수은 기둥 꼭대기 행 (관 부분 행 1..13) — 구간별로 높이가 다르다: cold 낮게 → hot 높게
+THERMO_COLUMN_TOP = {"cold": 8, "mild": 6, "warm": 3, "hot": 1}
+THERMO_TICK_ROWS = (2, 5, 8, 11)          # 우측 유리 안 눈금 (cols 9..10)
+_THERMO_BULB_TOP = 14                     # 구부 행 14..23 (10행) — 관은 행 0..13
+_THERMO_BULB_SHAPE = [(3, 12), (2, 13), (1, 14), (1, 14), (1, 14), (1, 14), (1, 14), (2, 13), (3, 12), (4, 11)]
+_THERMO_BALL_SHAPE = {1: (6, 9), 2: (5, 10), 3: (4, 11), 4: (4, 11), 5: (4, 11), 6: (4, 11), 7: (5, 10), 8: (6, 9)}
+
+
+def thermometer_grid(tier: str) -> list[list[str]]:
+    """슬림 도트 온도계 16×24 격자 — . 투명 · D 외곽 · W 하이라이트 · G 유리 · S 음영 · M 수은."""
+    width, height = THERMO_W, THERMO_H
+    bulb_top = _THERMO_BULB_TOP
+    tube_last = bulb_top - 1
+    g = [["." for _ in range(width)] for _ in range(height)]
+    # 외곽선: 관 위쪽 둥근 캡 (행 0 cols 6..9, 행 1 외곽 5·10) + 관 몸통 외곽 4·11
+    for x in range(6, 10):
+        g[0][x] = "D"
+    g[1][5] = "D"
+    g[1][10] = "D"
+    for y in range(2, tube_last + 1):
+        g[y][4] = "D"
+        g[y][11] = "D"
+    # 외곽선: 구부 (행별 좌우 끝 1px, 마지막 행은 바닥 전체)
+    bulb_spans = {bulb_top + i: span for i, span in enumerate(_THERMO_BULB_SHAPE)}
+    for y, (x0, x1) in bulb_spans.items():
+        if y == height - 1:
+            for x in range(x0, x1 + 1):
+                g[y][x] = "D"
+        else:
+            g[y][x0] = "D"
+            g[y][x1] = "D"
+    # 관 유리: 5=W 하이라이트 · 6..9=G · 10=S 음영
+    for y in range(1, tube_last + 1):
+        for x in range(5, 11):
+            g[y][x] = "W" if x == 5 else ("S" if x == 10 else "G")
+    # 구부 유리: 왼쪽 2열 W · 오른쪽 2열 S · 가운데 G
+    for y, (x0, x1) in bulb_spans.items():
+        if y == height - 1:
+            continue
+        for x in range(x0 + 1, x1):
+            if x <= x0 + 2:
+                g[y][x] = "W"
+            elif x >= x1 - 2:
+                g[y][x] = "S"
+            else:
+                g[y][x] = "G"
+    # 수은: 기둥 (cols 7..8) + 방울 (8px 원)
+    for y in range(THERMO_COLUMN_TOP[tier], bulb_top + 1):
+        for x in (7, 8):
+            if g[y][x] in ("G", "W", "S"):
+                g[y][x] = "M"
+    for dy, (bx0, bx1) in _THERMO_BALL_SHAPE.items():
+        y = bulb_top + dy
+        for x in range(bx0, bx1 + 1):
+            if g[y][x] in ("G", "W", "S"):
+                g[y][x] = "M"
+    # 우측 유리 안 눈금 (cols 9..10)
+    for y in THERMO_TICK_ROWS:
+        if g[y][9] in ("G", "S", "M"):
+            g[y][9] = "D"
+            if g[y][10] == "S":
+                g[y][10] = "D"
+    return g
+
+
+def build_thermometer(name: str):
+    """16×24 슬림 도트 온도계 (1px 도트 · α 0/255 · AA 0px)."""
+    from PIL import Image
+
+    mercury, tier = THERMO_MERCURY[name]
+    palette = dict(THERMO_PALETTE, M=mercury)
+    img = Image.new("RGBA", (THERMO_W, THERMO_H), (0, 0, 0, 0))
+    px = img.load()
+    for y, row in enumerate(thermometer_grid(tier)):
+        for x, ch in enumerate(row):
+            color = palette.get(ch)
+            if color is not None:
+                px[x, y] = color
+    return img
+
+
 def process(directory: Path, *, check: bool) -> list[str]:
     from PIL import Image
 
@@ -360,12 +462,29 @@ def process(directory: Path, *, check: bool) -> list[str]:
             if not check:
                 expected_icon.save(icon_path)
             rows.append(f"  DOT   {name}.png — v1.10 32×32 새로 생성")
+    # v1.11 슬림 도트 온도계 4종 16×24 (1px 도트 · AA 0) — 멱등
+    for name in THERMO_MERCURY:
+        thermo_path = directory / f"{name}.png"
+        expected_thermo = build_thermometer(name)
+        if thermo_path.exists():
+            current_thermo = Image.open(thermo_path).convert("RGBA")
+            if current_thermo.size == expected_thermo.size and \
+                    np.array_equal(np.array(current_thermo), np.array(expected_thermo)):
+                rows.append(f"  SKIP  {name}.png — 이미 v1.11 슬림 온도계 16×24 (1px 도트, AA 0)")
+            else:
+                if not check:
+                    expected_thermo.save(thermo_path)
+                rows.append(f"  DOT   {name}.png — v1.11 슬림 온도계 16×24로 재생성")
+        else:
+            if not check:
+                expected_thermo.save(thermo_path)
+            rows.append(f"  DOT   {name}.png — v1.11 슬림 온도계 16×24 새로 생성")
     print("\n".join(rows))
     return problems
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Pixel Quest 도트 에셋 변환기 (SPEC v1.9.1 §12)")
+    parser = argparse.ArgumentParser(description="Pixel Quest 도트 에셋 변환기 (SPEC v1.11 §12)")
     parser.add_argument("--dir", type=Path, default=DRAWABLE_DIR, help="drawable-nodpi 디렉터리")
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 검사만 한다")
     args = parser.parse_args()

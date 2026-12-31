@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.10)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.11)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,7 +8,7 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH,
      BUBBLE_X, BUBBLE_Y)를 실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.10 레이아웃(§3, B안 v2 HUD · Galmuri11-Bold 12px 격자 정수배 글자 ·
+  2. SPEC v1.11 레이아웃(§3, B안 v2 HUD · Galmuri11-Bold 12px 격자 정수배 글자 ·
      날짜 24px·다국어 · 날짜 아래 중앙 심박수 행 · 하단 걸음수+진행률 통합 한 줄 ·
      상단 <Arc> 배터리 게이지 + 24px % 다크 필 · 상단 우측 날씨·온도 미니 필(1안) ·
      9시 방향 고정 편지봉투 + 우상단 빨간 배지)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
@@ -18,23 +18,23 @@
      - 체크포인트 깃발(25/50/75%) · 도착 깃발(0~99% 회색 flag_off, 100% 빨간 flag_on)과 폭죽(100%)
        (v1.8: 50% 별·75% 도착 불빛 제거)
      - 캐릭터(걷기/달리기/축하) + Transform 이동(0.6초 EASE_IN_OUT, 15fps)
-     - 상단 시간(PartText 12/24시간 분기, 48px)·AM/PM(12px)·날짜(24px, date_format 리소스로 한/영 자동,
+     - 상단 시간(PartText 12/24시간 분기, 48px)·AM/PM(v1.11: [AMPM_STATE] == 0 → strings `ampm_am`/`ampm_pm` 리소스 템플릿 — 영문 AM/PM · 한국어 오전/오후, 12px)·날짜(24px, date_format 리소스로 한/영 자동,
        4방향 그림자 PartText), 반투명 HUD 배지 필, 하단 RPG 상태 바(걸음수 단독 중앙 24px, +2,+2 그림자 1장),
        날짜 아래 중앙 심박수 행(하트 24×24 + 24px 숫자, 4방향 ±2px 그림자 PartText 4장 + 미니 다크 필),
-       진행바(24px, 100%는 12px 폴백) — <Font>의 <Outline>/<Shadow> 대신 별도 그림자 PartText 레이어
+       진행바(v1.11 폭 132px: (159, 385, 132×20) / 채움 최대 128×16) — <Font>의 <Outline>/<Shadow> 대신 별도 그림자 PartText 레이어
        (0.1.2 Wear OS 5 중복 렌더링 버그 회피). v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필·텍스트를
        걸음수 한 줄 `5,000/10,000 (50%)`로 통합했다(24px로 280px 상자를 넘을 때만 12px 폴백)
      - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + 24px % 숫자 4방향 그림자,
-       미니 다크 필, 100%는 12px 폴백, AOD 숨김)
+       미니 다크 필 (76, 71, 74×32) — v1.11 0~100% 전 구간 24px(12px 폴백 삭제), AOD 숨김)
      - 상단 날씨·온도(v1.10 추가 B안 — 날씨·온도계 분리) — Condition [WEATHER.IS_AVAILABLE],
        분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 × 2px 도트 + 2px #12161D 외곽선, [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]),
-       우상단 미니 다크 필(306, 71, 68×28) 안에 4색 도트 온도계 14×20 (311, 75, round([WEATHER.TEMPERATURE]) 4구간)
-       + %d° 온도 24px(4글자 -10° 이하·100° 이상은 12px 폴백, (326, 72, 46×28)) 4방향 ±1px 그림자, AOD 숨김
+       우상단 미니 다크 필(306, 71, 68×28) 안에 v1.11 슬림 도트 온도계 16×24 (1px 도트, (309, 73), round([WEATHER.TEMPERATURE]) 4구간 + 구간별 기둥 높이)
+       + %d° 온도 24px(4글자 -10° 이하·100° 이상은 12px 폴백, (327, 72, 46×28)) 4방향 ±1px 그림자, AOD 숨김
      - 9시 방향 고정 편지봉투 44×30 + 우상단 빨간 배지 24px(v1.10 갱신: Condition [UNREAD_NOTIFICATION_COUNT] > 0,
        편지봉투 44×30 고정 좌표 (22, 210), 배지 24px·높이 28·y 188·자릿수별 너비(22/24/30/32/38/32),
        흰 숫자 Galmuri11-Bold 24px(99+만 12px 폴백), AOD 숨김)
      - 하단 진행바 좌우 32×32 아이콘(v1.10 갱신 A안: 갈색·초록 등산화 icon_steps (118, 379) ·
-       흑백 체커보드 골인 깃발 icon_finish_flag (298, 379), 진행바 (151, 385, 148×20))
+       흑백 체커보드 골인 깃발 icon_finish_flag (298, 379), 진행바 (159, 385, 132×20))
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -70,21 +70,21 @@ LAYOUT = {
     # v1.9 시간 48px(4×12px) — WFF 박스 (107, 76, 240×72): 기준선 y 132, 1440분 전부 48px에서
     #   양옆 확대 필(배터리 80..142 · 날씨 306..374)과 0px 겹침 (가장 넓은 23:59 잉크 153..297, 그림자 151..299)
     "time": (107, 76, 240, 72),            # 17:20 단독, 중앙 정렬 (48px, 잉크 중심 225,110)
-    "date": (106, 133, 240, 34),           # 설정에서 켠 경우만, 시간 아래 24px (영어 잉크 중심 225,151)
+    "date": (106, 139, 240, 34),           # 설정에서 켠 경우만, 시간 아래 24px (v1.11 v2: y 133 → 139 — 시간↔날짜 흰 글자 6 → 12px)
     "steps": (86, 333, 280, 40),           # v1.10 하단 RPG 상태 바 단독 중앙 정렬 24px `5,000/10,000 (50%)` (배지 필 77..373 안, 시각 cy 354)
-    # v1.9 심박수 행 — 날짜 박스 아래 중앙(시각 중심 cy 185). 2자리·3자리 모두 같은 필(187..265)과 하트(195,174),
-    #   숫자 박스 중심 x 243 (88 잉크 227..257 · 100 잉크 222..262 — 하트와 3px~8px 간격, 필 안)
-    "heart_icon": (195, 174, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 185)
-    "heart_rate": (221, 171, 44, 30),      # 심박수 숫자 24px (2·3자리 공용) — 기준선 y 196, 중심 x 243
-    # v1.10 갱신(A안) 하단 진행바 — 32×32 아이콘(등산화·체커 깃발)과 진행바를 3px 내리고 진행바를 4px 줄였다.
-    #   아이콘 (118/298, 379) 잉크 상단은 381(등산화)·379(깃발)이라 HUD 필(y 332..375) 아래 5·3px 여유,
-    #   진행바 (151, 385, 148×20)는 필 아래 9px. 아이콘·진행바 세로 중심은 모두 395로 같고,
-    #   아이콘 잉크와 진행바 좌우 간격은 양쪽 3px다. 베젤 여유는 shoe_icon 10.42px · finish_flag 11.41px.
+    # v1.9 심박수 행 — 날짜 박스 아래 중앙. 2자리·3자리 모두 같은 필(187..265)과 하트(195,182),
+    #   숫자 박스 중심 x 243 (88 잉크 227..257 · 100 잉크 222..262 — 하트와 3px~8px 간격, 필 안).
+    #   v1.11 v2: 날짜(+6px)·필(+8px)에 맞춰 심박 행 전체를 +8px 내렸다(y 174→182 · 171→179 · 필 170→178).
+    "heart_icon": (195, 182, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 193)
+    "heart_rate": (221, 179, 44, 30),      # 심박수 숫자 24px (2·3자리 공용) — 기준선 y 204, 중심 x 243
+    # v1.10 갱신(A안) → v1.11 하단 진행바 폭 축소(132px, A안): 32×32 아이콘(등산화·체커 깃발) 좌우 간격을
+    #   3px → 11px로 떨어뜨렸다. 세로 중심은 모두 395 그대로 — shoe_icon (118, 379) 잉크 120..147 ·
+    #   progress_bg (159, 385, 132×20) · finish_flag (298, 379) 잉크 302..330 → 좌우 잉크 간격 11px/11px.
     "shoe_icon": (118, 379, 32, 32),       # 진행바 좌측 등산화 아이콘 32×32 (icon_steps, v1.10)
-    "progress_bg": (151, 385, 148, 20),    # 진행바 배경 (v1.10: 149,382 152×20 → 151,385 148×20)
-    "progress_fill": (153, 387, 144, 16),  # 진행바 채움 (최대 너비 144)
+    "progress_bg": (159, 385, 132, 20),    # 진행바 배경 (v1.11: 151,385 148×20 → 159,385 132×20)
+    "progress_fill": (161, 387, 128, 16),  # 진행바 채움 (최대 너비 128)
     "finish_flag": (298, 379, 32, 32),     # 진행바 우측 체커보드 골인 깃발 32×32 (icon_finish_flag, v1.10)
-    "am_pm": (311, 100, 44, 24),           # 12시간제일 때만 시간 오른쪽, 12px (48px 시간 잉크 끝 297 밖, 날씨 필 아래 y 106..117)
+    "am_pm": (303, 115, 44, 24),           # v1.11 12시간제일 때만 [AMPM_STATE] == 0 → ampm_am / 기본 → ampm_pm, 12px — v2: (311,100) → (303,115) 시간 우측 하단 기준선 정렬(y 잉크 하단 132 = 시간 기준선) · x −8px로 04:12 간격 20 → 12px
 }
 
 # v1.10 · AOD 진행률 — 6시 Now Bar(y > 402)를 비우기 위해 인터랙티브 진행률 필·텍스트(구 hud_badge_pct·
@@ -105,20 +105,18 @@ EXTRA_BOXES = {
     "arrival_flag": (331, 196, 28, 36),
     "confetti": (292, 110, 112, 88),       # 100% 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     "hud_badge_row": (77, 332, 296, 44),   # 하단 HUD 배지 필 (B안 v2, 반지름 22, AOD 숨김)
-    "hr_badge": (187, 170, 80, 30),        # v1.9 심박수 행 미니 다크 필 (2·3자리 공용, 반지름 15, AOD 숨김) — 중심 227,185
+    "hr_badge": (187, 178, 80, 30),        # v1.9 심박수 행 미니 다크 필 (2·3자리 공용, 반지름 15, AOD 숨김) — 중심 227,193 (v1.11 v2: 170 → 178)
                                            #   시안 B 78×30에서 오른쪽 +2px: 3자리 100~199의 ±2px 그림자가 둥근 모서리 밖으로 나가지 않게
-    "battery_pct_pill": (80, 69, 62, 32),  # v1.9 배터리 % 미니 다크 필 (반지름 11, AOD 숨김) — 아크 왼쪽 끝 아래, 24px "69%" 잉크 84..138
+    "battery_pct_pill": (76, 71, 74, 32),  # v1.11 배터리 % 미니 다크 필 (반지름 11, AOD 숨김) — 62→74px 확장: `100%`(advance 66px)도 24px 유지, 24px 잉크 좌우 4px 여유, 베젤 여유 10.72px
     # v1.9 날씨·온도 (1안 Top-Right Arc) — 필 (306, 71, 68×28, r11). 왼쪽 306은 48px 시간 잉크(그림자 포함
-    # 최대 x 299)와 7px 여유, 오른쪽 374는 베젤 여유 15.65px.
-    # v1.10 추가(B안 · 날씨·온도계 분리): 필 안 왼쪽 아이콘을 4색 도트 온도계 14×20 (311, 75)로 바꾸고,
-    #   온도 박스는 (326, 72, 46×28) 중심 x 349 (v1.9 351에서 −2px 재중앙)로 옮겼다 —
-    #   시안의 (312, 75) · 중심 x 348은 두 자리 24°·99°(advance 44px, 그림자 포함 잉크 325..368)가
-    #   온도계(312..325)와 3px 겹쳤다. 온도계를 1px 왼쪽(311..324), 온도 글자를 1px 오른쪽(중심 349)으로
-    #   맞춰 24°/99° 잉크(326..369)와 온도계 사이 1px 여유 · 필 안 좌우 4px 여유를 맞췄다(겹침 0px).
+    # 최대 x 298)와 8px 여유, 오른쪽 374는 베젤 여유 15.65px.
+    # v1.11 슬림 도트 온도계: 필 안 왼쪽 4색 도트 온도계 16×24 (1px 도트, (309, 73)) + 온도 박스 (327, 72, 46×28)
+    #   중심 x 350. 온도계 잉크 310..323 · 온도 잉크 327..370 → 필(306..373) 안 좌우 4·3px 여유,
+    #   온도계↔온도 3px, 시간 잉크·AM/PM·온도 텍스트 겹침 0px.
     "weather_pill": (306, 71, 68, 28),     # v1.10 날씨 미니 다크 필 (반지름 11, AOD 숨김)
     "weather_icon": (207, 41, 36, 36),     # v1.10(B안) 분리 날씨 조건 아이콘 36×36 (16×16 논리 + 2px 외곽선) — 중심 (225, 59)
-    "weather_thermo": (311, 75, 14, 20),   # v1.10(B안) 우상단 필 안 4색 도트 온도계 14×20 (7×10 논리 × 2)
-    "weather_temp": (326, 72, 46, 28),     # v1.10(B안) 온도 "%d°" CENTER — 중심 x 349, 기준선 y 96, 24px(기본)·12px(4글자 폴백)
+    "weather_thermo": (309, 73, 16, 24),   # v1.11 슬림 도트 온도계 16×24 (1px 도트 · #12161D 외곽선 · 4색 수은 + 구간별 기둥 높이)
+    "weather_temp": (327, 72, 46, 28),     # v1.11 온도 "%d°" CENTER — 중심 x 350, 기준선 y 96, 24px(기본)·12px(4글자 폴백)
     "start_zone": (58, 288, 70, 68),       # §4 출발지 영역 (v1.1: 원형 안전)
     "goal_zone": (318, 132, 100, 106),     # §4 도착 건물 영역
     "aod_pct": AOD_PCT_BOX,                # v1.10 AOD 전용 진행률 텍스트 (인터랙티브 숨김)
@@ -197,7 +195,7 @@ HUD_SHADOW_OFFSETS = (("se", 2, 2),)
 # v1.7 · 날짜 아래 중앙 심박수 행 — SPEC §3·§9·§11
 HEART_RATE_SIZE = 24
 HEART_RATE_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
-HEART_ROW_DY_NO_DATE = -34        # show_date OFF면 날짜 자리(시간 바로 아래)로 올라간다 (170 → 136)
+HEART_ROW_DY_NO_DATE = -42        # show_date OFF면 날짜 자리(시간 바로 아래)로 올라간다 (v1.11 v2: 필 178 → 136, OFF 배지 y 136 유지)
 HEART_BADGE_RADIUS = 15           # h=30 꽉 찬 알약(반지름 15)
 
 # v1.6 · 상단 <Arc> 배터리 게이지 (B안) — SPEC §3·§11
@@ -211,29 +209,27 @@ COLOR_BATTERY_TRACK = "#58cbd5e1"    # #CBD5E1 · 35% (88/255)
 COLOR_BATTERY_LOW = "#fff87171"      # ≤20% #F87171
 COLOR_BATTERY_MID = "#fffacc15"      # 21~50% #FACC15
 COLOR_BATTERY_HIGH = "#ff4ade80"     # 51~100% #4ADE80
-# v1.9 · 배터리 % — 24px 흰색(≤20%만 밝은 빨강 #FF9E9E) + 미니 다크 필(80,69,62×32, 반지름 11, AOD 숨김)
-#   텍스트 박스는 (81, 70, 62 × 32) CENTER — "69%"(advance 56) 잉크 84..138, 필 좌우 4px 여백.
-#   "100%"는 24px advance 66px > 필 62px라 [BATTERY_PERCENT] >= 100에서 12px(advance 33px)로 폴백.
+# v1.11 · 배터리 % — 0~100% 전 구간 24px 흰색(≤20%만 밝은 빨강 #FF9E9E) + 미니 다크 필(76, 71, 74×32, 반지름 11, AOD 숨김)
+#   텍스트 박스는 (77, 72, 74 × 32) CENTER — "69%"(advance 56) 잉크 84..138, "100%"(advance 66) 잉크 80..146,
+#   필 좌우 4px 여유. v1.11에서 12px 폴백을 없앴다(필 62→74px 확장) — `100%`도 24px 그대로다.
 BATTERY_PCT_PILL_BOX = EXTRA_BOXES["battery_pct_pill"]
-BATTERY_PCT_BOX = (81, 70, 62, 32)   # 중심 (112, 86), 기준선 y 96
+BATTERY_PCT_BOX = (77, 72, 74, 32)   # 중심 (114, 88), 기준선 y 98
 BATTERY_PCT_SIZE = 24
-BATTERY_PCT_LONG_SIZE = 12
-BATTERY_PCT_LONG_EXPR = "[BATTERY_PERCENT] >= 100"
 BATTERY_PCT_PILL_RADIUS = 11
 COLOR_BATTERY_PCT = "#ffffffff"      # 21~100% 흰색
 COLOR_BATTERY_PCT_LOW = "#ffff9e9e"  # ≤20% 밝은 빨강 (#FF9E9E)
 BATTERY_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
 
 # v1.9 · 날씨·온도 (WFF v2 [WEATHER.*]) — SPEC §3·§5·§11
-# v1.10 추가(B안) · 날씨·온도계 분리: 날씨 아이콘은 12시 아크와 시간 사이 (207, 41, 36×36),
-#   우상단 필 (306, 71, 68×28)에는 4색 도트 온도계 (312, 75, 14×20) + 온도 (325, 72, 46×28).
+# v1.10 추가(B안) · v1.11 슬림 온도계: 날씨 아이콘은 12시 아크와 시간 사이 (207, 41, 36×36),
+#   우상단 필 (306, 71, 68×28)에는 슬림 도트 온도계 16×24 (309, 73) + 온도 (327, 72, 46×28).
 WEATHER_PILL_BOX = EXTRA_BOXES["weather_pill"]
 WEATHER_ICON_BOX = EXTRA_BOXES["weather_icon"]
 WEATHER_THERMO_BOX = EXTRA_BOXES["weather_thermo"]
 WEATHER_TEMP_BOX = EXTRA_BOXES["weather_temp"]
 WEATHER_PILL_RADIUS = 11
 WEATHER_ICON_SIZE = 36
-WEATHER_THERMO_W, WEATHER_THERMO_H = 14, 20
+WEATHER_THERMO_W, WEATHER_THERMO_H = 16, 24
 WEATHER_TEMP_SIZE = 24
 WEATHER_TEMP_LONG_SIZE = 12
 COLOR_WEATHER_TEMP = "#ffffffff"
@@ -384,8 +380,8 @@ def expr_character_y() -> str:
 
 
 def expr_progress_width() -> str:
-    """SPEC §8 PROGRESS_WIDTH = 144 * P / 100 (v1.10 진행바 내부 최대 너비 144)."""
-    return f"144 * ({expr_p()}) / 100"
+    """SPEC §8 PROGRESS_WIDTH = 128 * P / 100 (v1.11 진행바 내부 최대 너비 128)."""
+    return f"128 * ({expr_p()}) / 100"
 
 
 def expr_battery_end_angle() -> str:
@@ -838,15 +834,25 @@ def build_time(scene: ET.Element) -> None:
     condition(scene, [("time_24h", "[IS_24_HOUR_MODE]")], [("time_24h", time_24)],
               default=time_12)
 
-    # 12시간제일 때만 시간 오른쪽에 작은 AM/PM (v1.9: 12px, AA 0 — 한국어는 오전/오후 24px 폭)
+    # 12시간제일 때만 시간 오른쪽 아래에 작은 AM/PM (v1.11 — 12px, AA 0, 시간 우측 하단 기준선 정렬)
+    #   [AMPM_STRING_SHORT]는 실기기에서 안 떴고, `<Template>ampm_am<Parameter expression="[AMPM_STATE]"/></Template>`
+    #   (자리표시자 없는 리소스 + 인자 1개)는 Wear OS 5 실기기에서 "Error"로 그렸다.
+    #   v1.11 v2 확정 문법: `<Template>%s<Parameter expression="ampm_am"/></Template>` — 자리표시자 %s 1개 ↔ Parameter 1개,
+    #   Parameter 식에 문자열 리소스 이름을 `@string/` 접두사 없이 그대로 쓴다(AOSP SimpleDigital 샘플과 같은 형식).
+    #   리소스 `ampm_am` / `ampm_pm`(values `AM`/`PM` · values-ko `오전`/`오후`)와 [AMPM_STATE] == 0(오전) 분기는 그대로다.
     ax, ay, aw, ah = LAYOUT["am_pm"]
 
-    def ampm(parent: ET.Element) -> None:
-        outlined_part_text(parent, "am_pm", (ax, ay, aw, ah), align="START", size=AM_PM_SIZE,
-                           color=COLOR_TEXT, template="%s", params=["[AMPM_STRING_SHORT]"],
-                           shadow_offsets=AM_PM_SHADOW_OFFSETS)
+    def ampm_part(name: str, string_res: str):
+        def build(parent: ET.Element) -> None:
+            outlined_part_text(parent, name, (ax, ay, aw, ah), align="START", size=AM_PM_SIZE,
+                               color=COLOR_TEXT, template="%s", params=[string_res],
+                               shadow_offsets=AM_PM_SHADOW_OFFSETS)
+        return build
 
-    condition(scene, [("twelve_hour", "![IS_24_HOUR_MODE]")], [("twelve_hour", ampm)])
+    condition(scene, [("ampm_am_on", "![IS_24_HOUR_MODE] && [AMPM_STATE] == 0"),
+                      ("twelve_hour", "![IS_24_HOUR_MODE]")],
+              [("ampm_am_on", ampm_part("am_pm_am", "ampm_am")),
+               ("twelve_hour", ampm_part("am_pm_pm", "ampm_pm"))])
 
 
 def build_date(scene: ET.Element) -> None:
@@ -924,19 +930,19 @@ def build_steps(scene: ET.Element) -> None:
 def build_heart_rate(scene: ET.Element) -> None:
     """11. 날짜 아래 중앙: 하트 아이콘(5구간 색) + 심박수 24px 또는 `--` (v1.9).
 
-    v1.9(Galmuri11-Bold 24px): 2자리·3자리를 같은 미니 다크 필(187, 170, 80×30, 반지름 15 — 시안 B
-    78×30에서 오른쪽 +2px 보정)과 하트 아이콘(195, 174, 24×24) 하나로 그린다. 숫자 박스(221, 171, 44×30,
-    중심 x 243, 기준선 196)는 `88` 잉크(그림자 포함) 225..259, `100`~`199` 잉크 220..263로 둘 다 둥근 필
+    v1.9(Galmuri11-Bold 24px): 2자리·3자리를 같은 미니 다크 필(187, 178, 80×30, 반지름 15 — 시안 B
+    78×30에서 오른쪽 +2px 보정, v1.11 v2: y 170 → 178)과 하트 아이콘(195, 182, 24×24) 하나로 그린다. 숫자 박스(221, 179, 44×30,
+    중심 x 243, 기준선 204)는 `88` 잉크(그림자 포함) 225..259, `100`~`199` 잉크 220..263로 둘 다 둥근 필
     안에 들어가고(그림자 포함) 하트·숫자 간격이 양수다. 200~255는 Condition [HEART_RATE] >= 200에서
     12px(advance 10~24px) 폴백 — 24px 3자리(advance 48px)는 필 안 44px을 넘기 때문이다.
     뒤에 미니 반투명 다크 필(반지름 15, AOD 숨김)을 깔아 설산 흰 눈·우주·노을 어디서나 읽히게 하고,
     숫자는 4방향 ±2px(#cc0b1020) 그림자 PartText 4장을 깐다.
-    show_date가 OFF면 Group heart_rate_row의 <Transform target="y">가 -34만큼 올려
-    시간 바로 아래(날짜 자리)에 놓인다.
+    show_date가 OFF면 Group heart_rate_row의 <Transform target="y">가 -42만큼 올려
+    시간 바로 아래(날짜 자리)에 놓인다(필 y 178 → 136 — v1.11 v2에서도 OFF 배지 y 136 그대로).
     """
     comment(scene, "11. 날짜 아래 중앙 심박수 행 (v1.9) — 하트 24×24 + 24px 숫자(200+는 12px, 4방향 ±2px #cc0b1020 그림자 4장), "
-                   "뒤에 미니 다크 필 #990F172A/#66CBD5E1(187,170 80×30, 반지름 15, AOD 숨김). "
-                   "Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -34")
+                   "뒤에 미니 다크 필 #990F172A/#66CBD5E1(187,178 80×30, 반지름 15, AOD 숨김). "
+                   "Group heart_rate_row + Transform y = [CONFIGURATION.show_date] == TRUE ? 0 : -42")
     heart_value = "round([HEART_RATE])"
     icon_box = LAYOUT["heart_icon"]
     text_box = LAYOUT["heart_rate"]
@@ -1048,14 +1054,14 @@ def build_battery_gauge(scene: ET.Element) -> None:
     <Transform target="endAngle">)를 얹는다. 채움과 % 숫자는 같은 3단계 색
     (≤20% #F87171 · 21~50% #FACC15 · 51~100% #4ADE80)이고, AOD에서는 전부 숨긴다.
     v1.9: % 숫자는 Galmuri11-Bold 24px — 21~100% 흰색 #FFFFFF, ≤20%만 밝은 빨강 #FF9E9E.
-    아크 왼쪽 끝 아래 미니 다크 필(80, 69, 62 × 32, 반지름 11, #990F172A / #66CBD5E1, AOD 숨김) 위의
-    텍스트 박스 (81, 70, 62 × 32)에 놓고 #cc0b1020 4방향 ±1px 그림자 PartText 4장을 깐다.
-    "100%"(advance 66px > 필 62px)는 Condition [BATTERY_PERCENT] >= 100에서 12px(advance 33px)로 줄인다.
+    v1.11: 미니 다크 필을 62 → 74px로 넓혀 0~100% 전 구간 24px 고정 — `100%`(advance 66px)도 24px다(12px 폴백 삭제).
+    아크 왼쪽 끝 아래 미니 다크 필(76, 71, 74 × 32, 반지름 11, #990F172A / #66CBD5E1, AOD 숨김) 위의
+    텍스트 박스 (77, 72, 74 × 32)에 놓고 #cc0b1020 4방향 ±1px 그림자 PartText 4장을 깐다.
     """
-    comment(scene, "13. 상단 <Arc> 배터리 게이지 (v1.9 B안) — 중심 225,225 ±33°, "
+    comment(scene, "13. 상단 <Arc> 배터리 게이지 (v1.11 B안) — 중심 225,225 ±33°, "
                    "테두리 R204·14px #960b1020 / 트랙 R203.5·9px #58cbd5e1 / "
                    "채움 3단계(#F87171≤20 · #FACC15 21~50 · #4ADE80 51~100), "
-                   "% 24px(흰색, ≤20%만 #FF9E9E · 100%는 12px 폴백) + 미니 다크 필 80,69 62×32 r11, AOD 숨김")
+                   "% 24px 0~100% 고정(흰색, ≤20%만 #FF9E9E) + 미니 다크 필 76,71 74×32 r11, AOD 숨김")
 
     base = tag(scene, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS,
                name="battery_arc_base")
@@ -1070,7 +1076,7 @@ def build_battery_gauge(scene: ET.Element) -> None:
                 startAngle=-BATTERY_ARC_HALF, endAngle=BATTERY_ARC_HALF)
     tag(track, "Stroke", color=COLOR_BATTERY_TRACK, thickness=BATTERY_TRACK_W, cap="ROUND")
 
-    # v1.9 미니 다크 필 — % 숫자 뒤 (아크 왼쪽 끝 아래, 62×32 r11, AOD 숨김)
+    # v1.11 미니 다크 필 — % 숫자 뒤 (아크 왼쪽 끝 아래, 74×32 r11, AOD 숨김) — 62→74px 확장으로 `100%`도 24px
     px, py, pw, ph = BATTERY_PCT_PILL_BOX
     pill = tag(scene, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name="battery_pct_pill")
     variant_ambient(pill, 0)
@@ -1099,9 +1105,8 @@ def build_battery_gauge(scene: ET.Element) -> None:
                                        sr=("sr_battery", ["[BATTERY_PERCENT]"]))
                 return build
 
-            condition(parent, [("battery_full", BATTERY_PCT_LONG_EXPR)],
-                      [("battery_full", pct_part(BATTERY_PCT_LONG_SIZE, "_full"))],
-                      default=pct_part(BATTERY_PCT_SIZE, ""))
+            # v1.11: 필 62→74px 확장으로 0~100% 전 구간 24px (12px 폴백 삭제)
+            pct_part(BATTERY_PCT_SIZE, "")(parent)
         return draw
 
     condition(scene,
@@ -1144,10 +1149,11 @@ def weather_icon_condition(parent: ET.Element) -> None:
 
 
 def weather_thermo_condition(parent: ET.Element) -> None:
-    """v1.10(B안) 4색 도트 온도계 — round([WEATHER.TEMPERATURE]) 4구간을 14×20 아이콘으로 고른다.
+    """v1.11 슬림 도트 온도계 — round([WEATHER.TEMPERATURE]) 4구간을 16×24 아이콘으로 고른다. 1px 도트 · AA 0px.
 
     ≤ 0° `icon_thermometer_cold` #38BDF8 · 1–19° `icon_thermometer_mild` #4ADE80 ·
     20–29° `icon_thermometer_warm` #FACC15 · ≥ 30° `icon_thermometer_hot` #F87171.
+    구간마다 수은 기둥 높이도 다르다(cold 낮게 → hot 높게).
     """
     compares = []
     for key, expression, resource in WEATHER_THERMO_RULES:
@@ -1172,14 +1178,14 @@ def build_weather(scene: ET.Element) -> None:
       16×16 논리 × 2px 도트 + 2px #12161D 외곽선(18×18 논리), 아크와 12px · 시간 그림자(y 86)와 10px 여유.
     · 우상단 미니 다크 필 (306, 71, 68×28, r11, #990F172A / #66CBD5E1 1px) — 상단 오른쪽,
       48px 시간 잉크(그림자 포함 최대 x 299)와 7px 여유, 베젤 여유 10.72px.
-      필 안 왼쪽 4색 도트 온도계 (311, 75, 14×20, 7×10 논리 × 2px, #12161D 외곽선),
-      오른쪽 온도 상자 (326, 72, 46×28) 중심 x 349 에 `%d°` 24px(4글자 -10° 이하·100° 이상은
+      필 안 왼쪽 v1.11 슬림 도트 온도계 (309, 73, 16×24, 1px 도트, #12161D 외곽선 — 슬림 유리관 8px + 둥근 구부 14px + 얇은 수은 기둥 2px + 우측 눈금),
+      오른쪽 온도 상자 (327, 72, 46×28) 중심 x 350 에 `%d°` 24px(4글자 -10° 이하·100° 이상은
       12px 폴백) — 4방향 ±1px #cc0b1020 그림자 PartText 4장, AOD 숨김.
     """
     comment(scene, "15. 날씨·온도 (v1.10 추가 B안 — 날씨·온도계 분리) — Condition [WEATHER.IS_AVAILABLE], "
                    "분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 + 2px #12161D 외곽선 · [WEATHER.CONDITION] 0~15 + "
-                   "[WEATHER.IS_DAY]), 미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1) 안 4색 도트 온도계 "
-                   "14×20 (311, 75) + 온도 24px/12px 4방향 ±1px 그림자 (326, 72, 46×28), AOD 숨김")
+                   "[WEATHER.IS_DAY]), 미니 다크 필 306,71 68×28 r11(#990F172A/#66CBD5E1) 안 v1.11 슬림 도트 온도계 "
+                   "16×24 (309, 73, 1px 도트 · 구간별 수은 기둥 높이) + 온도 24px/12px 4방향 ±1px 그림자 (327, 72, 46×28), AOD 숨김")
     px, py, pw, ph = WEATHER_PILL_BOX
     cond = tag(scene, "Condition")
     exprs = tag(cond, "Expressions")
@@ -1197,7 +1203,7 @@ def build_weather(scene: ET.Element) -> None:
     # 분리 날씨 아이콘 — 12시 아크와 시간 사이 (207, 41, 36×36)
     weather_icon_condition(available)
 
-    # 우상단 필 안 4색 도트 온도계 14×20 — round([WEATHER.TEMPERATURE]) 분기
+    # 우상단 필 안 v1.11 슬림 도트 온도계 16×24 — round([WEATHER.TEMPERATURE]) 분기
     weather_thermo_condition(available)
 
     temp_value = "round([WEATHER.TEMPERATURE])"
@@ -1317,7 +1323,7 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.10).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.11).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
   도구의 레이아웃 상수(SPEC §3 v1.10)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
@@ -1441,8 +1447,8 @@ def verify_macros() -> list[str]:
         if box[0] != fx - 26 or box[1] != fy - 64:
             problems.append(f"character {percent}% 박스가 FOOT 기준점과 어긋남")
 
-    # PROGRESS_WIDTH: 0% → 0, 50% → 72, 100% → 144
-    if abs(144 * 50 / 100 - 72) > 1e-9 or abs(144 * 100 / 100 - 144) > 1e-9:
+    # PROGRESS_WIDTH: 0% → 0, 50% → 64, 100% → 128
+    if abs(128 * 50 / 100 - 64) > 1e-9 or abs(128 * 100 / 100 - 128) > 1e-9:
         problems.append("PROGRESS_WIDTH 계수 확인 필요")
 
     # v1.10 9시 편지봉투·배지 고정 좌표 — 편지봉투는 (22, 210, 44×30) 고정, 배지 오른쪽 끝은 항상 66.
@@ -1862,7 +1868,7 @@ def verify_text_layout() -> tuple[list[str], dict]:
         ix0, iy0 = WEATHER_ICON_BOX[:2]
         _m[iy0:iy0 + _alpha.shape[0], ix0:ix0 + _alpha.shape[1]] = _alpha
         wx_icon |= _m
-    # v1.10(B안) 4색 도트 온도계 — 4종 불투명 픽셀 합집합 (14×20)
+    # v1.10(B안) · v1.11 슬림 도트 온도계 — 4종 불투명 픽셀 합집합 (16×24)
     wx_thermo = np.zeros((CANVAS, CANVAS), dtype=bool)
     _thermo_names = [resource for _k, _expr, resource in WEATHER_THERMO_RULES] + [WEATHER_THERMO_DEFAULT[1]]
     for _thermo_name in _thermo_names:
@@ -1994,21 +2000,24 @@ def verify_text_layout() -> tuple[list[str], dict]:
         problems.append(f"6시 Now Bar(y > 402)에 인터랙티브 요소가 남음: {nowbar_hits}")
     nowbar_lowest = max(box[1] + box[3] for box in interactive_boxes.values())
 
-    # ---- 6) 배터리 % — 0~99% 24px, 100% 12px 폴백 ----
+    # ---- 6) 배터리 % — v1.11: 0~100% 전 구간 24px (필 74px 확장, 12px 폴백 삭제) ----
     bat_ink = np.zeros((CANVAS, CANVAS), dtype=bool)
-    for text in ("0%", "9%", "20%", "50%", "69%", "99%"):
+    for text in ("0%", "8%", "9%", "10%", "20%", "50%", "69%", "99%", "100%"):
         _white, ink, _adv = render("배터리 %", text, BATTERY_PCT_SIZE, BATTERY_PCT_BOX, "CENTER", BATTERY_SHADOW_OFFSETS)
         bat_ink |= ink
-    _white, bat_long_ink, _adv = render("배터리 %", "100%", BATTERY_PCT_LONG_SIZE, BATTERY_PCT_BOX, "CENTER",
-                                        BATTERY_SHADOW_OFFSETS)
-    bat_ink |= bat_long_ink
     if overlap(bat_ink, ~bat_pill):
         problems.append(f"배터리 % 잉크가 battery_pct_pill 밖으로 {overlap(bat_ink, ~bat_pill)}px")
     if overlap(bat_pill, arc):
         problems.append(f"battery_pct_pill이 상단 Arc 테두리와 겹침 {overlap(bat_pill, arc)}px")
+    # 23:59/00:00 시간 그림자와 1px 여유(겹침 0px) — 흰 글자와 3px
+    if overlap(bat_pill, time_ink):
+        problems.append(f"battery_pct_pill이 시간 잉크(그림자 포함)와 겹침 {overlap(bat_pill, time_ink)}px")
     b = bbox(_wff_masks("69%", BATTERY_PCT_SIZE, BATTERY_PCT_BOX, "CENTER", BATTERY_SHADOW_OFFSETS)[1])
+    b100 = bbox(_wff_masks("100%", BATTERY_PCT_SIZE, BATTERY_PCT_BOX, "CENTER", BATTERY_SHADOW_OFFSETS)[1])
     bx0, by0, bw, bh = EXTRA_BOXES["battery_pct_pill"]
     bat_pads = {"left": b[0] - bx0, "right": (bx0 + bw) - b[2], "top": b[1] - by0, "bottom": (by0 + bh) - b[3]}
+    bat100_pads = {"left": b100[0] - bx0, "right": (bx0 + bw) - b100[2], "top": b100[1] - by0,
+                   "bottom": (by0 + bh) - b100[3], "ink": list(b100)}
 
     # ---- 7) 날씨: 분리 아이콘(12시) · 우상단 필(온도계 + 온도 24px/12px 폴백) ----
     wx_x, wx_y, wx_w, wx_h = WEATHER_PILL_BOX
@@ -2071,17 +2080,27 @@ def verify_text_layout() -> tuple[list[str], dict]:
                       "top": int(np.nonzero(wx_thermo.any(axis=1))[0].min()) - wx_y,
                       "bottom": (wx_y + wx_h) - 1 - int(np.nonzero(wx_thermo.any(axis=1))[0].max())}
 
-    # ---- 8) AM/PM 12px (12시간제) ----
+    # ---- 8) AM/PM 12px (12시간제) — v1.11 [AMPM_STATE] == 0 → ampm_am(AM/오전) · 기본 → ampm_pm(PM/오후) ----
     am_pm_ink = np.zeros((CANVAS, CANVAS), dtype=bool)
+    am_pm_each = {}
     for text in ("AM", "PM", "오전", "오후"):
         _white, ink, _adv = render("AM/PM", text, AM_PM_SIZE, LAYOUT["am_pm"], "START", AM_PM_SHADOW_OFFSETS)
         am_pm_ink |= ink
+        am_pm_each[text] = bbox(ink)
     if overlap(am_pm_ink, time12_ink):
         problems.append(f"AM/PM 잉크가 12시간제 시간 잉크와 겹침 {overlap(am_pm_ink, time12_ink)}px")
     if overlap(am_pm_ink, wx_pill):
         problems.append(f"AM/PM 잉크가 weather_pill과 겹침 {overlap(am_pm_ink, wx_pill)}px")
+    if overlap(am_pm_ink, wx_thermo):
+        problems.append(f"AM/PM 잉크가 온도계와 겹침 {overlap(am_pm_ink, wx_thermo)}px")
+    if overlap(am_pm_ink, date_ink):
+        problems.append(f"AM/PM 잉크가 날짜 잉크와 겹침 {overlap(am_pm_ink, date_ink)}px")
+    if overlap(am_pm_ink, bat_pill):
+        problems.append(f"AM/PM 잉크가 battery_pct_pill과 겹침 {overlap(am_pm_ink, bat_pill)}px")
     am_pm_box = bbox(am_pm_ink)
     gap_time12_ampm = int(am_pm_box[0]) - int(bbox(time12_ink)[2])
+    gap_ampm_pill = int(am_pm_box[1]) - (wx_y + wx_h)
+    gap_ampm_date = int(bbox(date_ink)[1]) - int(am_pm_box[3])
 
     # ---- 9) 9시 방향 편지봉투 + 우상단 빨간 배지 (v1.10 확정 1안) ----
     ex, ey, ew, eh = ENVELOPE_BOX
@@ -2163,6 +2182,8 @@ def verify_text_layout() -> tuple[list[str], dict]:
         "time_note": time_note,
         "date_rect": date_rects["Dec 23, Wed"],
         "am_pm_rect": am_pm_box,
+        "am_pm_each": am_pm_each,
+        "bat100_pads": bat100_pads,
         "weather_note": weather_note,
         "weather_temp_advances": temp_advances,
         "gaps": {"time_battery_pill": gap_time_bat, "time_weather_pill": gap_time_wx,
@@ -2170,7 +2191,8 @@ def verify_text_layout() -> tuple[list[str], dict]:
                  "hr_icon_3digit": gap_hr_icon_3, "time_hr_badge_no_date": gap_time_hr_off,
                  "weather_thermo_24px": gap_wx_icon_24, "weather_thermo_12px": gap_wx_icon_long,
                  "weather_icon_arc": wx_icon_arc_gap, "weather_icon_time": gap_wx_icon_time,
-                 "weather_thermo_time": gap_thermo_time},
+                 "weather_thermo_time": gap_thermo_time, "ampm_pill": gap_ampm_pill, "ampm_date": gap_ampm_date,
+                 "battery_time_white": gap_time_bat},
         "pads": {"steps": steps_pads, "aod_pct": pct_pads, "battery": bat_pads,
                  "weather": wx_pads, "weather_thermo": wx_thermo_pads},
         "weather_icon_bbox": wx_icon_bbox,
@@ -2245,14 +2267,79 @@ def verify_hud_icons() -> tuple[list[str], dict]:
             "bezel_opaque_margin": round(BEZEL_RADIUS - float(radius), 2),
             "gap_to_pill": gap(mask, pill), "gap_to_bar": gap(mask, bar_mask),
             "ink_top_row_gap_to_pill": int(ys.min()) - pill_bottom - 1,
+            "ink_cols": [int(xs.min()), int(xs.max())],
         }
+    # v1.11 진행바 폭 축소(132px, A안) — 아이콘 잉크와 진행바 바같 열 간격이 양쪽 11px인지 검산한다.
+    bar_cols = np.nonzero(bar_mask.any(axis=0))[0]
+    bar_x0, bar_x1 = int(bar_cols.min()), int(bar_cols.max())
+    gap_left = bar_x0 - info["shoe_icon"]["ink_cols"][1] - 1
+    gap_right = info["finish_flag"]["ink_cols"][0] - bar_x1 - 1
     info["bar"] = {"box": bar_box, "center_y": bar_cy,
-                   "gap_to_pill": gap(bar_mask, pill)}
+                   "gap_to_pill": gap(bar_mask, pill), "cols": [bar_x0, bar_x1],
+                   "gap_left_icon": gap_left, "gap_right_icon": gap_right}
+    if gap_left < 11 or gap_right < 11:
+        problems.append(f"진행바 ↔ 아이콘 좌우 간격 부족: 왼쪽 {gap_left}px · 오른쪽 {gap_right}px (11px 목표)")
+    if LAYOUT["progress_fill"][2] != 128:
+        problems.append(f"progress_fill 최대 너비 {LAYOUT['progress_fill'][2]} != 128")
     return problems, info
 
 
+def verify_ampm_config(xml_text: str) -> list[str]:
+    """v1.11 12시간제 AM/PM — [AMPM_STRING_SHORT] 삭제, [AMPM_STATE] == 0 분기 +
+    v1.11 v2 확정 문법 `<Template>%s<Parameter expression="ampm_am"/></Template>` 검증.
+
+    기존 `<Template>ampm_am<Parameter expression="[AMPM_STATE]"/></Template>`(자리표시자 없는 리소스 + 인자 1개)는
+    Wear OS 5 실기기에서 "Error"로 출력됐다. 공식 문법은 자리표시자 `%s` 1개 ↔ Parameter 1개이고,
+    Parameter 식에 문자열 리소스 이름을 `@string/` 접두사 없이 그대로 쓰는 것이다(AOSP SimpleDigital 샘플).
+    """
+    problems: list[str] = []
+    if "AMPM_STRING_SHORT" in xml_text:
+        problems.append("watchface.xml에 [AMPM_STRING_SHORT] 가 남아 있음 — [AMPM_STATE] 분기로 교체해야 함")
+    if "[AMPM_STATE] == 0" not in xml_text:
+        problems.append("watchface.xml에 [AMPM_STATE] == 0 분기가 없음")
+    if "@string/" in xml_text:
+        problems.append("watchface.xml에 @string/ 접두사가 있음 — WFF Template Parameter에는 리소스 이름만 쓴다")
+    for res_name in ("ampm_am", "ampm_pm"):
+        if f'<Parameter expression="{res_name}"' not in xml_text:
+            problems.append(f"watchface.xml이 {res_name} 문자열 리소스를 Parameter expression으로 쓰지 않음")
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        return problems + [f"watchface.xml 파싱 실패: {exc}"]
+    # AM/PM PartText의 Font Template과 Condition 식 검사 — `%s` + Parameter `ampm_am`/`ampm_pm`
+    templates = []
+    for el in root.iter("Template"):
+        text = (el.text or "").strip()
+        params = [p.get("expression") for p in el.findall("Parameter")]
+        if text in ("ampm_am", "ampm_pm") or any(p in ("ampm_am", "ampm_pm") for p in params):
+            if text != "%s":
+                problems.append(f"AM/PM Template {text!r} — v1.11 v2 문법은 '%s' + Parameter 리소스 이름이다")
+            if len(params) != 1 or params[0] not in ("ampm_am", "ampm_pm"):
+                problems.append(f"AM/PM Template Parameter {params} — 'ampm_am' 또는 'ampm_pm' 하나여야 함")
+            else:
+                templates.append(params[0])
+    for want in ("ampm_am", "ampm_pm"):
+        if want not in templates:
+            problems.append(f"Template 목록에 {want} 없음: {templates}")
+    # 두 문자열 리소스가 언어별로 있는지 (values/strings.xml · values-ko/strings.xml)
+    expected = {
+        ROOT / "app/src/main/res/values/strings.xml": {"ampm_am": "AM", "ampm_pm": "PM"},
+        ROOT / "app/src/main/res/values-ko/strings.xml": {"ampm_am": "오전", "ampm_pm": "오후"},
+    }
+    for path, wants in expected.items():
+        try:
+            strings = {el.get("name"): el.text for el in ET.parse(path).getroot().findall("string")}
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"{path.relative_to(ROOT)} 를 읽지 못함: {exc}")
+            continue
+        for name, value in wants.items():
+            if strings.get(name) != value:
+                problems.append(f"{path.relative_to(ROOT)} {name} = {strings.get(name)!r} != {value!r}")
+    return problems
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.10)")
+    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.11)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="출력 watchface.xml 경로")
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 검증만 한다")
     parser.add_argument("--schema", type=Path, default=None,
@@ -2302,13 +2389,16 @@ def main() -> int:
     hud_problems, hud_info = verify_hud_icons()
     for problem in hud_problems:
         print(f"하단 아이콘 검증 실패: {problem}", file=sys.stderr)
+    ampm_problems = verify_ampm_config(xml_text)
+    for problem in ampm_problems:
+        print(f"AM/PM 설정 검증 실패: {problem}", file=sys.stderr)
     print(f"텍스트 잉크(그림자 포함) — 시간 {text_info['time_rect']} · 날짜 {text_info['date_rect']} · "
           f"AM/PM {text_info['am_pm_rect']} · AA {text_info['aa_total']}px")
     print(f"  {text_info['time_note']}")
     print(f"  {text_info['weather_note']}")
     print("  간격(px):", ", ".join(f"{k} {v}" for k, v in text_info["gaps"].items()))
     print(f"  날씨 분리 아이콘 잉크 {text_info['weather_icon_bbox']} (박스 {WEATHER_ICON_BOX} 36×36) · "
-          f"온도계 박스 {WEATHER_THERMO_BOX} 14×20")
+          f"온도계 박스 {WEATHER_THERMO_BOX} 16×24 (1px 도트)")
     print("  여백(px):", ", ".join(f"{k} {v}" for k, v in text_info["pads"].items()),
           "· 인터랙티브 최저 y", text_info["nowbar_lowest_ty"], "(6시 Now Bar y>402 비음)")
     print("  날씨 온도 advance:", ", ".join(f"{k} {v:.0f}px"
@@ -2326,7 +2416,11 @@ def main() -> int:
         print(f"  하단 {key} {h['box']} 잉크 {h['opaque_bbox']} · {h['colors']}색 α {h['alpha']} · "
               f"베젤 여유(잉크) {h['bezel_opaque_margin']}px · HUD 필과 {h['gap_to_pill']}px(잉크 첫 행 {h['ink_top_row_gap_to_pill']}px) · "
               f"진행바와 {h['gap_to_bar']}px · 겹침 0px")
-    print(f"  하단 진행바 {hud_info['bar']['box']} 중심 y {hud_info['bar']['center_y']} · HUD 필과 {hud_info['bar']['gap_to_pill']}px")
+    print(f"  하단 진행바 {hud_info['bar']['box']} 중심 y {hud_info['bar']['center_y']} · HUD 필과 {hud_info['bar']['gap_to_pill']}px · "
+          f"아이콘 잉크와 좌우 {hud_info['bar']['gap_left_icon']}px / {hud_info['bar']['gap_right_icon']}px · "
+          f"채움 최대 {LAYOUT['progress_fill'][2]}×{LAYOUT['progress_fill'][3]}")
+    print("  AM/PM 잉크(각):", ", ".join(f"{k} {v}" for k, v in text_info["am_pm_each"].items()))
+    print(f"  배터리 100% 여백(24px): {text_info['bat100_pads']}")
     print(f"  v1.10 식 검산 {expression_info['checked']}건 · overflow 식 {expression_info['overflow_expr_len']}자 · "
           f"배지 폭 식 {expression_info['width_expr_len']}자 · 1→{expression_info['badge_widths'][1]} "
           f"12→{expression_info['badge_widths'][12]} 99→{expression_info['badge_widths'][99]} "
@@ -2336,7 +2430,7 @@ def main() -> int:
 
     if (failures or macro_problems or font_effect_problems or weather_condition_problems
             or weather_thermo_problems or battery_problems or text_problems or expression_problems
-            or hud_problems):
+            or hud_problems or ampm_problems):
         return 1
 
     # 4) 파일 쓰기
