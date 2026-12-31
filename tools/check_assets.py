@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.9.1 §12)
+"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.10 §12)
 
     python3 tools/check_assets.py            # 검사 + 리포트 (미제작 에셋은 경고)
     python3 tools/check_assets.py --strict   # 미제작 에셋도 오류로 처리 (배포 전용)
@@ -17,9 +17,11 @@
   4. 파일명 규칙: drawable-nodpi의 PNG는 소문자·숫자·밑줄만(`^[a-z][a-z0-9_]*\\.png$`),
      체크리스트에 없는 파일은 경고로 알린다.
   5. watchface.xml이 실제로 참조하는 drawable / 폰트 이름과 체크리스트를 대조한다.
-  6. 도트 검증: v1.9.1 맵 6종은 **3px 도트**(3×3 블록 정렬·알파 0/255·≤28색), 캐릭터 13종(≤16색)·
+  6. 2px 도트 검증: v1.9.1 맵 6종은 **3px 도트**(3×3 블록 정렬·알파 0/255·≤28색), 캐릭터 13종(≤16색)·
      맵 아이콘 6종(≤32색)·AOD 실루엣(1색)은 **2px 도트**(2×2 블록 정렬·알파 0/255)다(안티앨리어싱 0).
-  7. 알림 말풍선(v1.9.1): 50×39, 알파 0/255(AA 0%), 색은 #FFFFFF·#DCE3EC·#12161D 3색만.
+  7. 알림 편지봉투(v1.10): 38×26, 2px 도트 블록 정렬, 알파 0/255(AA 0%), 색은 #FFFFFF·#DCE3EC·#B6C2D1·#E5484D·#B91C1C·#12161D 6색만.
+  8. 날씨 아이콘 10종(v1.10 추가): 36×36, 16×16 논리 × 2px 도트 + 1 논리 셀(2px) #12161D 외곽선, 알파 0/255(AA 0%),
+     기존 날씨 팔레트만. 온도계 4종(v1.10 추가): 14×20, 7×10 논리 × 2px 도트, #12161D 외곽선 + 수은주 색이 구간별로 맞다.
 
 1단계 스캐폴드에서는 아직 그리지 않은 에셋이 많으므로, 없는 파일은 "미제작(pending)"
 경고로 묶어 리포트하고 종료 코드는 0이다. 크기·투명 규칙을 어긴 기존 파일은 오류(exit 1).
@@ -63,25 +65,31 @@ ASSETS: list[dict] = [
     A("flag_on.png", (28, 36), "sprite", "깃발"),
     A("cloud.png", (72, 28), "sprite", "천체"),
     A("stars.png", (450, 240), "mostly_transparent", "천체"),
-    # v1.8 WFF [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY] 날씨 아이콘 10종 (20×20, 2px 논리 블록)
-    *(A(f"weather_{key}.png", (20, 20), "sprite", "날씨")
+    # v1.8 WFF [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY] 날씨 아이콘 10종
+    # v1.10 추가(B안) — 16×16 논리 × 2px 도트 + 1 논리 셀(2px) #12161D 외곽선 = 36×36 (α 0/255, AA 0px)
+    *(A(f"weather_{key}.png", (36, 36), "sprite", "날씨")
       for key in ("sunny", "clear_night", "partly_day", "partly_night", "cloudy",
                   "fog", "rain", "snow", "thunderstorm", "windy")),
+    # v1.10 추가(B안) 4색 도트 온도계 14×20 (7×10 논리 × 2px) — round([WEATHER.TEMPERATURE]) 4구간
+    A("icon_thermometer_cold.png", (14, 20), "sprite", "날씨"),   # ≤ 0°   #38BDF8
+    A("icon_thermometer_mild.png", (14, 20), "sprite", "날씨"),   # 1–19°  #4ADE80
+    A("icon_thermometer_warm.png", (14, 20), "sprite", "날씨"),   # 20–29° #FACC15
+    A("icon_thermometer_hot.png", (14, 20), "sprite", "날씨"),    # ≥ 30°  #F87171
     # 목표 달성 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     *(A(f"confetti_{i}.png", (112, 88), "sprite", "폭죽") for i in range(6)),
-    # HUD 아이콘 (v1.1: 숫자 옆 신발 제거 → icon_steps는 진행바 좌측 전용)
-    A("icon_steps.png", (24, 24), "sprite", "HUD"),
+    # HUD 아이콘 (v1.10: 진행바 좌우 32×32 — 갈색·초록 가죽 등산화 · 흑백 체커보드 골인 깃발)
+    A("icon_steps.png", (32, 32), "sprite", "HUD"),
     A("icon_heart_gray.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_blue.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_green.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_yellow.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_red.png", (24, 24), "sprite", "HUD"),
-    A("icon_finish_flag.png", (24, 24), "sprite", "HUD"),
+    A("icon_finish_flag.png", (32, 32), "sprite", "HUD"),
     # AOD (SPEC §13)
     A("aod_character.png", (52, 64), "sprite", "AOD"),
     A("aod_path.png", (450, 450), "aod_low_ink", "AOD"),
-    # v1.9.1 알림 말풍선 — 클래식 타원형(오벌) 흰색 말풍선 50×39 (캐릭터 머리 위 [UNREAD_NOTIFICATION_COUNT] > 0일 때만)
-    A("bubble_notification.png", (50, 39), "sprite", "알림"),
+    # v1.10 알림 편지봉투 — 9시 방향 고정 44×30 (2px 도트 22×15, 6색, AA 0) — [UNREAD_NOTIFICATION_COUNT] > 0일 때만
+    A("icon_notification_envelope.png", (44, 30), "sprite", "알림"),
     # 피커·런처 미리보기 (watch_face_info.xml / AndroidManifest.xml)
     A("preview.png", (450, 450), "opaque", "미리보기"),
 ]
@@ -101,10 +109,36 @@ DOT2_MAX_COLORS: dict[str, int] = {
     "character_idle.png": 16,
     **{f"icon_map_{key}.png": 32 for key in ("forest", "beach", "snow", "desert", "space", "blossom")},
     "aod_character.png": 1,
+    "icon_steps.png": 10,          # v1.10 등산화 (16×16 논리 × 2px + #12161D 외곽선)
+    "icon_finish_flag.png": 4,     # v1.10 체커보드 골인 깃발 (16×16 논리 × 2px + #12161D 외곽선)
 }
 
-# v1.9.1 알림 말풍선 — AA 0%(알파 0/255) 허용 색 3종 (#FFFFFF · #DCE3EC · #12161D)
-BUBBLE_COLORS = {(255, 255, 255), (220, 227, 236), (18, 22, 29)}
+# v1.10 알림 편지봉투 — 2px 도트 22×15 · AA 0%(알파 0/255) 허용 색 6종
+# (#FFFFFF 몸통 · #DCE3EC 접힌 덮개 · #B6C2D1 V 접힘선 · #E5484D 실링 · #B91C1C 실링 음영 · #12161D 외곽선)
+ENVELOPE_COLORS = {(255, 255, 255), (220, 227, 236), (182, 194, 209), (229, 72, 77), (185, 28, 28), (18, 22, 29)}
+
+# v1.10 추가(B안) 날씨 아이콘 10종 — 36×36 (16×16 논리 × 2px 도트 + 1 논리 셀(2px) #12161D 외곽선).
+# 기존 v1.8 날씨 팔레트(해·달·구름·비·눈·안개·번개·바람·별) + #12161D 외곽선만 허용한다.
+WEATHER_COLORS = {
+    (138, 59, 0), (255, 159, 28), (255, 210, 74), (255, 243, 176),      # 해: 외곽·주황·노랑·하이라이트
+    (110, 90, 28), (253, 243, 192), (217, 194, 122),                    # 달: 외곽·달빛·음영
+    (108, 146, 196), (185, 214, 242), (220, 235, 250), (255, 255, 255),  # 구름: 외곽·음영·아래음영·흰색
+    (125, 211, 252), (56, 189, 248),                                    # 비
+    (203, 213, 225), (148, 163, 184),                                   # 안개
+    (255, 225, 77),                                                     # 번개
+    (186, 230, 253),                                                    # 바람
+    (255, 249, 219),                                                    # 별
+    (18, 22, 29),                                                       # #12161D 외곽선
+}
+
+# v1.10 추가(B안) 4색 도트 온도계 14×20 (7×10 논리 × 2px) — 유리 #F1F5F9 · 외곽 #12161D · 수은주 4색
+THERMO_GLASS_COLORS = {(241, 245, 249), (18, 22, 29)}
+THERMO_MERCURY = {
+    "icon_thermometer_cold.png": (56, 189, 248),    # ≤ 0°   #38BDF8
+    "icon_thermometer_mild.png": (74, 222, 128),    # 1–19°  #4ADE80
+    "icon_thermometer_warm.png": (250, 204, 21),    # 20–29° #FACC15
+    "icon_thermometer_hot.png": (248, 113, 113),    # ≥ 30°  #F87171
+}
 
 
 def check_dot(image, block: int, max_colors: int) -> list[str]:
@@ -130,19 +164,73 @@ def check_dot(image, block: int, max_colors: int) -> list[str]:
     return problems
 
 
-def check_bubble(image) -> list[str]:
-    """v1.9.1 알림 말풍선 — 알파 0/255(AA 0%), 색은 #FFFFFF·#DCE3EC·#12161D 3색만."""
+def _dot_block_problems(image, block: int = 2) -> list[str]:
+    """block×block 블록 정렬 · 알파 0/255 이진값 검사를 공통으로 돌려준다."""
+    import numpy as np
+
+    problems: list[str] = []
+    a = np.array(image.convert("RGBA"))
+    h, w = a.shape[:2]
+    cells = a.reshape(h // block, block, w // block, block, 4)
+    if not bool((cells == cells[:, :1, :, :1]).all()):
+        bad = int((cells != cells[:, :1, :, :1]).any(axis=(1, 3, 4)).sum())
+        problems.append(f"{block}px 블록 정렬 위반 {bad}블록 — 안티앨리어싱/비정수 도트")
+    alpha_levels = set(np.unique(a[..., 3]).tolist())
+    if not alpha_levels <= {0, 255}:
+        problems.append(f"알파가 0/255가 아님(AA 발생): {sorted(alpha_levels)[:6]}")
+    return problems
+
+
+def _palette(image):
     import numpy as np
 
     a = np.array(image.convert("RGBA"))
+    opaque = a[a[..., 3] > 0][:, :3]
+    return {tuple(int(v) for v in c) for c in np.unique(opaque.reshape(-1, 3), axis=0)}
+
+
+def check_weather(image) -> list[str]:
+    """v1.10 날씨 아이콘 10종 — 2px 도트 블록 정렬 · 알파 0/255(AA 0%) · 날씨 팔레트만."""
+    problems = _dot_block_problems(image, 2)
+    extra = _palette(image) - WEATHER_COLORS
+    if extra:
+        problems.append(f"허용하지 않은 색: {sorted(extra)}")
+    return problems
+
+
+def check_thermometer(image, mercury) -> list[str]:
+    """v1.10 4색 도트 온도계 — 2px 도트 · AA 0% · 유리/외곽 2색 + 그 구간의 수은주 1색만."""
+    problems = _dot_block_problems(image, 2)
+    colors = _palette(image)
+    extra = colors - THERMO_GLASS_COLORS - {mercury}
+    if extra:
+        problems.append(f"허용하지 않은 색: {sorted(extra)}")
+    if mercury not in colors:
+        problems.append(f"구간 수은주 색 {mercury} 없음")
+    other = set(THERMO_MERCURY.values()) - {mercury}
+    if colors & other:
+        problems.append(f"다른 구간 수은주 색이 섞임: {sorted(colors & other)}")
+    return problems
+
+
+def check_envelope(image) -> list[str]:
+    """v1.10 알림 편지봉투 — 2px 도트 블록 정렬 · 알파 0/255(AA 0%) · 색은 6색만."""
+    import numpy as np
+
     problems: list[str] = []
+    a = np.array(image.convert("RGBA"))
+    h, w = a.shape[:2]
+    cells = a.reshape(h // 2, 2, w // 2, 2, 4)
+    if not bool((cells == cells[:, :1, :, :1]).all()):
+        bad = int((cells != cells[:, :1, :, :1]).any(axis=(1, 3, 4)).sum())
+        problems.append(f"2px 블록 정렬 위반 {bad}블록 — 안티앨리어싱/비정수 도트")
     alpha_levels = set(np.unique(a[..., 3]).tolist())
     if not alpha_levels <= {0, 255}:
         problems.append(f"알파가 0/255가 아님(AA 발생): {sorted(alpha_levels)[:6]}")
     opaque = a[a[..., 3] > 0][:, :3]
     colors = {tuple(int(v) for v in c) for c in np.unique(opaque.reshape(-1, 3), axis=0)}
-    extra = colors - BUBBLE_COLORS
-    missing = BUBBLE_COLORS - colors
+    extra = colors - ENVELOPE_COLORS
+    missing = ENVELOPE_COLORS - colors
     if extra:
         problems.append(f"허용하지 않은 색: {sorted(extra)}")
     if missing:
@@ -261,8 +349,12 @@ def main() -> int:
             rule_problems = rule_problems + check_dot(image, 3, DOT3_MAX_COLORS[spec["name"]])
         if spec["name"] in DOT2_MAX_COLORS:
             rule_problems = rule_problems + check_dot(image, 2, DOT2_MAX_COLORS[spec["name"]])
-        if spec["name"] == "bubble_notification.png":
-            rule_problems = rule_problems + check_bubble(image)
+        if spec["name"] == "icon_notification_envelope.png":
+            rule_problems = rule_problems + check_envelope(image)
+        if spec["name"].startswith("weather_"):
+            rule_problems = rule_problems + check_weather(image)
+        if spec["name"] in THERMO_MERCURY:
+            rule_problems = rule_problems + check_thermometer(image, THERMO_MERCURY[spec["name"]])
         if rule_problems:
             errors.extend(f"{spec['name']}: {problem} (규칙 {spec['rule']})" for problem in rule_problems)
             continue

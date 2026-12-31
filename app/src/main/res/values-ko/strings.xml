@@ -41,7 +41,8 @@
 
     <!-- 화면 읽기(TalkBack) 설명 -->
     <string name="sr_time">시간 %1$s:%2$s</string>
-    <string name="sr_steps">걸음수 %1$s / %2$s</string>
+    <!-- 걸음수 한 줄(진행률 포함): %1$s=[STEP_COUNT], %2$s=목표, %3$s=진행률(%). -->
+    <string name="sr_steps">걸음수 %1$s / %2$s (%3$s%%)</string>
     <string name="sr_heart_rate">심박수 %s</string>
     <string name="sr_heart_rate_none">심박수 측정 불가</string>
     <string name="sr_progress">진행률 %s퍼센트</string>
