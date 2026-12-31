@@ -109,7 +109,7 @@ jobs:
           APK_PATH="${{ steps.apk.outputs.path }}"
           BUILD_TOOLS_DIR="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n1)"
           RESOURCES_DUMP="$("${BUILD_TOOLS_DIR}/aapt2" dump resources "${APK_PATH}")"
-          for entry in raw/watchface font/pixel_quest \
+          for entry in raw/watchface font/galmuri_11_bold \
                        drawable/map_forest drawable/map_beach drawable/map_snow \
                        drawable/map_desert drawable/map_space drawable/map_blossom \
                        drawable/aod_path drawable/preview; do
