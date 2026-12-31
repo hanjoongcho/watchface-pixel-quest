@@ -30,9 +30,11 @@
        분리 날씨 아이콘 36×36 (207, 41 · 16×16 논리 × 2px 도트 + 2px #12161D 외곽선, [WEATHER.CONDITION] 0~15 + [WEATHER.IS_DAY]),
        우상단 미니 다크 필(306, 71, 68×28) 안에 4색 도트 온도계 14×20 (311, 75, round([WEATHER.TEMPERATURE]) 4구간)
        + %d° 온도 24px(4글자 -10° 이하·100° 이상은 12px 폴백, (326, 72, 46×28)) 4방향 ±1px 그림자, AOD 숨김
-     - 9시 방향 고정 편지봉투 + 우상단 빨간 배지(v1.10 확정 1안: Condition [UNREAD_NOTIFICATION_COUNT] > 0,
-       편지봉투 38×26 고정 좌표 (22, 212), 배지 16px 높이·자릿수별 너비(14/15/16/19/20/23/32),
-       흰 숫자 12px · 99+ 정적 문자열, AOD 숨김)
+     - 9시 방향 고정 편지봉투 44×30 + 우상단 빨간 배지 24px(v1.10 갱신: Condition [UNREAD_NOTIFICATION_COUNT] > 0,
+       편지봉투 44×30 고정 좌표 (22, 210), 배지 24px·높이 28·y 188·자릿수별 너비(22/24/30/32/38/32),
+       흰 숫자 Galmuri11-Bold 24px(99+만 12px 폴백), AOD 숨김)
+     - 하단 진행바 좌우 32×32 아이콘(v1.10 갱신 A안: 갈색·초록 등산화 icon_steps (118, 379) ·
+       흑백 체커보드 골인 깃발 icon_finish_flag (298, 379), 진행바 (151, 385, 148×20))
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -74,10 +76,14 @@ LAYOUT = {
     #   숫자 박스 중심 x 243 (88 잉크 227..257 · 100 잉크 222..262 — 하트와 3px~8px 간격, 필 안)
     "heart_icon": (195, 174, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 185)
     "heart_rate": (221, 171, 44, 30),      # 심박수 숫자 24px (2·3자리 공용) — 기준선 y 196, 중심 x 243
-    "shoe_icon": (112, 380, 24, 24),       # 진행바 좌측 신발 아이콘
-    "progress_bg": (149, 382, 152, 20),    # 진행바 배경
-    "progress_fill": (151, 384, 148, 16),  # 진행바 채움 (최대 너비 148)
-    "finish_flag": (314, 380, 24, 24),     # 진행바 우측 흰 깃발 아이콘
+    # v1.10 갱신(A안) 하단 진행바 — 32×32 아이콘(등산화·체커 깃발)과 진행바를 3px 내리고 진행바를 4px 줄였다.
+    #   아이콘 (118/298, 379) 잉크 상단은 381(등산화)·379(깃발)이라 HUD 필(y 332..375) 아래 5·3px 여유,
+    #   진행바 (151, 385, 148×20)는 필 아래 9px. 아이콘·진행바 세로 중심은 모두 395로 같고,
+    #   아이콘 잉크와 진행바 좌우 간격은 양쪽 3px다. 베젤 여유는 shoe_icon 10.42px · finish_flag 11.41px.
+    "shoe_icon": (118, 379, 32, 32),       # 진행바 좌측 등산화 아이콘 32×32 (icon_steps, v1.10)
+    "progress_bg": (151, 385, 148, 20),    # 진행바 배경 (v1.10: 149,382 152×20 → 151,385 148×20)
+    "progress_fill": (153, 387, 144, 16),  # 진행바 채움 (최대 너비 144)
+    "finish_flag": (298, 379, 32, 32),     # 진행바 우측 체커보드 골인 깃발 32×32 (icon_finish_flag, v1.10)
     "am_pm": (311, 100, 44, 24),           # 12시간제일 때만 시간 오른쪽, 12px (48px 시간 잉크 끝 297 밖, 날씨 필 아래 y 106..117)
 }
 
@@ -265,22 +271,27 @@ WEATHER_TEMP_LONG_EXPR = "round([WEATHER.TEMPERATURE]) <= -10 || round([WEATHER.
 WEATHER_AVAILABLE_EXPR = "[WEATHER.IS_AVAILABLE]"
 
 # v1.10 · 9시 방향 고정 편지봉투 + 우상단 빨간 배지 — SPEC §3·§11
-#   확정 1안: 편지봉투 38×26 (2px 도트 19×13, 6색 #FFFFFF/#DCE3EC/#B6C2D1/#E5484D/#B91C1C/#12161D, AA 0)을
-#   Transform 없는 고정 좌표 (22, 212)에 둔다 — Wear OS 시스템 주황 점(x 0..18, y 218..234) 회피, 왼쪽 빈 열 3px,
-#   베젤 여유 59.5px, 시간·날짜·심박·걸음수·진행바·배터리·날씨·캐릭터(0~100%)와 겹침 0px.
-#   우상단 빨간 배지: 높이 16 (y 203..218), 오른쪽 끝 x 66 고정 · 왼쪽 x = 66 − 폭. 폭은 확정 시안
-#   `build_badge()`와 같은 규칙(숫자 잉크 폭 + 8, 최소 14, 99+ 32):
-#     1 → 14 · 2~9 → 15 · 11 → 16 · x1 → 19 · 1x → 20 · 그 외 두 자리 → 23 · 99+ → 32.
-#   외곽 2px #12161D · 채움 #E5484D · 상단 1px #F87171(y 205) · 하단 1px #991B1B(y 216) · 흰 숫자 Galmuri11-Bold 12px
-#   (CENTER, 기준선 y 216 → 잉크 y 205..215 = 배지 안 y 2..12, AA 0).
-ENVELOPE_BOX = (22, 212, 38, 26)         # 편지봉투 고정 박스 (Transform 없음)
-ENVELOPE_W, ENVELOPE_H = 38, 26
-NOTIFY_BADGE_Y = 203
-NOTIFY_BADGE_H = 16
+#   확정 1안(2026-12-31 갱신): 편지봉투 44×30 (2px 도트 22×15, 6색 #FFFFFF/#DCE3EC/#B6C2D1/#E5484D/#B91C1C/#12161D, AA 0)을
+#   Transform 없는 고정 좌표 (22, 210)에 둔다 — Wear OS 시스템 주황 점(x 0..18, y 218..234)과 3px 여유(겹침 0px),
+#   베젤 여유 21.58px, 시간·날짜·심박·걸음수·진행바·배터리·날씨·구름·캐릭터(0~100%)와 겹침 0px.
+#   우상단 빨간 배지: 높이 28 (y 188..215), 반지름 6, 오른쪽 끝 x 66 고정 · 왼쪽 x = 66 − 폭.
+#   세로 위치는 y 200(시안)이 봉투 상단 V접힘을 크게 가려서 4px 올린 y 188 — 배지 하단(215)이 봉투 상단 테두리
+#   (y 210..211)에 걸쳐 V접힘을 4px만 덮고 빨간 실링(y 228..233)은 덮지 않는다.
+#   폭 규칙(실측 잉크 + 좌우 4px, 최소 22 · 99+ 32):
+#     한 자리 22 · 11 24 · x1 30 · 1x/10 32 · 그 외 두 자리 38 · 99+ 32.
+#   외곽 2px #12161D · 채움 #E5484D · 상단 1px #F87171(y 190) · 하단 1px #991B1B(y 213) · 흰 숫자 Galmuri11-Bold 24px
+#   (CENTER, 박스 (bx+1, 189, 폭×28) — Galmuri 잉크가 왼쪽으로 2px 치우쳐 +1px 보정, AA 0). 100개 이상은 12px `99+`.
+ENVELOPE_BOX = (22, 210, 44, 30)         # 편지봉투 고정 박스 (Transform 없음)
+ENVELOPE_W, ENVELOPE_H = 44, 30
+NOTIFY_BADGE_Y = 188
+NOTIFY_BADGE_H = 28
 NOTIFY_BADGE_RIGHT = 66                  # 배지 오른쪽 끝 (배타) — 배지 x = 66 − 폭
-NOTIFY_BADGE_RADIUS = 4
+NOTIFY_BADGE_RADIUS = 6
 NOTIFY_BADGE_BORDER = 2
-NOTIFY_BADGE_TEXT_SIZE = 12
+NOTIFY_BADGE_TEXT_SIZE = 24
+NOTIFY_BADGE_TEXT_LONG_SIZE = 12         # 99+ 폴백
+NOTIFY_BADGE_TEXT_DX = 1                 # 24px 숫자 잉크 가로 +1px 보정 (배지 안 좌우 2/2px)
+NOTIFY_BADGE_TEXT_DY = 1                 # 24px 숫자 잉크 세로 +1px 보정 (배지 안 위아래 1/1px)
 NOTIFY_BADGE_TEXT_LONG_EXPR = "[UNREAD_NOTIFICATION_COUNT] > 99"
 NOTIFY_BADGE_TEXT_LONG = "99+"
 COLOR_BADGE_OUTLINE = "#ff12161d"       # #12161D 외곽 2px
@@ -373,8 +384,8 @@ def expr_character_y() -> str:
 
 
 def expr_progress_width() -> str:
-    """SPEC §8 PROGRESS_WIDTH = 148 * P / 100 (v1.1 진행바 내부 최대 너비 148)."""
-    return f"148 * ({expr_p()}) / 100"
+    """SPEC §8 PROGRESS_WIDTH = 144 * P / 100 (v1.10 진행바 내부 최대 너비 144)."""
+    return f"144 * ({expr_p()}) / 100"
 
 
 def expr_battery_end_angle() -> str:
@@ -436,14 +447,23 @@ def expr_steps_overflow() -> str:
 
 
 def expr_notify_badge_width() -> str:
-    """v1.10 우상단 빨간 배지 폭 — 확정 1안 `build_badge()`와 같은 규칙.
+    """v1.10 24px 우상단 빨간 배지 폭 — 한 자리 22 · 11 24 · x1 30 · 1x/10 32 · 그 외 두 자리 38 · 99+ 32.
 
-    숫자 잉크 폭 + 좌우 4px 여백(최소 14), `99+`는 32. 1→14 · 2~9→15 · 11→16 · x1→19 · 1x→20 ·
-    다른 두 자리→23 · 99+→32.
+    숫자 잉크 폭 + 좌우 4px(실측: `1` 6 · 다른 숫자 14 · `11` 16 · `x1` 22 · `1x`/`10` 24 · 그 외 두 자리 30),
+    한 자리는 최소 22, `99+`(12px 폴백, 잉크 24)는 32.
     """
     c = "[UNREAD_NOTIFICATION_COUNT]"
-    return (f"({c} < 10 ? ({c} == 1 ? 14 : 15) : {c} < 100 ? "
-            f"(8 + (floor({c} / 10) == 1 ? 5 : 8) + ({c} % 10 == 1 ? 3 : 7)) : 32)")
+    return (f"({c} < 10 ? 22 : {c} < 100 ? "
+            f"(8 + (floor({c} / 10) == 1 ? 10 : 16) + ({c} % 10 == 1 ? 6 : 14)) : 32)")
+
+
+def expected_notify_badge_width(count: int) -> int:
+    """expr_notify_badge_width()의 Python 대조값 — 한 자리 22 · 11 24 · x1 30 · 1x/10 32 · 그 외 두 자리 38 · 99+ 32."""
+    if count < 10:
+        return 22
+    if count < 100:
+        return 8 + (10 if count // 10 == 1 else 16) + (6 if count % 10 == 1 else 14)
+    return 32
 
 
 def expr_notify_badge_x() -> str:
@@ -1196,21 +1216,23 @@ def build_weather(scene: ET.Element) -> None:
 
 
 def build_notification_envelope(scene: ET.Element) -> None:
-    """9. 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지 (v1.10 확정 1안) — SPEC §3·§11.
+    """9. 9시 방향 고정 알림 편지봉투 44×30 + 우상단 빨간 배지 24px (v1.10 확정 1안) — SPEC §3·§11.
 
     Condition [UNREAD_NOTIFICATION_COUNT] > 0 안에만 두고 Default는 없다 — 0개면 완전히 숨는다.
-    · 편지봉투 38×26 (2px 도트 19×13 · 6색 · AA 0%) — Transform 없는 고정 좌표 (22, 212).
-      Wear OS 시스템 주황 점(x 0..18, y 218..234)을 피하고, 시간·날짜·심박·걸음수·진행바·배터리·날씨와
-      겹침 0px다.
-    · 우상단 빨간 배지 — 높이 16 (y 203..218), 오른쪽 끝 x 66 고정, 왼쪽 x = 66 − 폭(자릿수·1의 개수에 따라
-      14/15/16/19/20/23/32). 외곽 2px #12161D(RoundRectangle Stroke — 경로 가운데에 그려지므로 1px 안으로 넣는다) ·
-      채움 #E5484D · 상단 1px #F87171(y 205) · 하단 1px #991B1B(y 216) · 흰 숫자 Galmuri11-Bold 12px CENTER
-      (기준선 216 → 잉크 y 205..215, AA 0). 100개 이상은 정적 문자열 "99+"(폭 32).
-    · AOD에서는 편지봉투·배지 모두 Variant AMBIENT alpha=0으로 숨긴다.
+    · 편지봉투 44×30 (2px 도트 22×15 · 6색 · AA 0%) — Transform 없는 고정 좌표 (22, 210).
+      Wear OS 시스템 주황 점(x 0..18, y 218..234)을 피하고(3px 여유), 시간·날짜·심박·걸음수·진행바·배터리·날씨·
+      구름·캐릭터와 겹침 0px다.
+    · 우상단 빨간 배지 — Galmuri11-Bold 24px 숫자, 높이 28 (y 188..215), 반지름 6, 오른쪽 끝 x 66 고정,
+      왼쪽 x = 66 − 폭(한 자리 22 · 11 24 · x1 30 · 1x/10 32 · 그 외 두 자리 38 · 99+ 32).
+      외곽 2px #12161D(RoundRectangle Stroke — 경로 가운데에 그려지므로 1px 안으로 넣는다) · 채움 #E5484D ·
+      상단 1px #F87171(y 190) · 하단 1px #991B1B(y 213) · 흰 숫자 24px CENTER(박스 (66−폭+1, 189, 폭×28) —
+      Galmuri 잉크 왼쪽 치우침 +1px 보정, AA 0). 100개 이상은 정적 문자열 "99+"(12px, 폭 32).
+      배지 하단(215)이 봉투 상단 테두리(y 210..211)에 걸쳐 V접힘을 4px만 덮고 빨간 실링(y 228..233)은 덮지 않는다.
+    · AOD에서는 편지봉투·배지·숫자 모두 Variant AMBIENT alpha=0으로 숨긴다.
     """
-    comment(scene, "9. 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지 (v1.10 확정 1안) — "
-                   "Condition [UNREAD_NOTIFICATION_COUNT] > 0, 편지봉투 38×26 (22, 212 · Transform 없음), "
-                   "배지 y 203 16px·오른쪽 끝 x 66·폭 14/15/16/19/20/23/32, 흰 숫자 12px(>99는 99+), AOD 숨김")
+    comment(scene, "9. 9시 방향 고정 알림 편지봉투 44×30 + 우상단 빨간 배지 24px (v1.10 확정 1안) — "
+                   "Condition [UNREAD_NOTIFICATION_COUNT] > 0, 편지봉투 44×30 (22, 210 · Transform 없음), "
+                   "배지 y 188 28px·반지름 6·오른쪽 끝 x 66·폭 22/24/30/32/38/32, 흰 숫자 24px(>99는 12px 99+), AOD 숨김")
     cond = tag(scene, "Condition")
     exprs = tag(cond, "Expressions")
     expr_el(exprs, "has_unread_notifications", "[UNREAD_NOTIFICATION_COUNT] > 0")
@@ -1223,7 +1245,7 @@ def build_notification_envelope(scene: ET.Element) -> None:
 
     badge = tag(cmp_, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name="notification_badge")
     variant_ambient(badge, 0)
-    rect = tag(badge, "RoundRectangle", x=53, y=NOTIFY_BADGE_Y + 1, width=12,
+    rect = tag(badge, "RoundRectangle", x=53, y=NOTIFY_BADGE_Y + 1, width=20,
                height=NOTIFY_BADGE_H - 2,
                cornerRadiusX=NOTIFY_BADGE_RADIUS - 1, cornerRadiusY=NOTIFY_BADGE_RADIUS - 1)
     tag(rect, "Fill", color=COLOR_NOTIFY_BADGE_FILL)
@@ -1235,20 +1257,24 @@ def build_notification_envelope(scene: ET.Element) -> None:
                             ("notification_badge_shade", NOTIFY_BADGE_Y + NOTIFY_BADGE_H - 3, COLOR_BADGE_SHADE)):
         line = tag(cmp_, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name=name)
         variant_ambient(line, 0)
-        bar = tag(line, "Rectangle", x=55, y=yy, width=8, height=1)
+        bar = tag(line, "Rectangle", x=55, y=yy, width=14, height=1)
         tag(bar, "Fill", color=color)
         tag(bar, "Transform", target="x", value=f"({bx} + 3)")
         tag(bar, "Transform", target="width", value=f"({w} - 6)")
 
     def count_part(name: str, static: str | None):
         def build(parent: ET.Element) -> None:
-            part = tag(parent, "PartText", x=52, y=NOTIFY_BADGE_Y, width=14, height=NOTIFY_BADGE_H,
-                       name=name)
+            long_text = static is not None
+            size = NOTIFY_BADGE_TEXT_LONG_SIZE if long_text else NOTIFY_BADGE_TEXT_SIZE
+            dx = 0 if long_text else NOTIFY_BADGE_TEXT_DX
+            dy = 0 if long_text else NOTIFY_BADGE_TEXT_DY
+            part = tag(parent, "PartText", x=52 + dx, y=NOTIFY_BADGE_Y + dy, width=22,
+                       height=NOTIFY_BADGE_H, name=name)
             variant_ambient(part, 0)
-            tag(part, "Transform", target="x", value=bx)
+            tag(part, "Transform", target="x", value=f"({bx} + {dx})" if dx else bx)
             tag(part, "Transform", target="width", value=w)
             text = tag(part, "Text", align="CENTER")
-            font_el(text, NOTIFY_BADGE_TEXT_SIZE, COLOR_BADGE_TEXT,
+            font_el(text, size, COLOR_BADGE_TEXT,
                     template=None if static else "%d",
                     params=None if static else ["[UNREAD_NOTIFICATION_COUNT]"],
                     static=static)
@@ -1334,7 +1360,7 @@ def safety_boxes() -> list[tuple[str, tuple]]:
     boxes = [(f"§3 {name}", LAYOUT[name]) for name in LAYOUT]
     boxes += [(f"scene {name}", box) for name, box in EXTRA_BOXES.items()]
     boxes.append(("envelope 9시", ENVELOPE_BOX))
-    boxes.append(("envelope badge max", (NOTIFY_BADGE_RIGHT - 32, NOTIFY_BADGE_Y, 32, NOTIFY_BADGE_H)))
+    boxes.append(("envelope badge max", (NOTIFY_BADGE_RIGHT - 38, NOTIFY_BADGE_Y, 38, NOTIFY_BADGE_H)))
     for percent, fx, fy in WAYPOINTS:
         boxes.append((f"character {percent}%",
                       (fx - CHARACTER_W // 2, fy - CHARACTER_H, CHARACTER_W, CHARACTER_H)))
@@ -1415,15 +1441,23 @@ def verify_macros() -> list[str]:
         if box[0] != fx - 26 or box[1] != fy - 64:
             problems.append(f"character {percent}% 박스가 FOOT 기준점과 어긋남")
 
-    # PROGRESS_WIDTH: 0% → 0, 50% → 74, 100% → 148
-    if abs(148 * 50 / 100 - 74) > 1e-9 or abs(148 * 100 / 100 - 148) > 1e-9:
+    # PROGRESS_WIDTH: 0% → 0, 50% → 72, 100% → 144
+    if abs(144 * 50 / 100 - 72) > 1e-9 or abs(144 * 100 / 100 - 144) > 1e-9:
         problems.append("PROGRESS_WIDTH 계수 확인 필요")
 
-    # v1.10 9시 편지봉투·배지 고정 좌표 — 편지봉투는 (22, 212, 38×26) 고정, 배지 오른쪽 끝은 항상 66.
-    if ENVELOPE_BOX != (22, 212, 38, 26):
-        problems.append(f"편지봉투 박스 {ENVELOPE_BOX} != (22, 212, 38, 26)")
-    if NOTIFY_BADGE_RIGHT - 32 + 32 != NOTIFY_BADGE_RIGHT:
+    # v1.10 9시 편지봉투·배지 고정 좌표 — 편지봉투는 (22, 210, 44×30) 고정, 배지 오른쪽 끝은 항상 66.
+    if ENVELOPE_BOX != (22, 210, 44, 30):
+        problems.append(f"편지봉투 박스 {ENVELOPE_BOX} != (22, 210, 44, 30)")
+    if NOTIFY_BADGE_RIGHT - 38 + 38 != NOTIFY_BADGE_RIGHT:
         problems.append("배지 오른쪽 끝 정렬 확인 필요")
+    # v1.10 하단 32×32 아이콘과 진행바 — 세로 중심 정렬(진행바 cy 393.5 = 아이콘 cy 393.5), 좌우 간격 3px.
+    bar_cy = LAYOUT["progress_bg"][1] + LAYOUT["progress_bg"][3] / 2
+    for key in ("shoe_icon", "finish_flag"):
+        icon_cy = LAYOUT[key][1] + LAYOUT[key][3] / 2
+        if abs(icon_cy - bar_cy) > 1e-6:
+            problems.append(f"{key} 세로 중심 {icon_cy} != 진행바 중심 {bar_cy}")
+    if LAYOUT["shoe_icon"][2:] != (32, 32) or LAYOUT["finish_flag"][2:] != (32, 32):
+        problems.append("하단 아이콘 박스가 32×32가 아님")
     return problems
 
 
@@ -1704,6 +1738,17 @@ def _font_advance(text: str, size: int) -> float:
     return float(font.getlength(text))
 
 
+def _text_ink_width(text: str, size: int) -> int:
+    """Galmuri11-Bold로 그린 text의 불투명 잉크 가로 폭(px)."""
+    from PIL import Image, ImageDraw, ImageFont
+    import numpy as np
+    font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/galmuri_11_bold.ttf"), size)
+    img = Image.new("L", (200, 60), 0)
+    ImageDraw.Draw(img).text((10, 45), text, font=font, fill=255, anchor="ls")
+    xs = np.nonzero(np.array(img) > 0)[1]
+    return int(xs.max() - xs.min() + 1)
+
+
 def verify_v110_expressions() -> tuple[list[str], dict]:
     """v1.10 조건식 검산 — (1) 걸음수 한 줄 12px 폴백 조건, (2) 알림 배지 폭.
 
@@ -1745,27 +1790,24 @@ def verify_v110_expressions() -> tuple[list[str], dict]:
                 problems.append(f"steps_overflow 시스템 목표 {goal} steps {steps}: 식 {got} != 실제 {want} ({text!r})")
                 break
 
-    # 배지 폭 — 1~99 + 100·120·198 (99+)
+    # 배지 폭 — 1~99 + 100·120·198 (99+). 24px 폭 규칙과 실제 Galmuri11-Bold 24px 잉크 폭(+8, 최소 22)을
+    # 둘 다 검산한다. 99+는 12px 폴백 `99+`(잉크 24) + 8 = 32.
     width_expr = expr_notify_badge_width()
     badge_widths = {}
     for count in list(range(1, 100)) + [100, 120, 198]:
         got = int(_wff_eval(width_expr, {"[UNREAD_NOTIFICATION_COUNT]": count}))
+        want_rule = expected_notify_badge_width(count)
         if count > 99:
-            ink = _font_advance(NOTIFY_BADGE_TEXT_LONG, NOTIFY_BADGE_TEXT_SIZE)
-            # 99+는 확정 시안처럼 32 고정
-            want = 32
+            ink_w = _text_ink_width(NOTIFY_BADGE_TEXT_LONG, NOTIFY_BADGE_TEXT_LONG_SIZE)
+            want_ink = ink_w + 8
         else:
-            from PIL import Image, ImageDraw, ImageFont
-            font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/galmuri_11_bold.ttf"), NOTIFY_BADGE_TEXT_SIZE)
-            img = Image.new("L", (100, 40), 0)
-            ImageDraw.Draw(img).text((10, 30), str(count), font=font, fill=255, anchor="ls")
-            import numpy as np
-            xs = np.nonzero(np.array(img) > 0)[1]
-            ink_w = int(xs.max() - xs.min() + 1)
-            want = max(14, ink_w + 8)
+            ink_w = _text_ink_width(str(count), NOTIFY_BADGE_TEXT_SIZE)
+            want_ink = max(22, ink_w + 8)
         badge_widths[count] = got
-        if got != want:
-            problems.append(f"배지 폭 {count}: 식 {got} != 확정 시안 {want}")
+        if got != want_rule:
+            problems.append(f"배지 폭 {count}: 식 {got} != 24px 규칙 {want_rule}")
+        if got != want_ink:
+            problems.append(f"배지 폭 {count}: 식 {got} != 실측 잉크 {ink_w}px + 8 = {want_ink}")
     # 12px 폴백 문장이 상자 안에 들어가는지 (최대 표본)
     for text in ("1,234,567/20,000 (100%)", "123,456/20,000 (100%)", "999,999/20,000 (100%)",
                  "10,000/10,000 (100%)", "25,000/20,000 (100%)"):
@@ -2051,6 +2093,15 @@ def verify_text_layout() -> tuple[list[str], dict]:
     envelope_mask[ey:ey + eh, ex:ex + ew] = envelope_rgba[..., 3] > 0
     if overlap(envelope_mask, _rect_mask((0, 218, 19, 17))):
         problems.append("편지봉투가 시스템 주황 점 영역(x 0..18, y 218..234)을 침범")
+    # 편지봉투 빨간 실링(#E5484D·#B91C1C)은 배지가 절대 덮지 않는다(v1.10: 배지 y 188 — V접힘 4px만 덮음)
+    seal_mask = np.zeros((CANVAS, CANVAS), dtype=bool)
+    seal_px = ((envelope_rgba[..., 0] == 229) & (envelope_rgba[..., 1] == 72) & (envelope_rgba[..., 2] == 77)) | \
+              ((envelope_rgba[..., 0] == 185) & (envelope_rgba[..., 1] == 28) & (envelope_rgba[..., 2] == 28))
+    seal_mask[ey:ey + eh, ex:ex + ew] = seal_px
+    vfold_px = ((envelope_rgba[..., 0] == 182) & (envelope_rgba[..., 1] == 194) & (envelope_rgba[..., 2] == 209)) | \
+               ((envelope_rgba[..., 0] == 220) & (envelope_rgba[..., 1] == 227) & (envelope_rgba[..., 2] == 236))
+    vfold_mask = np.zeros((CANVAS, CANVAS), dtype=bool)
+    vfold_mask[ey:ey + eh, ex:ex + ew] = vfold_px
 
     badge_samples_info = {}
     badge_union = np.zeros((CANVAS, CANVAS), dtype=bool)
@@ -2058,16 +2109,25 @@ def verify_text_layout() -> tuple[list[str], dict]:
         w = int(_wff_eval(expr_notify_badge_width(), {"[UNREAD_NOTIFICATION_COUNT]": count}))
         bx = NOTIFY_BADGE_RIGHT - w
         by = NOTIFY_BADGE_Y
-        box = (bx, by, w, NOTIFY_BADGE_H)
-        text = NOTIFY_BADGE_TEXT_LONG if count > 99 else str(count)
-        _white, ink, _adv = render("알림 배지 숫자", text, NOTIFY_BADGE_TEXT_SIZE, box, "CENTER")
-        inner = np.zeros((CANVAS, CANVAS), dtype=bool)
-        inner[by + 2:by + NOTIFY_BADGE_H - 2, bx + 2:bx + w - 2] = True
+        long_text = count > 99
+        text = NOTIFY_BADGE_TEXT_LONG if long_text else str(count)
+        size = NOTIFY_BADGE_TEXT_LONG_SIZE if long_text else NOTIFY_BADGE_TEXT_SIZE
+        dx = 0 if long_text else NOTIFY_BADGE_TEXT_DX
+        dy = 0 if long_text else NOTIFY_BADGE_TEXT_DY
+        box = (bx + dx, by + dy, w, NOTIFY_BADGE_H)
+        _white, ink, _adv = render("알림 배지 숫자", text, size, box, "CENTER")
+        inner = _pill_mask((bx + NOTIFY_BADGE_BORDER, by + NOTIFY_BADGE_BORDER,
+                            w - 2 * NOTIFY_BADGE_BORDER, NOTIFY_BADGE_H - 2 * NOTIFY_BADGE_BORDER),
+                           NOTIFY_BADGE_RADIUS - NOTIFY_BADGE_BORDER)
         outside = overlap(ink, ~inner)
         if outside:
             problems.append(f"배지 숫자 {text!r} 잉크가 배지 채움 밖으로 {outside}px")
-        badge_union[by:by + NOTIFY_BADGE_H, bx:bx + w] = True
+        badge_union |= _pill_mask((bx, by, w, NOTIFY_BADGE_H), NOTIFY_BADGE_RADIUS)
         badge_samples_info[text] = {"w": w, "ink": bbox(ink), "outside_px": outside}
+    if overlap(badge_union, seal_mask):
+        problems.append(f"알림 배지가 편지봉투 빨간 실링을 덮음 {overlap(badge_union, seal_mask)}px")
+    badge_on_envelope = overlap(badge_union, envelope_mask)
+    badge_on_vfold = overlap(badge_union, vfold_mask)
     bg = {"envelope": envelope_mask, "badge": badge_union}
     for name, mask in (("time", time_ink), ("date", date_ink), ("hr_badge", hr_badge),
                        ("battery_pct_pill", bat_pill), ("weather_pill", wx_pill),
@@ -2118,7 +2178,76 @@ def verify_text_layout() -> tuple[list[str], dict]:
         "aa_total": aa_total,
         "steps_samples": steps_samples_info,
         "badge_samples": badge_samples_info,
+        "envelope_overlap": {"badge_on_envelope": badge_on_envelope, "badge_on_vfold": badge_on_vfold,
+                             "badge_on_seal": overlap(badge_union, seal_mask)},
     }
+    return problems, info
+
+
+def verify_hud_icons() -> tuple[list[str], dict]:
+    """v1.10 하단 진행바 좌우 32×32 아이콘 + 진행바 — 크기·α 0/255·겹침 0px·간격·정렬 검증."""
+    import numpy as np
+    from PIL import Image
+
+    problems: list[str] = []
+    info: dict = {}
+
+    def gap(a, b):
+        ya, xa = np.nonzero(a)
+        yb, xb = np.nonzero(b)
+        if len(xa) == 0 or len(xb) == 0:
+            return None
+        a_pts = np.stack([xa, ya], 1).astype(float)
+        b_pts = np.stack([xb, yb], 1).astype(float)
+        best = 1e9
+        for i in range(0, len(a_pts), 500):
+            chunk = a_pts[i:i + 500]
+            d2 = ((chunk[:, None, :] - b_pts[None, :, :]) ** 2).sum(-1)
+            best = min(best, float(d2.min()))
+        return round(math.sqrt(best) - 1, 2)
+
+    pill = _pill_mask(EXTRA_BOXES["hud_badge_row"], 22)
+    bar_box = LAYOUT["progress_bg"]
+    bar_mask = _pill_mask(bar_box, bar_box[3] // 2)
+    bar_cy = bar_box[1] + bar_box[3] / 2
+    pill_bottom = EXTRA_BOXES["hud_badge_row"][1] + EXTRA_BOXES["hud_badge_row"][3] - 1
+    for key, asset in (("shoe_icon", "icon_steps"), ("finish_flag", "icon_finish_flag")):
+        box = LAYOUT[key]
+        x, y, w, h = box
+        rgba = np.array(Image.open(
+            ROOT / f"app/src/main/res/drawable-nodpi/{asset}.png").convert("RGBA"))
+        if rgba.shape[:2] != (h, w):
+            problems.append(f"{asset}.png 크기 {rgba.shape[1]}×{rgba.shape[0]} != {w}×{h}")
+            continue
+        alpha = rgba[..., 3]
+        levels = sorted(int(v) for v in np.unique(alpha))
+        if not set(levels) <= {0, 255}:
+            problems.append(f"{asset}.png 알파가 0/255가 아님(AA): {levels[:6]}")
+        opaque = alpha > 0
+        mask = np.zeros((CANVAS, CANVAS), dtype=bool)
+        mask[y:y + h, x:x + w] = opaque
+        ys, xs = np.nonzero(mask)
+        overlap_pill = int((mask & pill).sum())
+        overlap_bar = int((mask & bar_mask).sum())
+        if overlap_pill:
+            problems.append(f"{key}이(가) HUD 필과 겹침 {overlap_pill}px")
+        if overlap_bar:
+            problems.append(f"{key}이(가) 진행바와 겹침 {overlap_bar}px")
+        cy = y + h / 2
+        if abs(cy - bar_cy) > 1e-6:
+            problems.append(f"{key} 세로 중심 {cy} != 진행바 중심 {bar_cy}")
+        radius = np.hypot(xs + 0.5 - CENTER, ys + 0.5 - CENTER).max()
+        colors = len(np.unique(rgba[opaque][:, :3], axis=0))
+        info[key] = {
+            "asset": asset, "box": box, "opaque_bbox": [int(xs.min()), int(ys.min()),
+                                                          int(xs.max()) + 1, int(ys.max()) + 1],
+            "opaque_px": int(opaque.sum()), "colors": colors, "alpha": levels,
+            "bezel_opaque_margin": round(BEZEL_RADIUS - float(radius), 2),
+            "gap_to_pill": gap(mask, pill), "gap_to_bar": gap(mask, bar_mask),
+            "ink_top_row_gap_to_pill": int(ys.min()) - pill_bottom - 1,
+        }
+    info["bar"] = {"box": bar_box, "center_y": bar_cy,
+                   "gap_to_pill": gap(bar_mask, pill)}
     return problems, info
 
 
@@ -2170,6 +2299,9 @@ def main() -> int:
     expression_problems, expression_info = verify_v110_expressions()
     for problem in expression_problems:
         print(f"v1.10 식 검증 실패: {problem}", file=sys.stderr)
+    hud_problems, hud_info = verify_hud_icons()
+    for problem in hud_problems:
+        print(f"하단 아이콘 검증 실패: {problem}", file=sys.stderr)
     print(f"텍스트 잉크(그림자 포함) — 시간 {text_info['time_rect']} · 날짜 {text_info['date_rect']} · "
           f"AM/PM {text_info['am_pm_rect']} · AA {text_info['aa_total']}px")
     print(f"  {text_info['time_note']}")
@@ -2187,6 +2319,14 @@ def main() -> int:
     print("  알림 배지 숫자:", ", ".join(
         f"{k!r} 배지 w{v['w']} 잉크 {v['ink']} 밖 {v['outside_px']}px"
         for k, v in text_info["badge_samples"].items()))
+    print(f"  편지봉투·배지 겹침: 배지∩봉투 {text_info['envelope_overlap']['badge_on_envelope']}px "
+          f"(V접힘 {text_info['envelope_overlap']['badge_on_vfold']}px · 실링 {text_info['envelope_overlap']['badge_on_seal']}px)")
+    for key in ("shoe_icon", "finish_flag"):
+        h = hud_info[key]
+        print(f"  하단 {key} {h['box']} 잉크 {h['opaque_bbox']} · {h['colors']}색 α {h['alpha']} · "
+              f"베젤 여유(잉크) {h['bezel_opaque_margin']}px · HUD 필과 {h['gap_to_pill']}px(잉크 첫 행 {h['ink_top_row_gap_to_pill']}px) · "
+              f"진행바와 {h['gap_to_bar']}px · 겹침 0px")
+    print(f"  하단 진행바 {hud_info['bar']['box']} 중심 y {hud_info['bar']['center_y']} · HUD 필과 {hud_info['bar']['gap_to_pill']}px")
     print(f"  v1.10 식 검산 {expression_info['checked']}건 · overflow 식 {expression_info['overflow_expr_len']}자 · "
           f"배지 폭 식 {expression_info['width_expr_len']}자 · 1→{expression_info['badge_widths'][1]} "
           f"12→{expression_info['badge_widths'][12]} 99→{expression_info['badge_widths'][99]} "
@@ -2195,7 +2335,8 @@ def main() -> int:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 
     if (failures or macro_problems or font_effect_problems or weather_condition_problems
-            or weather_thermo_problems or battery_problems or text_problems or expression_problems):
+            or weather_thermo_problems or battery_problems or text_problems or expression_problems
+            or hud_problems):
         return 1
 
     # 4) 파일 쓰기

@@ -87,7 +87,7 @@ def build_guide() -> Image.Image:
     fill_box(gw.EXTRA_BOXES["weather_icon"], "#FFD24A", 60)
     fill_box(gw.EXTRA_BOXES["weather_thermo"], "#38BDF8", 90)
     fill_box(gw.ENVELOPE_BOX, "#FFFFFF", 70)
-    fill_box((gw.NOTIFY_BADGE_RIGHT - 32, gw.NOTIFY_BADGE_Y, 32, gw.NOTIFY_BADGE_H), "#E5484D", 80)
+    fill_box((gw.NOTIFY_BADGE_RIGHT - 38, gw.NOTIFY_BADGE_Y, 38, gw.NOTIFY_BADGE_H), "#E5484D", 80)
     fill_box(gw.AOD_PCT_BOX, "#8A93A6", 60)
     for key in ("time", "date", "steps", "heart_icon", "heart_rate", "shoe_icon",
                 "progress_bg", "progress_fill", "finish_flag", "am_pm"):
@@ -170,12 +170,12 @@ def build_guide() -> Image.Image:
     outline_box(gw.LAYOUT["heart_icon"], HUD_COLORS["heart_icon"], "♥ 195,174")
     outline_box(gw.LAYOUT["heart_rate"], HUD_COLORS["heart_rate"], "HR 221,171 44×30",
                 label_pos=(248, 156))
-    outline_box(gw.LAYOUT["shoe_icon"], HUD_COLORS["shoe_icon"], "112,380", label_pos=(104, 405))
-    outline_box(gw.LAYOUT["progress_bg"], HUD_COLORS["progress_bg"], "BAR 149,382 152×20",
-                label_pos=(232, 371))
+    outline_box(gw.LAYOUT["shoe_icon"], HUD_COLORS["shoe_icon"], "118,379 32×32", label_pos=(100, 412))
+    outline_box(gw.LAYOUT["progress_bg"], HUD_COLORS["progress_bg"], "BAR 151,385 148×20",
+                label_pos=(214, 374))
     outline_box(gw.LAYOUT["progress_fill"], HUD_COLORS["progress_fill"],
-                "fill 151,384 max 148×16", label_pos=(153, 385))
-    outline_box(gw.LAYOUT["finish_flag"], HUD_COLORS["finish_flag"], "314,380", label_pos=(300, 405))
+                "fill 153,387 max 144×16", label_pos=(155, 389))
+    outline_box(gw.LAYOUT["finish_flag"], HUD_COLORS["finish_flag"], "298,379 32×32", label_pos=(292, 412))
     # v1.10 AOD 전용 진행률 (인터랙티브 숨김) — 6시 Now Bar(y > 402)는 인터랙티브에서 빈다
     outline_box(gw.AOD_PCT_BOX, "#8A93A6", "AOD-only 50% (interactive α=0)", label_pos=(188, 438))
 
@@ -206,10 +206,10 @@ def build_guide() -> Image.Image:
 
     # v1.10 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지 — Transform 없음, 주황 점(x 0..18) 회피
     outline_box(gw.ENVELOPE_BOX, "#FFFFFF", f"ENVELOPE {gw.ENVELOPE_BOX[0]},{gw.ENVELOPE_BOX[1]} {gw.ENVELOPE_BOX[2]}×{gw.ENVELOPE_BOX[3]}",
-                label_pos=(gw.ENVELOPE_BOX[0] + gw.ENVELOPE_BOX[2] + 4, gw.ENVELOPE_BOX[1] + gw.ENVELOPE_BOX[3] + 2))
-    outline_box((gw.NOTIFY_BADGE_RIGHT - 32, gw.NOTIFY_BADGE_Y, 32, gw.NOTIFY_BADGE_H), "#E5484D",
-                "BADGE right 66, y 203 16px, w 14/15/16/19/20/23/32", label_pos=(8, 148))
-    draw.text((8, 159), "system dot x 0..18, y 218..234", font=font_small, fill=(253, 186, 116, 255))
+                label_pos=(gw.ENVELOPE_BOX[0] + gw.ENVELOPE_BOX[2] + 4, gw.ENVELOPE_BOX[1] - 2))
+    outline_box((gw.NOTIFY_BADGE_RIGHT - 38, gw.NOTIFY_BADGE_Y, 38, gw.NOTIFY_BADGE_H), "#E5484D",
+                "BADGE right 66, y 188 28px, w 22/24/30/32/38/32", label_pos=(8, 168))
+    draw.text((8, 180), "system dot x 0..18, y 218..234", font=font_small, fill=(253, 186, 116, 255))
     draw.rectangle([0, 218, 18, 234], outline=(245, 130, 32, 150))
 
     # 안전 여유 원(r=215)과 베젤(r=225)

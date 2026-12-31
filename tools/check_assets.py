@@ -77,19 +77,19 @@ ASSETS: list[dict] = [
     A("icon_thermometer_hot.png", (14, 20), "sprite", "날씨"),    # ≥ 30°  #F87171
     # 목표 달성 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     *(A(f"confetti_{i}.png", (112, 88), "sprite", "폭죽") for i in range(6)),
-    # HUD 아이콘 (v1.1: 숫자 옆 신발 제거 → icon_steps는 진행바 좌측 전용)
-    A("icon_steps.png", (24, 24), "sprite", "HUD"),
+    # HUD 아이콘 (v1.10: 진행바 좌우 32×32 — 갈색·초록 가죽 등산화 · 흑백 체커보드 골인 깃발)
+    A("icon_steps.png", (32, 32), "sprite", "HUD"),
     A("icon_heart_gray.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_blue.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_green.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_yellow.png", (24, 24), "sprite", "HUD"),
     A("icon_heart_red.png", (24, 24), "sprite", "HUD"),
-    A("icon_finish_flag.png", (24, 24), "sprite", "HUD"),
+    A("icon_finish_flag.png", (32, 32), "sprite", "HUD"),
     # AOD (SPEC §13)
     A("aod_character.png", (52, 64), "sprite", "AOD"),
     A("aod_path.png", (450, 450), "aod_low_ink", "AOD"),
-    # v1.10 알림 편지봉투 — 9시 방향 고정 38×26 (2px 도트 19×13, 6색, AA 0) — [UNREAD_NOTIFICATION_COUNT] > 0일 때만
-    A("icon_notification_envelope.png", (38, 26), "sprite", "알림"),
+    # v1.10 알림 편지봉투 — 9시 방향 고정 44×30 (2px 도트 22×15, 6색, AA 0) — [UNREAD_NOTIFICATION_COUNT] > 0일 때만
+    A("icon_notification_envelope.png", (44, 30), "sprite", "알림"),
     # 피커·런처 미리보기 (watch_face_info.xml / AndroidManifest.xml)
     A("preview.png", (450, 450), "opaque", "미리보기"),
 ]
@@ -109,9 +109,11 @@ DOT2_MAX_COLORS: dict[str, int] = {
     "character_idle.png": 16,
     **{f"icon_map_{key}.png": 32 for key in ("forest", "beach", "snow", "desert", "space", "blossom")},
     "aod_character.png": 1,
+    "icon_steps.png": 10,          # v1.10 등산화 (16×16 논리 × 2px + #12161D 외곽선)
+    "icon_finish_flag.png": 4,     # v1.10 체커보드 골인 깃발 (16×16 논리 × 2px + #12161D 외곽선)
 }
 
-# v1.10 알림 편지봉투 — 2px 도트 19×13 · AA 0%(알파 0/255) 허용 색 6종
+# v1.10 알림 편지봉투 — 2px 도트 22×15 · AA 0%(알파 0/255) 허용 색 6종
 # (#FFFFFF 몸통 · #DCE3EC 접힌 덮개 · #B6C2D1 V 접힘선 · #E5484D 실링 · #B91C1C 실링 음영 · #12161D 외곽선)
 ENVELOPE_COLORS = {(255, 255, 255), (220, 227, 236), (182, 194, 209), (229, 72, 77), (185, 28, 28), (18, 22, 29)}
 

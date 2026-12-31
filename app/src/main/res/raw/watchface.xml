@@ -346,39 +346,39 @@
         <Image resource="aod_character" />
       </PartImage>
     </Group>
-    <!-- 9. 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지 (v1.10 확정 1안) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, 편지봉투 38×26 (22, 212 · Transform 없음), 배지 y 203 16px·오른쪽 끝 x 66·폭 14/15/16/19/20/23/32, 흰 숫자 12px(>99는 99+), AOD 숨김 -->
+    <!-- 9. 9시 방향 고정 알림 편지봉투 44×30 + 우상단 빨간 배지 24px (v1.10 확정 1안) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, 편지봉투 44×30 (22, 210 · Transform 없음), 배지 y 188 28px·반지름 6·오른쪽 끝 x 66·폭 22/24/30/32/38/32, 흰 숫자 24px(>99는 12px 99+), AOD 숨김 -->
     <Condition>
       <Expressions>
         <Expression name="has_unread_notifications"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 0]]></Expression>
       </Expressions>
       <Compare expression="has_unread_notifications">
-        <PartImage x="22" y="212" width="38" height="26" name="notification_envelope">
+        <PartImage x="22" y="210" width="44" height="30" name="notification_envelope">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Image resource="icon_notification_envelope" />
         </PartImage>
         <PartDraw x="0" y="0" width="450" height="450" name="notification_badge">
           <Variant mode="AMBIENT" target="alpha" value="0" />
-          <RoundRectangle x="53" y="204" width="12" height="14" cornerRadiusX="3" cornerRadiusY="3">
+          <RoundRectangle x="53" y="189" width="20" height="26" cornerRadiusX="5" cornerRadiusY="5">
             <Fill color="#ffe5484d" />
             <Stroke color="#ff12161d" thickness="2" />
-            <Transform target="x" value="((66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32)) + 1)" />
-            <Transform target="width" value="(([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32) - 2)" />
+            <Transform target="x" value="((66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32)) + 1)" />
+            <Transform target="width" value="(([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32) - 2)" />
           </RoundRectangle>
         </PartDraw>
         <PartDraw x="0" y="0" width="450" height="450" name="notification_badge_hi">
           <Variant mode="AMBIENT" target="alpha" value="0" />
-          <Rectangle x="55" y="205" width="8" height="1">
+          <Rectangle x="55" y="190" width="14" height="1">
             <Fill color="#fff87171" />
-            <Transform target="x" value="((66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32)) + 3)" />
-            <Transform target="width" value="(([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32) - 6)" />
+            <Transform target="x" value="((66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32)) + 3)" />
+            <Transform target="width" value="(([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32) - 6)" />
           </Rectangle>
         </PartDraw>
         <PartDraw x="0" y="0" width="450" height="450" name="notification_badge_shade">
           <Variant mode="AMBIENT" target="alpha" value="0" />
-          <Rectangle x="55" y="216" width="8" height="1">
+          <Rectangle x="55" y="213" width="14" height="1">
             <Fill color="#ff991b1b" />
-            <Transform target="x" value="((66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32)) + 3)" />
-            <Transform target="width" value="(([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32) - 6)" />
+            <Transform target="x" value="((66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32)) + 3)" />
+            <Transform target="width" value="(([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32) - 6)" />
           </Rectangle>
         </PartDraw>
         <Condition>
@@ -386,10 +386,10 @@
             <Expression name="notify_many"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 99]]></Expression>
           </Expressions>
           <Compare expression="notify_many">
-            <PartText x="52" y="203" width="14" height="16" name="notification_badge_count_many">
+            <PartText x="52" y="188" width="22" height="28" name="notification_badge_count_many">
               <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Transform target="x" value="(66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32))" />
-              <Transform target="width" value="([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32)" />
+              <Transform target="x" value="(66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32))" />
+              <Transform target="width" value="([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32)" />
               <Text align="CENTER">
                 <Font family="galmuri_11_bold" size="12" color="#ffffffff">99+</Font>
               </Text>
@@ -399,12 +399,12 @@
             </PartText>
           </Compare>
           <Default>
-            <PartText x="52" y="203" width="14" height="16" name="notification_badge_count">
+            <PartText x="53" y="189" width="22" height="28" name="notification_badge_count">
               <Variant mode="AMBIENT" target="alpha" value="0" />
-              <Transform target="x" value="(66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32))" />
-              <Transform target="width" value="([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? ([UNREAD_NOTIFICATION_COUNT] == 1 ? 14 : 15) : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 5 : 8) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 3 : 7)) : 32)" />
+              <Transform target="x" value="((66 - ([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32)) + 1)" />
+              <Transform target="width" value="([UNREAD_NOTIFICATION_COUNT] &lt; 10 ? 22 : [UNREAD_NOTIFICATION_COUNT] &lt; 100 ? (8 + (floor([UNREAD_NOTIFICATION_COUNT] / 10) == 1 ? 10 : 16) + ([UNREAD_NOTIFICATION_COUNT] % 10 == 1 ? 6 : 14)) : 32)" />
               <Text align="CENTER">
-                <Font family="galmuri_11_bold" size="12" color="#ffffffff">
+                <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                   <Template>%d<Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
                   </Template>
                 </Font>
@@ -1081,25 +1081,25 @@
     <!-- 12. 진행바 — 좌측 신발 아이콘 + 녹색 채움 + 우측 흰 깃발 아이콘 (v1.10: 인터랙티브 진행률 필·텍스트 삭제 — 진행률은 걸음수 한 줄에 통합, AOD 전용 50%만 남김) -->
     <PartDraw x="0" y="0" width="450" height="450" name="progress_background">
       <Variant mode="AMBIENT" target="alpha" value="0" />
-      <RoundRectangle x="149" y="382" width="152" height="20" cornerRadiusX="10" cornerRadiusY="10">
+      <RoundRectangle x="151" y="385" width="148" height="20" cornerRadiusX="10" cornerRadiusY="10">
         <Fill color="#ff1f2937" />
         <Stroke color="#ff000000" thickness="2" />
       </RoundRectangle>
     </PartDraw>
     <PartDraw x="0" y="0" width="450" height="450" name="progress_fill">
       <Variant mode="AMBIENT" target="alpha" value="0" />
-      <RoundRectangle x="151" y="384" width="148" height="16" cornerRadiusX="8" cornerRadiusY="8">
-        <Transform target="width" value="148 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100)) / 100">
+      <RoundRectangle x="153" y="387" width="144" height="16" cornerRadiusX="8" cornerRadiusY="8">
+        <Transform target="width" value="144 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100)) / 100">
           <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
         </Transform>
         <Fill color="#ff22c55e" />
       </RoundRectangle>
     </PartDraw>
-    <PartImage x="112" y="380" width="24" height="24" name="shoe_icon">
+    <PartImage x="118" y="379" width="32" height="32" name="shoe_icon">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Image resource="icon_steps" />
     </PartImage>
-    <PartImage x="314" y="380" width="24" height="24" name="finish_flag_icon">
+    <PartImage x="298" y="379" width="32" height="32" name="finish_flag_icon">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Image resource="icon_finish_flag" />
     </PartImage>

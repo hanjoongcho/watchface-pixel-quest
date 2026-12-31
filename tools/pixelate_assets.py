@@ -5,7 +5,7 @@
     python3 tools/pixelate_assets.py --check      # 파일을 쓰지 않고 현재 상태만 검사
 
 v0.1.5(v1.9)에서 캐릭터·맵 아이콘을 2px 도트로, v1.9.1(v0.1.5 v2)에서 맵 6종을 **3px 도트(28색)** 로,
-v1.10(v0.1.6)에서 알림 편지봉투 38×26(2px 도트 19×13)을 바꿨다.
+v1.10(v0.1.6)에서 알림 편지봉투 44×30(2px 도트 22×15)과 하단 진행바 좌우 아이콘 32×32(등산화·체커 깃발)를 바꿨다.
   1. 맵 6종  map_*.png       450×450 → 150×150 평균 다운샘플 → Median-Cut 28색 → ×3 NEAREST 450×450
      (v1.9.1 3px 재생성은 2px(v1.9) 맵에 다시 돌린 것이 아니라, v0.1.4 원본 450×450에서 한 번에 변환한 것이다 —
       이중 열화 금지. 이미 3px·≤28색이면 SKIP하므로 두 번 실행해도 결과가 같다.)
@@ -13,8 +13,10 @@ v1.10(v0.1.6)에서 알림 편지봉투 38×26(2px 도트 19×13)을 바꿨다.
      (알파는 평균 128 이상이면 255, 아니면 0으로 이진화 — 안티앨리어싱 0)
   3. 맵 아이콘 6종 icon_map_*.png 96×96 → 48×48 평균 다운샘플 → Median-Cut 32색 → ×2 NEAREST 96×96
   4. AOD 실루엣 aod_character.png — 새 character_idle의 2px 불투명 실루엣을 1색(#8A93A6)으로 다시 그린다.
-  5. 알림 편지봉투 icon_notification_envelope.png 38×26 — 2px 도트 19×13 격자 편지봉투(6색: #FFFFFF 몸통 ·
+  5. 알림 편지봉투 icon_notification_envelope.png 44×30 — 2px 도트 22×15 격자 편지봉투(6색: #FFFFFF 몸통 ·
      #DCE3EC 접힌 덮개 · #B6C2D1 V 접힘선 · #E5484D 빨간 실링 · #B91C1C 실링 음영 · #12161D 외곽선, AA 0%).
+  6. 하단 진행바 좌우 아이콘 32×32 — 16×16 논리 × 2px 도트 직접 작성 스프라이트(α 0/255, AA 0%):
+     icon_steps.png 갈색·초록 가죽 등산화(A안 시작) · icon_finish_flag.png 흑백 체커보드 골인 깃발(A안 도착).
 
 이미 목표 도트이고 색 수가 목표 이하인 파일은 그대로 둔다(두 번 실행해도 같은 결과 — 멱등).
 픽셀 아트의 길·깃발·다리·집 좌표는 다운샘플이 블록 경계에서만 이뤄지므로 그대로 유지된다.
@@ -42,10 +44,10 @@ CHARACTER_COLORS = 16
 ICON_BLOCK = 2
 ICON_COLORS = 32
 
-# v1.10 알림 편지봉투 — 확정 1안(9시 방향 고정 38×26 · 2px 도트 19×13 · 6색 · AA 0)
+# v1.10 알림 편지봉투 — 확정 1안(9시 방향 고정 44×30 · 2px 도트 22×15 · 6색 · AA 0)
 ENVELOPE_CELL = 2
-ENVELOPE_COLS, ENVELOPE_ROWS = 19, 13
-ENVELOPE_W, ENVELOPE_H = 38, 26
+ENVELOPE_COLS, ENVELOPE_ROWS = 22, 15
+ENVELOPE_W, ENVELOPE_H = 44, 30
 ENVELOPE_PALETTE = {
     "O": (18, 22, 29, 255),      # #12161D 외곽선
     "W": (255, 255, 255, 255),   # #FFFFFF 몸통
@@ -153,7 +155,7 @@ def build_aod_character(idle_image):
 
 
 def _envelope_grid() -> list[str]:
-    """19×13 셀(38×26px) 편지봉투 — 외곽 1셀(2px), 내부 17×11셀, V 접힘 + 3×3셀(6×6px) 실링."""
+    """22×15 셀(44×30px) 편지봉투 — 외곽 1셀(2px), V 접힘(b/g), 4×3셀(8×6px) 빨간 실링."""
     W, H = ENVELOPE_COLS, ENVELOPE_ROWS
     g = [["." for _ in range(W)] for _ in range(H)]
     for x in range(1, W - 1):
@@ -165,24 +167,22 @@ def _envelope_grid() -> list[str]:
     for y in range(1, H - 1):
         for x in range(1, W - 1):
             g[y][x] = "W"
-    left = [1, 2, 3, 4, 5, 6, 8]
-    right = [17, 16, 15, 14, 13, 12, 10]
-    for k in range(7):
-        y = 1 + k
-        g[y][left[k]] = "f"
-        g[y][right[k]] = "f"
-        for x in range(left[k] + 1, right[k]):
-            g[y][x] = "F"
-    # 실링 3×3셀 (rows 8..10, cols 8..10) — V 끝을 덮는다
-    seal = ("RRR", "RRr", "rrr")
-    for dy in range(3):
-        for dx in range(3):
-            g[8 + dy][8 + dx] = seal[dy][dx]
+    tip_y = 8
+    for y in range(1, tip_y):
+        lb, rb = y, W - 1 - y
+        for x in range(lb, rb + 1):
+            g[y][x] = "f" if x in (lb, rb) else "F"
+    for x, ch in ((9, "f"), (10, "F"), (11, "F"), (12, "f")):
+        g[tip_y][x] = ch
+    seal = ("RRRR", "RRRr", "rrrr")
+    for dy, row in enumerate(seal):
+        for dx, ch in enumerate(row):
+            g[9 + dy][9 + dx] = ch
     return ["".join(row) for row in g]
 
 
 def build_notification_envelope():
-    """v1.10 확정 1안 — 38×26 편지봉투 (2px 도트 19×13, 6색, AA 0%)."""
+    """v1.10 확정 1안 — 44×30 편지봉투 (2px 도트 22×15, 6색, AA 0%)."""
     from PIL import Image
 
     img = Image.new("RGBA", (ENVELOPE_W, ENVELOPE_H), (0, 0, 0, 0))
@@ -195,6 +195,84 @@ def build_notification_envelope():
             for dy in range(ENVELOPE_CELL):
                 for dx in range(ENVELOPE_CELL):
                     px[cx * ENVELOPE_CELL + dx, cy * ENVELOPE_CELL + dy] = color
+    return img
+
+
+# v1.10 하단 진행바 좌우 32×32 아이콘 — A안(등산화 · 체커보드 골인 깃발)
+#   16×16 논리 × 2px 도트 + #12161D 외곽선, α 0/255 · AA 0px.
+HUD_ICON_CELL = 2
+HUD_ICON_PALETTE = {
+    "K": (18, 22, 29, 255),      # #12161D 외곽선
+    "B": (176, 106, 44, 255),    # #B06A2C 가죽 중간
+    "b": (124, 62, 33, 255),     # #7C3E21 가죽 어두움
+    "H": (214, 154, 85, 255),    # #D69A55 가죽 하이라이트
+    "G": (63, 143, 78, 255),     # #3F8F4E 초록 가죽
+    "g": (46, 107, 59, 255),     # #2E6B3B 초록 어두움
+    "h": (111, 191, 115, 255),   # #6FBF73 초록 하이라이트
+    "L": (244, 232, 200, 255),   # #F4E8C8 신발끈
+    "S": (217, 199, 163, 255),   # #D9C7A3 중창
+    "s": (74, 56, 38, 255),      # #4A3826 밑창
+    "P": (241, 200, 54, 255),    # #F1C836 깃대 금색
+    "W": (250, 252, 255, 255),   # #FAFCFF 흰 칸
+    "D": (52, 64, 84, 255),      # #344054 검은 칸
+}
+# 시작 — 갈색·초록 가죽 등산화 (오른쪽을 향함)
+_BOOT_GRID = [
+    "................",
+    ".....KKKKKK.....",
+    "....KhhhhhhK....",
+    "...KhGGGGGGhK...",
+    "...KgGGGGGGgK...",
+    "...KKKKKKKKKK...",
+    "...KBBBBBBBBK...",
+    "...KBHBBBBBBK...",
+    "...KBhLLLBBBK...",
+    "...KBBBBBBBBK...",
+    "...KBHhLLLBBK...",
+    "...KBBBBBBBBBBK.",
+    "..KKBBBBBBBBBBK.",
+    ".KbbbbbbbbbbbbK.",
+    ".KSSSsSSSSsSSSK.",
+    "..KKKKKKKKKKKKK.",
+]
+# 도착 — 흑백 체커보드 골인 깃발 (깃대 x2..4, 깃발 x5..15)
+_CHECKER_FLAG_GRID = [
+    "..KPKKKKKKKKKKKK",
+    "..KPKWWDDWWDDWWK",
+    "..KPKWWDDWWDDWWK",
+    "..KPKDDWWDDWWDDK",
+    "..KPKDDWWDDWWDDK",
+    "..KPKWWDDWWDDWWK",
+    "..KPKWWDDWWDDWWK",
+    "..KPKDDWWDDWWDDK",
+    "..KPKDDWWDDWWDDK",
+    "..KPKKKKKKKKKKKK",
+    "..KPK...........",
+    "..KPK...........",
+    "..KPK...........",
+    "..KPK...........",
+    "..KPK...........",
+    "..KPK...........",
+]
+HUD_ICON_GRIDS = {"icon_steps": _BOOT_GRID, "icon_finish_flag": _CHECKER_FLAG_GRID}
+
+
+def build_hud_icon(name: str):
+    """32×32 HUD 아이콘 (16×16 논리 × 2px 도트, α 0/255 · AA 0)."""
+    from PIL import Image
+
+    rows = HUD_ICON_GRIDS[name]
+    assert len(rows) == 16 and all(len(row) == 16 for row in rows), name
+    img = Image.new("RGBA", (16 * HUD_ICON_CELL, 16 * HUD_ICON_CELL), (0, 0, 0, 0))
+    px = img.load()
+    for cy, row in enumerate(rows):
+        for cx, ch in enumerate(row):
+            color = HUD_ICON_PALETTE.get(ch)
+            if color is None:
+                continue
+            for dy in range(HUD_ICON_CELL):
+                for dx in range(HUD_ICON_CELL):
+                    px[cx * HUD_ICON_CELL + dx, cy * HUD_ICON_CELL + dy] = color
     return img
 
 
@@ -249,22 +327,39 @@ def process(directory: Path, *, check: bool) -> list[str]:
                     expected.save(aod_path)
                 rows.append("  DOT   aod_character.png — character_idle 2px 실루엣을 1색 #8A93A6으로 재생성")
 
-    # v1.10 알림 편지봉투 — 2px 도트 19×13 확정 스프라이트(멱등)
+    # v1.10 알림 편지봉투 — 2px 도트 22×15 확정 스프라이트(멱등)
     envelope_path = directory / "icon_notification_envelope.png"
     expected_envelope = build_notification_envelope()
     import numpy as np
     if envelope_path.exists():
         current_envelope = Image.open(envelope_path).convert("RGBA")
         if np.array_equal(np.array(current_envelope), np.array(expected_envelope)):
-            rows.append("  SKIP  icon_notification_envelope.png — 이미 v1.10 편지봉투 38×26 (2px 도트, 6색, AA 0)")
+            rows.append("  SKIP  icon_notification_envelope.png — 이미 v1.10 편지봉투 44×30 (2px 도트, 6색, AA 0)")
         else:
             if not check:
                 expected_envelope.save(envelope_path)
-            rows.append("  DOT   icon_notification_envelope.png — v1.10 편지봉투 38×26로 재생성")
+            rows.append("  DOT   icon_notification_envelope.png — v1.10 편지봉투 44×30로 재생성")
     else:
         if not check:
             expected_envelope.save(envelope_path)
-        rows.append("  DOT   icon_notification_envelope.png — v1.10 편지봉투 38×26 새로 생성")
+        rows.append("  DOT   icon_notification_envelope.png — v1.10 편지봉투 44×30 새로 생성")
+
+    # v1.10 하단 진행바 좌우 아이콘 32×32 — 등산화 · 체커보드 골인 깃발(멱등)
+    for name in HUD_ICON_GRIDS:
+        icon_path = directory / f"{name}.png"
+        expected_icon = build_hud_icon(name)
+        if icon_path.exists():
+            current_icon = Image.open(icon_path).convert("RGBA")
+            if np.array_equal(np.array(current_icon), np.array(expected_icon)):
+                rows.append(f"  SKIP  {name}.png — 이미 v1.10 32×32 (16×16 논리 × 2px, AA 0)")
+            else:
+                if not check:
+                    expected_icon.save(icon_path)
+                rows.append(f"  DOT   {name}.png — v1.10 32×32로 재생성")
+        else:
+            if not check:
+                expected_icon.save(icon_path)
+            rows.append(f"  DOT   {name}.png — v1.10 32×32 새로 생성")
     print("\n".join(rows))
     return problems
 
