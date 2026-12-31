@@ -7,7 +7,8 @@
 v0.1.5(v1.9)에서 캐릭터·맵 아이콘을 2px 도트로, v1.9.1(v0.1.5 v2)에서 맵 6종을 **3px 도트(28색)** 로,
 v1.10(v0.1.6)에서 알림 편지봉투 44×30(2px 도트 22×15)과 하단 진행바 좌우 아이콘 32×32(등산화·체커 깃발)를,
 v1.11(v0.1.7)에서 슬림 도트 온도계 4종을 16×24 (1px 도트)로 바꿨다.
-v1.12(v0.1.8)에서 weather_fog.png 36×36(18×18 논리 × 2px 도트)을 구름 + 어긋난 안개선 3줄로 다시 그렸다.
+v1.12(v0.1.8)에서 weather_fog.png 36×36(18×18 논리 × 2px 도트)을 구름 + 어긋난 안개선 3줄로 다시 그렸고,
+하단 진행바 좌우 32×32 아이콘을 출발 새싹(icon_steps.png) · 도착 꽃(icon_finish_flag.png)으로 바꿨다.
   1. 맵 6종  map_*.png       450×450 → 150×150 평균 다운샘플 → Median-Cut 28색 → ×3 NEAREST 450×450
      (v1.9.1 3px 재생성은 2px(v1.9) 맵에 다시 돌린 것이 아니라, v0.1.4 원본 450×450에서 한 번에 변환한 것이다 —
       이중 열화 금지. 이미 3px·≤28색이면 SKIP하므로 두 번 실행해도 결과가 같다.)
@@ -18,7 +19,9 @@ v1.12(v0.1.8)에서 weather_fog.png 36×36(18×18 논리 × 2px 도트)을 구�
   5. 알림 편지봉투 icon_notification_envelope.png 44×30 — 2px 도트 22×15 격자 편지봉투(6색: #FFFFFF 몸통 ·
      #DCE3EC 접힌 덮개 · #B6C2D1 V 접힘선 · #E5484D 빨간 실링 · #B91C1C 실링 음영 · #12161D 외곽선, AA 0%).
   6. 하단 진행바 좌우 아이콘 32×32 — 16×16 논리 × 2px 도트 직접 작성 스프라이트(α 0/255, AA 0%):
-     icon_steps.png 갈색·초록 가죽 등산화(A안 시작) · icon_finish_flag.png 흑백 체커보드 골인 깃발(A안 도착).
+     v1.12(v0.1.8) 확정 시안 — icon_steps.png 출발 새싹(갈색 흙 더미 + 초록 줄기 + 좌우 대칭 입체 잎 2장, 9색)
+     · icon_finish_flag.png 도착 꽃(갈색 흙 더미 + 짧은 줄기 + 작은 잎 2장 + 핑크 3톤 꽃잎 8장 + 노란 꽃술, 15색).
+     외곽선은 8-이웃 팽창으로 자동 생성한 #12161D(2px)다.
   7. 슬림 도트 온도계 4종 icon_thermometer_{cold,mild,warm,hot}.png 16×24 — 1px 도트(α 0/255, AA 0%),
      슬림 유리관 8px + 둥근 구부 14px + 얇은 중앙 수은 기둥 2px + 우측 유리 안 눈금 + 왼쪽 하이라이트/오른쪽 연회색 음영.
      수은주 색 4구간(≤0 #38BDF8 · 1–19 #4ADE80 · 20–29 #FACC15 · ≥30 #F87171)과 기둥 높이가 구간별로 다르다
@@ -207,72 +210,167 @@ def build_notification_envelope():
     return img
 
 
-# v1.10 하단 진행바 좌우 32×32 아이콘 — A안(등산화 · 체커보드 골인 깃발)
-#   16×16 논리 × 2px 도트 + #12161D 외곽선, α 0/255 · AA 0px.
+# v1.12(v0.1.8) 하단 진행바 좌우 32×32 아이콘 — 확정 시안: 출발 새싹 · 도착 꽃
+#   16×16 논리 × 2px 도트 + 8-이웃 자동 외곽선 #12161D(2px), α 0/255 · AA 0px.
+#   격자는 work/iconmock/sf_art.py · sf_build2.py의 확정 시안 그대로다.
 HUD_ICON_CELL = 2
+HUD_ICON_SIZE = 16
 HUD_ICON_PALETTE = {
     "K": (18, 22, 29, 255),      # #12161D 외곽선
-    "B": (176, 106, 44, 255),    # #B06A2C 가죽 중간
-    "b": (124, 62, 33, 255),     # #7C3E21 가죽 어두움
-    "H": (214, 154, 85, 255),    # #D69A55 가죽 하이라이트
-    "G": (63, 143, 78, 255),     # #3F8F4E 초록 가죽
-    "g": (46, 107, 59, 255),     # #2E6B3B 초록 어두움
-    "h": (111, 191, 115, 255),   # #6FBF73 초록 하이라이트
-    "L": (244, 232, 200, 255),   # #F4E8C8 신발끈
-    "S": (217, 199, 163, 255),   # #D9C7A3 중창
-    "s": (74, 56, 38, 255),      # #4A3826 밑창
-    "P": (241, 200, 54, 255),    # #F1C836 깃대 금색
-    "W": (250, 252, 255, 255),   # #FAFCFF 흰 칸
-    "D": (52, 64, 84, 255),      # #344054 검은 칸
+    "L": (140, 226, 86, 255),    # #8CE256 연두 하이라이트
+    "G": (74, 190, 84, 255),     # #4ABE54 초록
+    "D": (32, 132, 66, 255),     # #208442 진초록 (잎맥·음영)
+    "S": (58, 176, 80, 255),     # #3AB050 줄기 밝은 초록
+    "s": (28, 118, 62, 255),     # #1C763E 줄기 어두운 초록
+    "H": (190, 128, 66, 255),    # #BE8042 흙 하이라이트
+    "B": (140, 90, 46, 255),     # #8C5A2E 흙 중간
+    "b": (94, 56, 26, 255),      # #5E381A 흙 어두움
+    "P": (246, 122, 168, 255),   # #F67AA8 꽃잎 베이스
+    "p": (255, 170, 202, 255),   # #FFAACA 꽃잎 하이라이트
+    "d": (198, 62, 124, 255),    # #C63E7C 꽃잎 음영·경계
+    "Y": (255, 214, 64, 255),    # #FFD640 꽃술 노랑
+    "y": (255, 244, 150, 255),   # #FFF496 꽃술 하이라이트
+    "o": (214, 150, 20, 255),    # #D69614 꽃술 어두움
 }
-# 시작 — 갈색·초록 가죽 등산화 (오른쪽을 향함)
-_BOOT_GRID = [
-    "................",
-    ".....KKKKKK.....",
-    "....KhhhhhhK....",
-    "...KhGGGGGGhK...",
-    "...KgGGGGGGgK...",
-    "...KKKKKKKKKK...",
-    "...KBBBBBBBBK...",
-    "...KBHBBBBBBK...",
-    "...KBhLLLBBBK...",
-    "...KBBBBBBBBK...",
-    "...KBHhLLLBBK...",
-    "...KBBBBBBBBBBK.",
-    "..KKBBBBBBBBBBK.",
-    ".KbbbbbbbbbbbbK.",
-    ".KSSSsSSSSsSSSK.",
-    "..KKKKKKKKKKKKK.",
+# 아래 세 줄 흙 더미 — 새싹·꽃 공통 (행 12..14)
+_HUD_SOIL_ROWS = {
+    12: (4, "HHHBBBBb"),
+    13: (3, "HBHBBbBBbb"),
+    14: (2, "BBbBBbBbbbbb"),
+}
+# 새싹 잎 (왼쪽 절반 — 오른쪽은 x → 15−x 거울)
+_SPROUT_LEAF = {
+    (1, 1): "L", (1, 2): "L", (1, 3): "L", (1, 4): "L",
+    (2, 1): "L", (2, 2): "L", (2, 3): "L", (2, 4): "G", (2, 5): "G",
+    (3, 1): "G", (3, 2): "L", (3, 3): "L", (3, 4): "D", (3, 5): "L", (3, 6): "G",
+    (4, 2): "G", (4, 3): "L", (4, 4): "D", (4, 5): "D", (4, 6): "D",
+    (5, 3): "D", (5, 4): "G", (5, 5): "G", (5, 6): "D",
+    (6, 5): "D", (6, 6): "D",
+}
+# 꽃 머리 (행 1..9, 외곽선 없이 — 8-이웃 팽창으로 K 외곽선을 자동으로 두른다)
+_FLOWER_HEAD = [
+    "......ppPP......",
+    "...pPdPPPPdPp...",
+    "..pPPdPPPPdPPp..",
+    ".ppPddyyYYddPpp.",
+    ".ppPPdyyYYdPPPp.",
+    ".PPPddYYooddPPP.",
+    "..PPPdPPPPdPPP..",
+    "..dPPdPPPPdPPd..",
+    "......PPdd......",
 ]
-# 도착 — 흑백 체커보드 골인 깃발 (깃대 x2..4, 깃발 x5..15)
-_CHECKER_FLAG_GRID = [
-    "..KPKKKKKKKKKKKK",
-    "..KPKWWDDWWDDWWK",
-    "..KPKWWDDWWDDWWK",
-    "..KPKDDWWDDWWDDK",
-    "..KPKDDWWDDWWDDK",
-    "..KPKWWDDWWDDWWK",
-    "..KPKWWDDWWDDWWK",
-    "..KPKDDWWDDWWDDK",
-    "..KPKDDWWDDWWDDK",
-    "..KPKKKKKKKKKKKK",
-    "..KPK...........",
-    "..KPK...........",
-    "..KPK...........",
-    "..KPK...........",
-    "..KPK...........",
-    "..KPK...........",
-]
-HUD_ICON_GRIDS = {"icon_steps": _BOOT_GRID, "icon_finish_flag": _CHECKER_FLAG_GRID}
+# 꽃 아래 작은 잎 (왼쪽 절반 — 오른쪽은 x → 15−x 거울)
+_FLOWER_LEAF = {
+    (10, 2): "L", (10, 3): "L", (10, 4): "G",
+    (11, 3): "D", (11, 4): "G", (11, 5): "G",
+}
+
+
+def _blank_hud_grid() -> list[list[str]]:
+    return [["." for _ in range(HUD_ICON_SIZE)] for _ in range(HUD_ICON_SIZE)]
+
+
+def _dilate8(mask: list[list[bool]]) -> list[list[bool]]:
+    """8-이웃 팽창 — 외곽선 1 논리 셀(2px) 계산용."""
+    n = HUD_ICON_SIZE
+    out = [[False] * n for _ in range(n)]
+    for y in range(n):
+        for x in range(n):
+            if not mask[y][x]:
+                continue
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < n and 0 <= nx < n:
+                        out[ny][nx] = True
+    return out
+
+
+def _paint_part(canvas: list[list[str]], part: list[list[str]]) -> None:
+    """part의 불투명 셀 바깥 1셀을 K 외곽선으로 두른 뒤 part를 그대로 덮는다."""
+    mask = [[part[y][x] != "." for x in range(HUD_ICON_SIZE)] for y in range(HUD_ICON_SIZE)]
+    outline = _dilate8(mask)
+    for y in range(HUD_ICON_SIZE):
+        for x in range(HUD_ICON_SIZE):
+            if outline[y][x] and not mask[y][x]:
+                canvas[y][x] = "K"
+    for y in range(HUD_ICON_SIZE):
+        for x in range(HUD_ICON_SIZE):
+            if mask[y][x]:
+                canvas[y][x] = part[y][x]
+
+
+def _soil_part() -> list[list[str]]:
+    part = _blank_hud_grid()
+    for r, (c0, text) in _HUD_SOIL_ROWS.items():
+        for i, ch in enumerate(text):
+            part[r][c0 + i] = ch
+    return part
+
+
+def _sprout_grid() -> list[list[str]]:
+    """출발 새싹 — 흙 더미 + 초록 줄기(행 5..12) + 좌우 대칭 입체 잎 2장."""
+    canvas = _blank_hud_grid()
+    _paint_part(canvas, _soil_part())
+    stem = _blank_hud_grid()
+    for r in range(5, 13):
+        stem[r][7] = "S"
+        stem[r][8] = "s"
+    _paint_part(canvas, stem)
+    left = _blank_hud_grid()
+    for (r, x), ch in _SPROUT_LEAF.items():
+        left[r][x] = ch
+    _paint_part(canvas, left)
+    right = _blank_hud_grid()
+    for (r, x), ch in _SPROUT_LEAF.items():
+        right[r][HUD_ICON_SIZE - 1 - x] = ch
+    _paint_part(canvas, right)
+    return canvas
+
+
+def _flower_grid() -> list[list[str]]:
+    """도착 꽃 — 흙 더미 + 작은 잎 2장 + 짧은 줄기(행 9..12) + 8장 꽃잎 핑크 3톤 + 노란 꽃술."""
+    canvas = _blank_hud_grid()
+    _paint_part(canvas, _soil_part())
+    leaf_l = _blank_hud_grid()
+    for (r, x), ch in _FLOWER_LEAF.items():
+        leaf_l[r][x] = ch
+    _paint_part(canvas, leaf_l)
+    leaf_r = _blank_hud_grid()
+    for (r, x), ch in _FLOWER_LEAF.items():
+        leaf_r[r][HUD_ICON_SIZE - 1 - x] = ch
+    _paint_part(canvas, leaf_r)
+    stem = _blank_hud_grid()
+    for r in range(9, 13):
+        stem[r][7] = "S"
+        stem[r][8] = "s"
+    _paint_part(canvas, stem)
+    head = _blank_hud_grid()
+    for i, row in enumerate(_FLOWER_HEAD, start=1):
+        head[i] = list(row)
+    mask = [[head[y][x] != "." for x in range(HUD_ICON_SIZE)] for y in range(HUD_ICON_SIZE)]
+    outline = _dilate8(mask)
+    for y in range(HUD_ICON_SIZE):
+        for x in range(HUD_ICON_SIZE):
+            if outline[y][x] and not mask[y][x]:
+                head[y][x] = "K"
+    for y in range(HUD_ICON_SIZE):
+        for x in range(HUD_ICON_SIZE):
+            if head[y][x] != ".":
+                canvas[y][x] = head[y][x]
+    return canvas
+
+
+HUD_ICON_GRIDS = {"icon_steps": _sprout_grid, "icon_finish_flag": _flower_grid}
 
 
 def build_hud_icon(name: str):
     """32×32 HUD 아이콘 (16×16 논리 × 2px 도트, α 0/255 · AA 0)."""
     from PIL import Image
 
-    rows = HUD_ICON_GRIDS[name]
-    assert len(rows) == 16 and all(len(row) == 16 for row in rows), name
-    img = Image.new("RGBA", (16 * HUD_ICON_CELL, 16 * HUD_ICON_CELL), (0, 0, 0, 0))
+    rows = HUD_ICON_GRIDS[name]()
+    assert len(rows) == HUD_ICON_SIZE and all(len(row) == HUD_ICON_SIZE for row in rows), name
+    img = Image.new("RGBA", (HUD_ICON_SIZE * HUD_ICON_CELL, HUD_ICON_SIZE * HUD_ICON_CELL), (0, 0, 0, 0))
     px = img.load()
     for cy, row in enumerate(rows):
         for cx, ch in enumerate(row):
@@ -501,22 +599,22 @@ def process(directory: Path, *, check: bool) -> list[str]:
             expected_envelope.save(envelope_path)
         rows.append("  DOT   icon_notification_envelope.png — v1.10 편지봉투 44×30 새로 생성")
 
-    # v1.10 하단 진행바 좌우 아이콘 32×32 — 등산화 · 체커보드 골인 깃발(멱등)
+    # v1.12 하단 진행바 좌우 아이콘 32×32 — 출발 새싹 · 도착 꽃(멱등)
     for name in HUD_ICON_GRIDS:
         icon_path = directory / f"{name}.png"
         expected_icon = build_hud_icon(name)
         if icon_path.exists():
             current_icon = Image.open(icon_path).convert("RGBA")
             if np.array_equal(np.array(current_icon), np.array(expected_icon)):
-                rows.append(f"  SKIP  {name}.png — 이미 v1.10 32×32 (16×16 논리 × 2px, AA 0)")
+                rows.append(f"  SKIP  {name}.png — 이미 v1.12 32×32 (16×16 논리 × 2px, AA 0)")
             else:
                 if not check:
                     expected_icon.save(icon_path)
-                rows.append(f"  DOT   {name}.png — v1.10 32×32로 재생성")
+                rows.append(f"  DOT   {name}.png — v1.12 32×32로 재생성")
         else:
             if not check:
                 expected_icon.save(icon_path)
-            rows.append(f"  DOT   {name}.png — v1.10 32×32 새로 생성")
+            rows.append(f"  DOT   {name}.png — v1.12 32×32 새로 생성")
     # v1.11 슬림 도트 온도계 4종 16×24 (1px 도트 · AA 0) — 멱등
     for name in THERMO_MERCURY:
         thermo_path = directory / f"{name}.png"
@@ -555,7 +653,7 @@ def process(directory: Path, *, check: bool) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Pixel Quest 도트 에셋 변환기 (SPEC v1.11 §12)")
+    parser = argparse.ArgumentParser(description="Pixel Quest 도트 에셋 변환기 (SPEC v1.12 §12)")
     parser.add_argument("--dir", type=Path, default=DRAWABLE_DIR, help="drawable-nodpi 디렉터리")
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 검사만 한다")
     args = parser.parse_args()
