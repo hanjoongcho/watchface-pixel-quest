@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.9.1 §12)
+"""Pixel Quest 에셋 체크리스트 · 검증 스크립트 (SPEC v1.10 §12)
 
     python3 tools/check_assets.py            # 검사 + 리포트 (미제작 에셋은 경고)
     python3 tools/check_assets.py --strict   # 미제작 에셋도 오류로 처리 (배포 전용)
@@ -19,7 +19,7 @@
   5. watchface.xml이 실제로 참조하는 drawable / 폰트 이름과 체크리스트를 대조한다.
   6. 도트 검증: v1.9.1 맵 6종은 **3px 도트**(3×3 블록 정렬·알파 0/255·≤28색), 캐릭터 13종(≤16색)·
      맵 아이콘 6종(≤32색)·AOD 실루엣(1색)은 **2px 도트**(2×2 블록 정렬·알파 0/255)다(안티앨리어싱 0).
-  7. 알림 말풍선(v1.9.1): 50×39, 알파 0/255(AA 0%), 색은 #FFFFFF·#DCE3EC·#12161D 3색만.
+  7. 알림 편지봉투(v1.10): 38×26, 2px 도트 블록 정렬, 알파 0/255(AA 0%), 색은 #FFFFFF·#DCE3EC·#B6C2D1·#E5484D·#B91C1C·#12161D 6색만.
 
 1단계 스캐폴드에서는 아직 그리지 않은 에셋이 많으므로, 없는 파일은 "미제작(pending)"
 경고로 묶어 리포트하고 종료 코드는 0이다. 크기·투명 규칙을 어긴 기존 파일은 오류(exit 1).
@@ -80,8 +80,8 @@ ASSETS: list[dict] = [
     # AOD (SPEC §13)
     A("aod_character.png", (52, 64), "sprite", "AOD"),
     A("aod_path.png", (450, 450), "aod_low_ink", "AOD"),
-    # v1.9.1 알림 말풍선 — 클래식 타원형(오벌) 흰색 말풍선 50×39 (캐릭터 머리 위 [UNREAD_NOTIFICATION_COUNT] > 0일 때만)
-    A("bubble_notification.png", (50, 39), "sprite", "알림"),
+    # v1.10 알림 편지봉투 — 9시 방향 고정 38×26 (2px 도트 19×13, 6색, AA 0) — [UNREAD_NOTIFICATION_COUNT] > 0일 때만
+    A("icon_notification_envelope.png", (38, 26), "sprite", "알림"),
     # 피커·런처 미리보기 (watch_face_info.xml / AndroidManifest.xml)
     A("preview.png", (450, 450), "opaque", "미리보기"),
 ]
@@ -103,8 +103,9 @@ DOT2_MAX_COLORS: dict[str, int] = {
     "aod_character.png": 1,
 }
 
-# v1.9.1 알림 말풍선 — AA 0%(알파 0/255) 허용 색 3종 (#FFFFFF · #DCE3EC · #12161D)
-BUBBLE_COLORS = {(255, 255, 255), (220, 227, 236), (18, 22, 29)}
+# v1.10 알림 편지봉투 — 2px 도트 19×13 · AA 0%(알파 0/255) 허용 색 6종
+# (#FFFFFF 몸통 · #DCE3EC 접힌 덮개 · #B6C2D1 V 접힘선 · #E5484D 실링 · #B91C1C 실링 음영 · #12161D 외곽선)
+ENVELOPE_COLORS = {(255, 255, 255), (220, 227, 236), (182, 194, 209), (229, 72, 77), (185, 28, 28), (18, 22, 29)}
 
 
 def check_dot(image, block: int, max_colors: int) -> list[str]:
@@ -130,19 +131,24 @@ def check_dot(image, block: int, max_colors: int) -> list[str]:
     return problems
 
 
-def check_bubble(image) -> list[str]:
-    """v1.9.1 알림 말풍선 — 알파 0/255(AA 0%), 색은 #FFFFFF·#DCE3EC·#12161D 3색만."""
+def check_envelope(image) -> list[str]:
+    """v1.10 알림 편지봉투 — 2px 도트 블록 정렬 · 알파 0/255(AA 0%) · 색은 6색만."""
     import numpy as np
 
-    a = np.array(image.convert("RGBA"))
     problems: list[str] = []
+    a = np.array(image.convert("RGBA"))
+    h, w = a.shape[:2]
+    cells = a.reshape(h // 2, 2, w // 2, 2, 4)
+    if not bool((cells == cells[:, :1, :, :1]).all()):
+        bad = int((cells != cells[:, :1, :, :1]).any(axis=(1, 3, 4)).sum())
+        problems.append(f"2px 블록 정렬 위반 {bad}블록 — 안티앨리어싱/비정수 도트")
     alpha_levels = set(np.unique(a[..., 3]).tolist())
     if not alpha_levels <= {0, 255}:
         problems.append(f"알파가 0/255가 아님(AA 발생): {sorted(alpha_levels)[:6]}")
     opaque = a[a[..., 3] > 0][:, :3]
     colors = {tuple(int(v) for v in c) for c in np.unique(opaque.reshape(-1, 3), axis=0)}
-    extra = colors - BUBBLE_COLORS
-    missing = BUBBLE_COLORS - colors
+    extra = colors - ENVELOPE_COLORS
+    missing = ENVELOPE_COLORS - colors
     if extra:
         problems.append(f"허용하지 않은 색: {sorted(extra)}")
     if missing:
@@ -261,8 +267,8 @@ def main() -> int:
             rule_problems = rule_problems + check_dot(image, 3, DOT3_MAX_COLORS[spec["name"]])
         if spec["name"] in DOT2_MAX_COLORS:
             rule_problems = rule_problems + check_dot(image, 2, DOT2_MAX_COLORS[spec["name"]])
-        if spec["name"] == "bubble_notification.png":
-            rule_problems = rule_problems + check_bubble(image)
+        if spec["name"] == "icon_notification_envelope.png":
+            rule_problems = rule_problems + check_envelope(image)
         if rule_problems:
             errors.extend(f"{spec['name']}: {problem} (규칙 {spec['rule']})" for problem in rule_problems)
             continue

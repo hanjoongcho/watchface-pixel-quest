@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.9.1)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.10)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,10 +8,10 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH,
      BUBBLE_X, BUBBLE_Y)를 실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.9.1 레이아웃(§3, B안 v2 HUD · Galmuri11-Bold 12px 격자 정수배 글자 ·
-     날짜 24px·다국어 · 날짜 아래 중앙 심박수 행 · 하단 걸음수 단독 중앙 ·
+  2. SPEC v1.10 레이아웃(§3, B안 v2 HUD · Galmuri11-Bold 12px 격자 정수배 글자 ·
+     날짜 24px·다국어 · 날짜 아래 중앙 심박수 행 · 하단 걸음수+진행률 통합 한 줄 ·
      상단 <Arc> 배터리 게이지 + 24px % 다크 필 · 상단 우측 날씨·온도 미니 필(1안) ·
-     캐릭터 머리 위 알림 말풍선)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
+     9시 방향 고정 편지봉투 + 우상단 빨간 배지)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
      - 4단계 하늘 밴드 + 구름·별 (v1.8: 해·달 천체 제거)
      - 맵 6종 ListConfiguration / 목표 걸음수 12종 ListConfiguration
      - show_heart_rate·show_date BooleanConfiguration(표현식 == "TRUE" 사용)
@@ -21,14 +21,16 @@
      - 상단 시간(PartText 12/24시간 분기, 48px)·AM/PM(12px)·날짜(24px, date_format 리소스로 한/영 자동,
        4방향 그림자 PartText), 반투명 HUD 배지 필, 하단 RPG 상태 바(걸음수 단독 중앙 24px, +2,+2 그림자 1장),
        날짜 아래 중앙 심박수 행(하트 24×24 + 24px 숫자, 4방향 ±2px 그림자 PartText 4장 + 미니 다크 필),
-       진행바·진행률(24px, 100%는 12px 폴백) — <Font>의 <Outline>/<Shadow> 대신 별도 그림자 PartText 레이어
-       (0.1.2 Wear OS 5 중복 렌더링 버그 회피)
+       진행바(24px, 100%는 12px 폴백) — <Font>의 <Outline>/<Shadow> 대신 별도 그림자 PartText 레이어
+       (0.1.2 Wear OS 5 중복 렌더링 버그 회피). v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필·텍스트를
+       걸음수 한 줄 `5,000 / 10,000 (50%)`로 통합했다(24px로 280px 상자를 넘을 때만 12px 폴백)
      - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + 24px % 숫자 4방향 그림자,
        미니 다크 필, 100%는 12px 폴백, AOD 숨김)
      - 상단 우측 날씨·온도(v1.8 1안) — Condition [WEATHER.IS_AVAILABLE], [WEATHER.CONDITION] 0~15 아이콘 + [WEATHER.IS_DAY],
        %d° 온도 24px(4글자 -10° 이하·100° 이상은 12px 폴백) 4방향 ±1px 그림자, 미니 다크 필, AOD 숨김
-     - 캐릭터 머리 위 알림 말풍선(Condition [UNREAD_NOTIFICATION_COUNT] > 0, FOOT_X-35/FOOT_Y-100 동행,
-       흰색 타원형 50×39 — 24px 숫자 · 99+는 12px 폴백, AOD 숨김)
+     - 9시 방향 고정 편지봉투 + 우상단 빨간 배지(v1.10 확정 1안: Condition [UNREAD_NOTIFICATION_COUNT] > 0,
+       편지봉투 38×26 고정 좌표 (22, 212), 배지 16px 높이·자릿수별 너비(14/15/16/19/20/23/32),
+       흰 숫자 12px · 99+ 정적 문자열, AOD 숨김)
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -65,7 +67,7 @@ LAYOUT = {
     #   양옆 확대 필(배터리 80..142 · 날씨 306..374)과 0px 겹침 (가장 넓은 23:59 잉크 153..297, 그림자 151..299)
     "time": (107, 76, 240, 72),            # 17:20 단독, 중앙 정렬 (48px, 잉크 중심 225,110)
     "date": (106, 133, 240, 34),           # 설정에서 켠 경우만, 시간 아래 24px (영어 잉크 중심 225,151)
-    "steps": (86, 333, 280, 40),           # v1.7 하단 RPG 상태 바 단독 중앙 정렬 24px (배지 필 77..373 안, 시각 cy 354)
+    "steps": (86, 333, 280, 40),           # v1.10 하단 RPG 상태 바 단독 중앙 정렬 24px `5,000 / 10,000 (50%)` (배지 필 77..373 안, 시각 cy 354)
     # v1.9 심박수 행 — 날짜 박스 아래 중앙(시각 중심 cy 185). 2자리·3자리 모두 같은 필(187..265)과 하트(195,174),
     #   숫자 박스 중심 x 243 (88 잉크 227..257 · 100 잉크 222..262 — 하트와 3px~8px 간격, 필 안)
     "heart_icon": (195, 174, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 185)
@@ -74,9 +76,13 @@ LAYOUT = {
     "progress_bg": (149, 382, 152, 20),    # 진행바 배경
     "progress_fill": (151, 384, 148, 16),  # 진행바 채움 (최대 너비 148)
     "finish_flag": (314, 380, 24, 24),     # 진행바 우측 흰 깃발 아이콘
-    "progress_text": (191, 410, 70, 24),   # 진행률 텍스트 24px (50%, 배지 필 194..256 안) — 100%는 12px 폴백
     "am_pm": (311, 100, 44, 24),           # 12시간제일 때만 시간 오른쪽, 12px (48px 시간 잉크 끝 297 밖, 날씨 필 아래 y 106..117)
 }
+
+# v1.10 · AOD 진행률 — 6시 Now Bar(y > 402)를 비우기 위해 인터랙티브 진행률 필·텍스트(구 hud_badge_pct·
+# progress_text)를 없앴다. 진행률 숫자는 AOD 전용 텍스트(alpha=0 인터랙티브 · ambient alpha=255)로만 남긴다.
+# AOD에는 Now Bar가 없으므로 이 자리는 interface 모드에서 완전히 빈다.
+AOD_PCT_BOX = (191, 410, 70, 24)       # AOD 전용 진행률 텍스트 24px (구 progress_text 자리 그대로)
 
 # §3 표 밖이지만 화면에 고정 좌표로 그리는 박스 (같은 원형 안전 검증 대상)
 EXTRA_BOXES = {
@@ -91,7 +97,6 @@ EXTRA_BOXES = {
     "arrival_flag": (331, 196, 28, 36),
     "confetti": (292, 110, 112, 88),       # 100% 폭죽 (v1.1: 160×120 → 112×88, 원형 안전)
     "hud_badge_row": (77, 332, 296, 44),   # 하단 HUD 배지 필 (B안 v2, 반지름 22, AOD 숨김)
-    "hud_badge_pct": (194, 406, 62, 30),   # 진행률 배지 필 (B안 v2, 반지름 12, AOD 숨김)
     "hr_badge": (187, 170, 80, 30),        # v1.9 심박수 행 미니 다크 필 (2·3자리 공용, 반지름 15, AOD 숨김) — 중심 227,185
                                            #   시안 B 78×30에서 오른쪽 +2px: 3자리 100~199의 ±2px 그림자가 둥근 모서리 밖으로 나가지 않게
     "battery_pct_pill": (80, 69, 62, 32),  # v1.9 배터리 % 미니 다크 필 (반지름 11, AOD 숨김) — 아크 왼쪽 끝 아래, 24px "69%" 잉크 84..138
@@ -104,6 +109,7 @@ EXTRA_BOXES = {
     "weather_temp": (328, 72, 46, 28),     # v1.9 온도 "%d°" CENTER — 기준선 y 96, 24px(기본)·12px(4글자 폴백)
     "start_zone": (58, 288, 70, 68),       # §4 출발지 영역 (v1.1: 원형 안전)
     "goal_zone": (318, 132, 100, 106),     # §4 도착 건물 영역
+    "aod_pct": AOD_PCT_BOX,                # v1.10 AOD 전용 진행률 텍스트 (인터랙티브 숨김)
 }
 
 # SPEC §8 캐릭터 경로 (달성률 %, 발 기준점 x, y) — v1.2: map_forest.png 의 실제 S자 흙길
@@ -168,14 +174,13 @@ COLOR_TEXT_SHADOW = "#cc0b1020"   # 짙은 네이비-블랙 그림자 (#0B1020 �
 TIME_SIZE = 48
 DATE_SIZE = 24
 STEPS_SIZE = 24
-PCT_SIZE = 24
-PCT_LONG_SIZE = 12                 # 진행률 "100%" (24px advance 66px > 필 62px → 12px, AA 0)
+STEPS_LONG_SIZE = 12              # v1.10 진행률까지 넣은 한 줄이 24px로 상자 280px을 넘을 때 폴백 (AA 0)
+PCT_SIZE = 24                     # AOD 진행률 24px (필 없음)
 AM_PM_SIZE = 12
 TIME_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
 DATE_SHADOW_OFFSETS = (("w", -2, 0), ("e", 2, 0), ("n", 0, -2), ("s", 0, 2))
 AM_PM_SHADOW_OFFSETS = (("w", -1, 0), ("e", 1, 0), ("n", 0, -1), ("s", 0, 1))
 HUD_SHADOW_OFFSETS = (("se", 2, 2),)
-PCT_SHADOW_OFFSETS = (("se", 1, 1),)
 
 # v1.7 · 날짜 아래 중앙 심박수 행 — SPEC §3·§9·§11
 HEART_RATE_SIZE = 24
@@ -241,21 +246,30 @@ WEATHER_DEFAULT_ICON = "weather_cloudy"
 WEATHER_TEMP_LONG_EXPR = "round([WEATHER.TEMPERATURE]) <= -10 || round([WEATHER.TEMPERATURE]) >= 100"
 WEATHER_AVAILABLE_EXPR = "[WEATHER.IS_AVAILABLE]"
 
-# v1.9.1 · 캐릭터 머리 위 알림 말풍선 — SPEC §3·§11
-#   확정 3안: 클래식 타원형(오벌) 흰색 말풍선 50×39 (bubble_notification.png · 1px 도트 격자 · AA 0),
-#   숫자 #12161D Galmuri11-Bold 24px(1·12·99), 100개 이상은 "99+" 12px 폴백.
-#   꼬리 끝(마지막 행 32..37열의 중심 34.5)이 캐릭터 머리 중심(FOOT_X)에 오도록 BUBBLE_DX = -35,
-#   꼬리 끝 아래 1px이 캐릭터 머리 첫 불투명 행(FOOT_Y - 64 + 4) 위에 오도록 BUBBLE_DY = -100.
-BUBBLE_W, BUBBLE_H = 50, 39
-BUBBLE_COUNT_BOX = (2, 3, 48, 30)        # 24px CENTER — 박스 중심 x 26(잉크 중심 24.5 = 백색 몸통 중심), 기준선 28
-BUBBLE_COUNT_SIZE = 24
-BUBBLE_COUNT_LONG_BOX = (0, 2, 50, 30)   # 12px 폴백 "99+" CENTER — 박스 중심 x 25, 기준선 22
-BUBBLE_COUNT_LONG_SIZE = 12
-BUBBLE_COUNT_LONG_TEXT = "99+"
-BUBBLE_COUNT_LONG_EXPR = "[UNREAD_NOTIFICATION_COUNT] > 99"
-COLOR_BUBBLE_INK = "#ff12161d"
-BUBBLE_DX, BUBBLE_DY = -35, -100   # 말풍선 박스 좌상단 = (FOOT_X - 35, FOOT_Y - 100)
-
+# v1.10 · 9시 방향 고정 편지봉투 + 우상단 빨간 배지 — SPEC §3·§11
+#   확정 1안: 편지봉투 38×26 (2px 도트 19×13, 6색 #FFFFFF/#DCE3EC/#B6C2D1/#E5484D/#B91C1C/#12161D, AA 0)을
+#   Transform 없는 고정 좌표 (22, 212)에 둔다 — Wear OS 시스템 주황 점(x 0..18, y 218..234) 회피, 왼쪽 빈 열 3px,
+#   베젤 여유 59.5px, 시간·날짜·심박·걸음수·진행바·배터리·날씨·캐릭터(0~100%)와 겹침 0px.
+#   우상단 빨간 배지: 높이 16 (y 203..218), 오른쪽 끝 x 66 고정 · 왼쪽 x = 66 − 폭. 폭은 확정 시안
+#   `build_badge()`와 같은 규칙(숫자 잉크 폭 + 8, 최소 14, 99+ 32):
+#     1 → 14 · 2~9 → 15 · 11 → 16 · x1 → 19 · 1x → 20 · 그 외 두 자리 → 23 · 99+ → 32.
+#   외곽 2px #12161D · 채움 #E5484D · 상단 1px #F87171(y 205) · 하단 1px #991B1B(y 216) · 흰 숫자 Galmuri11-Bold 12px
+#   (CENTER, 기준선 y 216 → 잉크 y 205..215 = 배지 안 y 2..12, AA 0).
+ENVELOPE_BOX = (22, 212, 38, 26)         # 편지봉투 고정 박스 (Transform 없음)
+ENVELOPE_W, ENVELOPE_H = 38, 26
+NOTIFY_BADGE_Y = 203
+NOTIFY_BADGE_H = 16
+NOTIFY_BADGE_RIGHT = 66                  # 배지 오른쪽 끝 (배타) — 배지 x = 66 − 폭
+NOTIFY_BADGE_RADIUS = 4
+NOTIFY_BADGE_BORDER = 2
+NOTIFY_BADGE_TEXT_SIZE = 12
+NOTIFY_BADGE_TEXT_LONG_EXPR = "[UNREAD_NOTIFICATION_COUNT] > 99"
+NOTIFY_BADGE_TEXT_LONG = "99+"
+COLOR_BADGE_OUTLINE = "#ff12161d"       # #12161D 외곽 2px
+COLOR_BADGE_FILL = "#ffe5484d"          # #E5484D 채움
+COLOR_BADGE_HI = "#fff87171"            # #F87171 상단 1px 하이라이트
+COLOR_BADGE_SHADE = "#ff991b1b"         # #991B1B 하단 1px 음영
+COLOR_BADGE_TEXT = "#ffffffff"          # 흰 숫자
 # ---------------------------------------------------------------------------
 # SPEC §7·§8 매크로 → WFF 표현식
 # ---------------------------------------------------------------------------
@@ -345,20 +359,78 @@ def expr_progress_width() -> str:
     return f"148 * ({expr_p()}) / 100"
 
 
-def expr_bubble_x() -> str:
-    """SPEC §8 BUBBLE_X = FOOT_X - 35 (v1.9.1 알림 말풍선이 캐릭터와 함께 이동)."""
-    return f"(({expr_foot_x()}) - {abs(BUBBLE_DX)})"
-
-
-def expr_bubble_y() -> str:
-    """SPEC §8 BUBBLE_Y = FOOT_Y - 100 (말풍선 꼬리 끝이 머리 꼭대기 위 1px에 온다)."""
-    return f"(({expr_foot_y()}) - {abs(BUBBLE_DY)})"
-
-
 def expr_battery_end_angle() -> str:
     """v1.6 상단 <Arc> 배터리 채움 endAngle = -33 + 66 * clamp([BATTERY_PERCENT], 0, 100) / 100."""
     return (f"-{BATTERY_ARC_HALF} + {2 * BATTERY_ARC_HALF} * "
             f"clamp([BATTERY_PERCENT], 0, 100) / 100.0")
+
+
+def expr_pct() -> str:
+    """v1.10 표시용 진행률 = round(P) — `5,000 / 10,000 (50%)`의 괄호 안 숫자."""
+    return f"round({expr_p()})"
+
+
+# v1.10 · 걸음수 한 줄 `[STEP_COUNT] / [STEP_GOAL] ([PROGRESS]%)` 폭 검증 — SPEC §3
+def _expr_digit_width(value: str, max_power: int, ones_max_power: int,
+                      comma_powers: tuple[int, ...] = (3, 6)) -> str:
+    """천 단위 쉼표가 들어간 정수를 Galmuri11-Bold 24px로 그릴 때의 advance(px) WFF 식.
+
+    실측 메트릭: 숫자 `1`은 10px, 다른 숫자 0·2~9는 16px, 쉼표는 10px.
+    W(x) = 16 × 자릿수 − 6 × (1의 개수) + 10 × 쉼표 개수
+      · 자릿수 = 1 + (x ≥ 10) + (x ≥ 100) + … (10^max_power까지)
+      · 1의 개수 = 각 자리(floor(x / 10^k) % 10)가 1인 횟수
+      · 쉼표 개수 = (x ≥ 1,000) + (x ≥ 1,000,000)
+    """
+    x = value
+    digits = "(1" + "".join(f" + ({x} >= {10 ** k} ? 1 : 0)" for k in range(1, max_power + 1)) + ")"
+    ones_terms = [f"({x} % 10 == 1 ? 1 : 0)"]
+    for k in range(1, ones_max_power + 1):
+        ones_terms.append(f"(floor({x} / {10 ** k}) % 10 == 1 ? 1 : 0)")
+    ones = "(" + " + ".join(ones_terms) + ")"
+    commas_terms = [f"({x} >= {10 ** k} ? 1 : 0)" for k in comma_powers]
+    commas = "(" + " + ".join(commas_terms) + ")" if commas_terms else "0"
+    return f"(16 * {digits} - 6 * {ones} + 10 * {commas})"
+
+
+def expr_steps_width() -> str:
+    """`5,000 / 10,000 (50%)` 한 줄의 Galmuri11-Bold 24px advance(px) 추정 WFF 식.
+
+    고정 부분 ` / `(34) + ` (`(20) + `%)`(34) = 88px + 숫자부 3개의 폭.
+      · 걸음수: [STEP_COUNT] (7자리까지)
+      · 목표: 설정 프리셋은 상수 폭(74/84/90), 시스템 목표([STEP_GOAL])는 숫자 폭 식
+      · 진행률: round(clamp(…, 0, 100)) 0~100 정수 (자릿수 3개까지)
+    """
+    steps_width = _expr_digit_width("[STEP_COUNT]", 7, 7)
+    step_goal_width = _expr_digit_width("[STEP_GOAL]", 5, 5)
+    goal_config = "[CONFIGURATION.step_goal]"
+    # 프리셋 폭: 3,000~9,000 = 74 · 10,000·12,000·15,000 = 84 · 20,000 = 90
+    goal_width = (f'({goal_config} == "0" ? {step_goal_width} : '
+                  f'({goal_config} == "8" || {goal_config} == "9" || {goal_config} == "10" ? 84 : '
+                  f'({goal_config} == "11" ? 90 : 74)))')
+    pct = expr_pct()
+    pct_width = _expr_digit_width(pct, 2, 2, comma_powers=())
+    return f"({steps_width} + {goal_width} + {pct_width} + 88)"
+
+
+def expr_steps_overflow() -> str:
+    """v1.10 12px 폴백 조건 — 24px 한 줄 advance가 steps 상자 폭(280px)을 넘을 때만."""
+    return f"{expr_steps_width()} > {LAYOUT['steps'][2]}"
+
+
+def expr_notify_badge_width() -> str:
+    """v1.10 우상단 빨간 배지 폭 — 확정 1안 `build_badge()`와 같은 규칙.
+
+    숫자 잉크 폭 + 좌우 4px 여백(최소 14), `99+`는 32. 1→14 · 2~9→15 · 11→16 · x1→19 · 1x→20 ·
+    다른 두 자리→23 · 99+→32.
+    """
+    c = "[UNREAD_NOTIFICATION_COUNT]"
+    return (f"({c} < 10 ? ({c} == 1 ? 14 : 15) : {c} < 100 ? "
+            f"(8 + (floor({c} / 10) == 1 ? 5 : 8) + ({c} % 10 == 1 ? 3 : 7)) : 32)")
+
+
+def expr_notify_badge_x() -> str:
+    """배지 왼쪽 x = 오른쪽 끝 66 − 폭."""
+    return f"({NOTIFY_BADGE_RIGHT} - {expr_notify_badge_width()})"
 
 
 # ---------------------------------------------------------------------------
@@ -767,10 +839,12 @@ def build_date(scene: ET.Element) -> None:
 
 
 def build_badges(scene: ET.Element) -> None:
-    """11. 하단 배지 필 — 걸음수·심박수 줄과 진행률 뒤의 반투명 다크 필 (B안 v2, AOD 숨김)."""
+    """11. 하단 배지 필 — 걸음수·심박수 줄 뒤의 반투명 다크 필 (B안 v2, AOD 숨김).
+
+    v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필(hud_badge_pct)을 없앴다.
+    """
     comment(scene, "11. 하단 배지 필 — 반투명 다크 필(#990F172A) + 옅은 테두리(#66CBD5E1), AOD 숨김")
-    for name, box, radius in (("hud_badge_row", EXTRA_BOXES["hud_badge_row"], 22),
-                              ("hud_badge_pct", EXTRA_BOXES["hud_badge_pct"], 12)):
+    for name, box, radius in (("hud_badge_row", EXTRA_BOXES["hud_badge_row"], 22),):
         x, y, w, h = box
         draw = tag(scene, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name=name)
         variant_ambient(draw, 0)
@@ -781,17 +855,32 @@ def build_badges(scene: ET.Element) -> None:
 
 
 def build_steps(scene: ET.Element) -> None:
-    """11. 하단 RPG 상태 바 단독 중앙: `5,000 / 10,000` (v1.7 — 심박수는 날짜 아래로 이동)."""
-    comment(scene, "11. 하단 RPG 상태 바 — 걸음수 '5,000 / 10,000' 단독 중앙 정렬 (v1.9 24px, 86,333 280×40), "
-                   "(+2,+2) 그림자 PartText 1장")
+    """11. 하단 RPG 상태 바 단독 중앙: `5,000 / 10,000 (50%)` (v1.10 — 진행률까지 한 줄로 통합).
+
+    v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필·텍스트를 없애고, 진행률을 걸음수 한 줄
+    `[STEP_COUNT] / [STEP_GOAL] ([PROGRESS]%)`로 합쳤다. 24px로 steps 상자(280px)를 넘을 때만
+    12px 폴백 — 조건은 24px advance를 WFF 식으로 계산한 `expr_steps_overflow()`다(≈ 280px 초과).
+    """
+    comment(scene, "11. 하단 RPG 상태 바 — 걸음수+진행률 '5,000 / 10,000 (50%)' 단독 중앙 정렬 "
+                   "(v1.10 24px, 86,333 280×40 — 24px advance > 280px이면 12px 폴백, (+2,+2) 그림자 PartText 1장)")
     x, y, w, h = LAYOUT["steps"]
     steps_value = 'numberFormat("#,###", [STEP_COUNT])'
     goal_value = f'numberFormat("#,###", {expr_goal()})'
+    pct_value = expr_pct()
+    template = "%s / %s (%d%%)"
+    params = [steps_value, goal_value, pct_value]
 
-    outlined_part_text(scene, "steps", (x, y, w, h), align="CENTER", size=STEPS_SIZE, color=COLOR_TEXT,
-                       template="%s / %s", params=[steps_value, goal_value],
-                       shadow_offsets=HUD_SHADOW_OFFSETS,
-                       sr=("sr_steps", [steps_value, goal_value]))
+    def steps_part(size: int, suffix: str):
+        def build(parent: ET.Element) -> None:
+            outlined_part_text(parent, f"steps{suffix}", (x, y, w, h), align="CENTER",
+                               size=size, color=COLOR_TEXT, template=template, params=params,
+                               shadow_offsets=HUD_SHADOW_OFFSETS,
+                               sr=("sr_steps", params))
+        return build
+
+    condition(scene, [("steps_overflow", expr_steps_overflow())],
+              [("steps_overflow", steps_part(STEPS_LONG_SIZE, "_long"))],
+              default=steps_part(STEPS_SIZE, ""))
 
 
 def build_heart_rate(scene: ET.Element) -> None:
@@ -874,8 +963,14 @@ def build_heart_rate(scene: ET.Element) -> None:
 
 
 def build_progress(scene: ET.Element) -> None:
-    """12. 진행바(신발 아이콘·채움·도착 깃발 아이콘)와 진행률 텍스트."""
-    comment(scene, "12. 진행바 — 좌측 신발 아이콘 + 녹색 채움 + 우측 흰 깃발 아이콘, 아래 50%")
+    """12. 진행바(신발 아이콘·채움·도착 깃발 아이콘) — v1.10: 인터랙티브 진행률 텍스트·필 없음.
+
+    v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필(hud_badge_pct)·텍스트(progress_text)를
+    삭제하고 진행률을 걸음수 한 줄(`5,000 / 10,000 (50%)`)에 합쳤다. 입체 진행률 숫자는 AOD 전용
+    `progress_ambient`(어두운 회색 24px, 인터랙티브 alpha=0)로만 남긴다 — AOD에는 Now Bar가 없다.
+    """
+    comment(scene, "12. 진행바 — 좌측 신발 아이콘 + 녹색 채움 + 우측 흰 깃발 아이콘 "
+                   "(v1.10: 인터랙티브 진행률 필·텍스트 삭제 — 진행률은 걸음수 한 줄에 통합, AOD 전용 50%만 남김)")
     bx, by, bw, bh = LAYOUT["progress_bg"]
     fx, fy, fw, fh = LAYOUT["progress_fill"]
 
@@ -899,25 +994,12 @@ def build_progress(scene: ET.Element) -> None:
     part_image(scene, "shoe_icon", LAYOUT["shoe_icon"], "icon_steps")
     part_image(scene, "finish_flag_icon", LAYOUT["finish_flag"], "icon_finish_flag")
 
-    px, py, pw, ph = LAYOUT["progress_text"]
-    pct_value = f"round({expr_p()})"
-
-    def pct_part(size: int, suffix: str):
-        def draw(parent: ET.Element) -> None:
-            outlined_part_text(parent, f"progress_text{suffix}", (px, py, pw, ph), align="CENTER",
-                               size=size, color=COLOR_TEXT, template="%d%%", params=[pct_value],
-                               shadow_offsets=PCT_SHADOW_OFFSETS,
-                               sr=("sr_progress", [pct_value]))
-        return draw
-
-    # v1.9: 0~99%는 24px(Galmuri11-Bold), 100%는 12px 폴백(24px "100%" advance 66px > 필 62px — "50%" 56px)
-    condition(scene, [("progress_full", f"round({expr_p()}) >= 100")],
-              [("progress_full", pct_part(PCT_LONG_SIZE, "_full"))],
-              default=pct_part(PCT_SIZE, ""))
-    # AOD에서도 진행률 숫자는 유지(어두운 색, 필 없음 — 24px 그대로, "100%" advance 66px ≤ 상자 70px)
-    part_text(scene, "progress_text_ambient", (px, py, pw, ph), align="CENTER", size=PCT_SIZE,
+    # v1.10 AOD 전용 진행률 숫자(어둑운 색, 필 없음 — 24px 그대로, "100%" advance 66px ≤ 상자 70px)
+    px, py, pw, ph = AOD_PCT_BOX
+    pct_value = expr_pct()
+    part_text(scene, "progress_ambient", (px, py, pw, ph), align="CENTER", size=PCT_SIZE,
               color=COLOR_TEXT_AMBIENT, template="%d%%", params=[pct_value],
-              amb_alpha=255, alpha=0)
+              amb_alpha=255, alpha=0, sr=("sr_progress", [pct_value]))
 
 
 def build_battery_gauge(scene: ET.Element) -> None:
@@ -1068,51 +1150,69 @@ def build_weather(scene: ET.Element) -> None:
               default=temp_part(WEATHER_TEMP_SIZE, ""))
 
 
-def build_notification_bubble(scene: ET.Element) -> None:
-    """16. 캐릭터 머리 위 픽셀 알림 말풍선 (v1.9.1 확정 3안) — SPEC §3·§11.
+def build_notification_envelope(scene: ET.Element) -> None:
+    """9. 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지 (v1.10 확정 1안) — SPEC §3·§11.
 
     Condition [UNREAD_NOTIFICATION_COUNT] > 0 안에만 두고 Default는 없다 — 0개면 완전히 숨는다.
-    Group 초기 박스 (168, 250, 50×39)에 <Transform target="x"> FOOT_X - 35 / <Transform target="y">
-    FOOT_Y - 100(캐릭터와 같은 0.6초 EASE_IN_OUT · 15fps)을 붙여 캐릭터 머리 위를 따라다닌다.
-    말풍선은 흰색 타원형(오벌) 50×39 스프라이트(1px 도트 격자 · AA 0%) — #FFFFFF 내부 + 하단 2px #DCE3EC 음영
-    + 2px #12161D 외곽선 + 우하단 대각선 꼬리. 숫자는 #12161D Galmuri11-Bold 24px CENTER(박스 (2, 3, 48×30),
-    기준선 28 · 그림자 없음)이고, 100개 이상([UNREAD_NOTIFICATION_COUNT] > 99)은 "99+" 12px 폴백(박스 (0, 2, 50×30),
-    기준선 22)이다. 레이어는 캐릭터 바로 위이자 HUD(배지 필·시간·날짜·HR) 아래다 — 말풍선이 경로 중반
-    HR 필·날짜와 겹치는 구간에서도 HUD 글자가 말풍선 뒤로 가려지지 않는다. AOD에서는 숨긴다.
+    · 편지봉투 38×26 (2px 도트 19×13 · 6색 · AA 0%) — Transform 없는 고정 좌표 (22, 212).
+      Wear OS 시스템 주황 점(x 0..18, y 218..234)을 피하고, 시간·날짜·심박·걸음수·진행바·배터리·날씨와
+      겹침 0px다.
+    · 우상단 빨간 배지 — 높이 16 (y 203..218), 오른쪽 끝 x 66 고정, 왼쪽 x = 66 − 폭(자릿수·1의 개수에 따라
+      14/15/16/19/20/23/32). 외곽 2px #12161D(RoundRectangle Stroke — 경로 가운데에 그려지므로 1px 안으로 넣는다) ·
+      채움 #E5484D · 상단 1px #F87171(y 205) · 하단 1px #991B1B(y 216) · 흰 숫자 Galmuri11-Bold 12px CENTER
+      (기준선 216 → 잉크 y 205..215, AA 0). 100개 이상은 정적 문자열 "99+"(폭 32).
+    · AOD에서는 편지봉투·배지 모두 Variant AMBIENT alpha=0으로 숨긴다.
     """
-    comment(scene, "16. 캐릭터 머리 위 알림 말풍선 (v1.9.1 확정 3안) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, "
-                   "Group (168, 250, 50×39) + Transform x=FOOT_X-35 / y=FOOT_Y-100 (0.6초 EASE_IN_OUT 15fps), "
-                   "흰색 타원형 말풍선(1px 도트·AA 0%), 숫자 24px #12161D(>99는 99+ 12px 폴백), AOD 숨김, 캐릭터 위·HUD 아래 레이어")
+    comment(scene, "9. 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지 (v1.10 확정 1안) — "
+                   "Condition [UNREAD_NOTIFICATION_COUNT] > 0, 편지봉투 38×26 (22, 212 · Transform 없음), "
+                   "배지 y 203 16px·오른쪽 끝 x 66·폭 14/15/16/19/20/23/32, 흰 숫자 12px(>99는 99+), AOD 숨김")
     cond = tag(scene, "Condition")
     exprs = tag(cond, "Expressions")
     expr_el(exprs, "has_unread_notifications", "[UNREAD_NOTIFICATION_COUNT] > 0")
     cmp_ = tag(cond, "Compare", expression="has_unread_notifications")
 
-    base_x = WAYPOINTS[0][1] + BUBBLE_DX    # 203 - 35 = 168
-    base_y = WAYPOINTS[0][2] + BUBBLE_DY    # 350 - 100 = 250
-    group = tag(cmp_, "Group", name="notification_bubble", x=base_x, y=base_y,
-                width=BUBBLE_W, height=BUBBLE_H)
-    variant_ambient(group, 0)
-    move_x = tag(group, "Transform", target="x", value=expr_bubble_x())
-    tag(move_x, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
-    move_y = tag(group, "Transform", target="y", value=expr_bubble_y())
-    tag(move_y, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
+    part_image(cmp_, "notification_envelope", ENVELOPE_BOX, "icon_notification_envelope")
 
-    part_image(group, "bubble_icon", (0, 0, BUBBLE_W, BUBBLE_H), "bubble_notification")
+    w = expr_notify_badge_width()
+    bx = expr_notify_badge_x()
 
-    def count_part(name: str, box, size: int):
+    badge = tag(cmp_, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name="notification_badge")
+    variant_ambient(badge, 0)
+    rect = tag(badge, "RoundRectangle", x=53, y=NOTIFY_BADGE_Y + 1, width=12,
+               height=NOTIFY_BADGE_H - 2,
+               cornerRadiusX=NOTIFY_BADGE_RADIUS - 1, cornerRadiusY=NOTIFY_BADGE_RADIUS - 1)
+    tag(rect, "Fill", color=COLOR_BADGE_FILL)
+    tag(rect, "Stroke", color=COLOR_BADGE_OUTLINE, thickness=NOTIFY_BADGE_BORDER)
+    tag(rect, "Transform", target="x", value=f"({bx} + 1)")
+    tag(rect, "Transform", target="width", value=f"({w} - 2)")
+
+    for name, yy, color in (("notification_badge_hi", NOTIFY_BADGE_Y + 2, COLOR_BADGE_HI),
+                            ("notification_badge_shade", NOTIFY_BADGE_Y + NOTIFY_BADGE_H - 3, COLOR_BADGE_SHADE)):
+        line = tag(cmp_, "PartDraw", x=0, y=0, width=CANVAS, height=CANVAS, name=name)
+        variant_ambient(line, 0)
+        bar = tag(line, "Rectangle", x=55, y=yy, width=8, height=1)
+        tag(bar, "Fill", color=color)
+        tag(bar, "Transform", target="x", value=f"({bx} + 3)")
+        tag(bar, "Transform", target="width", value=f"({w} - 6)")
+
+    def count_part(name: str, static: str | None):
         def build(parent: ET.Element) -> None:
-            part_text(parent, name, box, align="CENTER", size=size, color=COLOR_BUBBLE_INK,
-                      template=None if name.endswith("_many") else "%d",
-                      params=None if name.endswith("_many") else ["[UNREAD_NOTIFICATION_COUNT]"],
-                      static=BUBBLE_COUNT_LONG_TEXT if name.endswith("_many") else None,
-                      amb_alpha=0, sr=("sr_notifications", ["[UNREAD_NOTIFICATION_COUNT]"]))
+            part = tag(parent, "PartText", x=52, y=NOTIFY_BADGE_Y, width=14, height=NOTIFY_BADGE_H,
+                       name=name)
+            variant_ambient(part, 0)
+            tag(part, "Transform", target="x", value=bx)
+            tag(part, "Transform", target="width", value=w)
+            text = tag(part, "Text", align="CENTER")
+            font_el(text, NOTIFY_BADGE_TEXT_SIZE, COLOR_BADGE_TEXT,
+                    template=None if static else "%d",
+                    params=None if static else ["[UNREAD_NOTIFICATION_COUNT]"],
+                    static=static)
+            screen_reader(part, "sr_notifications", ["[UNREAD_NOTIFICATION_COUNT]"])
         return build
 
-    condition(group, [("unread_many", BUBBLE_COUNT_LONG_EXPR)],
-              [("unread_many", count_part("notification_count_many", BUBBLE_COUNT_LONG_BOX,
-                                          BUBBLE_COUNT_LONG_SIZE))],
-              default=count_part("notification_count", BUBBLE_COUNT_BOX, BUBBLE_COUNT_SIZE))
+    condition(cmp_, [("notify_many", NOTIFY_BADGE_TEXT_LONG_EXPR)],
+              [("notify_many", count_part("notification_badge_count_many", NOTIFY_BADGE_TEXT_LONG))],
+              default=count_part("notification_badge_count", None))
 
 
 def build_watchface() -> ET.Element:
@@ -1129,7 +1229,7 @@ def build_watchface() -> ET.Element:
     build_arrival(scene)
     build_aod_path(scene)
     build_character(scene)
-    build_notification_bubble(scene)   # v1.9.1: 캐릭터 위 · HUD(배지 필·시간·날짜·HR) 아래 — HUD 글자를 가리지 않는다
+    build_notification_envelope(scene)   # v1.10: 9시 방향 고정 편지봉투 + 우상단 빨간 배지 (HUD 아래 레이어)
     build_badges(scene)
     build_time(scene)
     build_date(scene)
@@ -1146,15 +1246,15 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.9.1).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.10).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.9.1)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.10)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
-  레이어 순서(SPEC §11, v1.9.1): 하늘 → 그 밤/구름·별 → 맵 → 체크포인트 깃발 → 도착 깃발·폭죽
-  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → 캐릭터 머리 위 알림 말풍선(캐릭터 위 · HUD 아래)
-  → HUD 배지 필 → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
-  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 상단 우측 날씨·온도(1안).
+  레이어 순서(SPEC §11, v1.10): 하늘 → 별·구름 → 맵 → 체크포인트 깃발 → 도착 깃발·폭죽
+  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → 9시 방향 고정 알림 편지봉투 + 우상단 빨간 배지(캐릭터 다음 · HUD 아래)
+  → HUD 배지 필 → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바(걸음수 한 줄에 진행률 통합)
+  → AOD 진행률(전용) → 상단 <Arc> 배터리 게이지 + % 미니 필 → 상단 우측 날씨·온도(1안).
 -->
 
 """
@@ -1185,14 +1285,14 @@ def bezel_margin(box) -> tuple[float, tuple[float, float, float]]:
 
 
 def safety_boxes() -> list[tuple[str, tuple]]:
-    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 알림 말풍선."""
+    """원형 안전 검증 대상 박스: §3 레이아웃 + 고정 화면 요소 + 캐릭터 경로 + 9시 편지봉투/배지."""
     boxes = [(f"§3 {name}", LAYOUT[name]) for name in LAYOUT]
     boxes += [(f"scene {name}", box) for name, box in EXTRA_BOXES.items()]
+    boxes.append(("envelope 9시", ENVELOPE_BOX))
+    boxes.append(("envelope badge max", (NOTIFY_BADGE_RIGHT - 32, NOTIFY_BADGE_Y, 32, NOTIFY_BADGE_H)))
     for percent, fx, fy in WAYPOINTS:
         boxes.append((f"character {percent}%",
                       (fx - CHARACTER_W // 2, fy - CHARACTER_H, CHARACTER_W, CHARACTER_H)))
-        boxes.append((f"bubble {percent}%",
-                      (fx + BUBBLE_DX, fy + BUBBLE_DY, BUBBLE_W, BUBBLE_H)))
     return boxes
 
 
@@ -1255,19 +1355,11 @@ def verify_macros() -> list[str]:
     if abs(148 * 50 / 100 - 74) > 1e-9 or abs(148 * 100 / 100 - 148) > 1e-9:
         problems.append("PROGRESS_WIDTH 계수 확인 필요")
 
-    # v1.9.1 알림 말풍선 꼬리 정렬 — 꼬리 마지막 행(32..37열) 중심 x 34.5 = 캐릭터 머리 중심 x(스프라이트 25.5),
-    # 말풍선 마지막 행 y 38 아래 1px이 캐릭터 머리 첫 불투명 행(스프라이트 y 4) 위에 온다 — 전 경로 확인.
-    tail_tip_x = (32 + 37) / 2.0            # bubble_notification.png row 38 cols 32..37
-    head_center_x = -CHARACTER_W // 2 + 25.5  # sprite cols 16..35 중심
-    head_top_y = -CHARACTER_H + 4             # sprite 첫 불투명 행 y=4
-    for percent, fx, fy in WAYPOINTS:
-        tip_x = fx + BUBBLE_DX + tail_tip_x
-        head_x = fx + head_center_x
-        if abs(tip_x - head_x) > 1e-6:
-            problems.append(f"말풍선 꼬리 x 정렬 {percent}%: 꼬리 {tip_x} != 머리 중심 {head_x}")
-        gap = (fy + head_top_y) - (fy + BUBBLE_DY + BUBBLE_H - 1) - 1
-        if gap != 1:
-            problems.append(f"말풍선 꼬리 ↔ 머리 위 간격 {percent}%: {gap}px (기대 1px)")
+    # v1.10 9시 편지봉투·배지 고정 좌표 — 편지봉투는 (22, 212, 38×26) 고정, 배지 오른쪽 끝은 항상 66.
+    if ENVELOPE_BOX != (22, 212, 38, 26):
+        problems.append(f"편지봉투 박스 {ENVELOPE_BOX} != (22, 212, 38, 26)")
+    if NOTIFY_BADGE_RIGHT - 32 + 32 != NOTIFY_BADGE_RIGHT:
+        problems.append("배지 오른쪽 끝 정렬 확인 필요")
     return problems
 
 
@@ -1398,6 +1490,228 @@ def _shift_mask(mask, dx: int, dy: int):
     return out
 
 
+# ---------------------------------------------------------------------------
+# v1.10 WFF 표현식 평가기 — 생성한 조건식이 의도한 값과 일치하는지 검산
+# ---------------------------------------------------------------------------
+_WFF_TOKEN_RE = re.compile(r'\s*(?:([0-9]+(?:\.[0-9]+)?)|(\[[A-Za-z0-9_.]+\])|([A-Za-z_][A-Za-z0-9_]*)|("[^"]*")|'
+                           r'(\|\||&&|==|!=|<=|>=|[-+*/%!?:(),<>~|&]))')
+
+
+def _wff_eval(expression: str, env: dict) -> float:
+    """WFF v2 표현식의 일부(산술 · 비교 · 논리 · 삼항 · round/floor/clamp)를 Python으로 계산한다.
+
+    `tools/generate_watchface.py`가 만든 조건식이 WFF 문법 그대로 의도한 값을 내는지 검산하는 용도다.
+    지원: 숫자 · [SOURCE] · "문자열" · + - * / % · < <= > >= == != · && || ! · ?: · round() floor() clamp() abs()
+    """
+    tokens = []
+    pos = 0
+    while pos < len(expression):
+        match = _WFF_TOKEN_RE.match(expression, pos)
+        if not match:
+            if expression[pos:].strip() == "":
+                break
+            raise ValueError(f"WFF 식 토큰 오류: {expression[pos:pos + 30]!r}")
+        tokens.append(next(g for g in match.groups() if g is not None))
+        pos = match.end()
+    index = 0
+
+    def peek():
+        return tokens[index] if index < len(tokens) else None
+
+    def take(expected=None):
+        nonlocal index
+        token = tokens[index]
+        if expected is not None and token != expected:
+            raise ValueError(f"WFF 식: {expected!r} 기대, {token!r} 를 만남")
+        index += 1
+        return token
+
+    def parse_ternary():
+        cond = parse_or()
+        if peek() == "?":
+            take("?")
+            yes = parse_ternary()
+            take(":")
+            no = parse_ternary()
+            return yes if cond else no
+        return cond
+
+    def parse_or():
+        value = parse_and()
+        while peek() == "||":
+            take()
+            right = parse_and()
+            value = bool(value) or bool(right)
+        return value
+
+    def parse_and():
+        value = parse_eq()
+        while peek() == "&&":
+            take()
+            right = parse_eq()
+            value = bool(value) and bool(right)
+        return value
+
+    def parse_eq():
+        value = parse_rel()
+        while peek() in ("==", "!="):
+            op = take()
+            right = parse_rel()
+            value = (value == right) if op == "==" else (value != right)
+        return value
+
+    def parse_rel():
+        value = parse_add()
+        while peek() in ("<", "<=", ">", ">="):
+            op = take()
+            right = parse_add()
+            value = {"<": value < right, "<=": value <= right,
+                     ">": value > right, ">=": value >= right}[op]
+        return value
+
+    def parse_add():
+        value = parse_mul()
+        while peek() in ("+", "-"):
+            op = take()
+            right = parse_mul()
+            value = value + right if op == "+" else value - right
+        return value
+
+    def parse_mul():
+        value = parse_unary()
+        while peek() in ("*", "/", "%"):
+            op = take()
+            right = parse_unary()
+            if op == "*":
+                value = value * right
+            elif op == "/":
+                value = value / right      # WFF: 정수끼리 나눠도 소수부를 보존한다(= Python 과 같다)
+            else:
+                value = value % right
+        return value
+
+    def parse_unary():
+        if peek() in ("!", "-", "+"):
+            op = take()
+            value = parse_unary()
+            if op == "!":
+                return not bool(value)
+            return -value if op == "-" else +value
+        return parse_primary()
+
+    def parse_primary():
+        token = take()
+        if token == "(":
+            value = parse_ternary()
+            take(")")
+            return value
+        if token.startswith("["):
+            return env[token]
+        if token.startswith('"'):
+            return token[1:-1]
+        if token[0].isdigit():
+            return float(token) if "." in token else int(token)
+        if token in ("round", "floor", "clamp", "abs"):
+            take("(")
+            args = [parse_ternary()]
+            while peek() == ",":
+                take(",")
+                args.append(parse_ternary())
+            take(")")
+            if token == "round":
+                return round(args[0])
+            if token == "floor":
+                import math
+                return float(math.floor(args[0]))
+            if token == "abs":
+                return abs(args[0])
+            return min(max(args[0], args[1]), args[2])
+        raise ValueError(f"WFF 식: 알 수 없는 토큰 {token!r}")
+
+    result = parse_ternary()
+    if index != len(tokens):
+        raise ValueError(f"WFF 식: 남은 토큰 {tokens[index:]!r}")
+    return result
+
+
+def _font_advance(text: str, size: int) -> float:
+    from PIL import ImageFont
+    font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/galmuri_11_bold.ttf"), size)
+    return float(font.getlength(text))
+
+
+def verify_v110_expressions() -> tuple[list[str], dict]:
+    """v1.10 조건식 검산 — (1) 걸음수 한 줄 12px 폴백 조건, (2) 알림 배지 폭.
+
+    생성된 WFF 식 문자열을 그대로 _wff_eval로 평가해, 실제 Galmuri11-Bold 24px advance(PIL)와
+    확정 1안 배지 폭 규칙(`build_badge()`: 잉크 폭 + 8, 최소 14, 99+ 32)과 모든 표본에서 일치하는지 본다.
+    """
+    problems: list[str] = []
+    overflow_expr = expr_steps_overflow()
+    box_w = LAYOUT["steps"][2]
+    presets = GOAL_PRESETS
+    checked = 0
+    # 프리셋 목표 11종 — 걸음수 0~30,000 (1,000 미만 1칸 · 그 밖은 두 가지 걸음세로 훑는다)
+    for option_id, goal in enumerate(presets, start=1):
+        step_samples = list(range(0, 1000, 1)) + list(range(1000, 30000, 37))
+        step_samples += [goal - 1, goal, goal + 1, goal - 13, 9999, 10000, 10001, 11111, 10011, 3900, 3901, 3902]
+        for steps in step_samples:
+            pct = round(max(0.0, min(100.0, steps * 100.0 / goal)))
+            text = f"{steps:,} / {goal:,} ({pct}%)"
+            want = _font_advance(text, STEPS_SIZE) > box_w
+            env = {"[STEP_COUNT]": steps, "[STEP_GOAL]": goal,
+                   "[CONFIGURATION.step_goal]": str(option_id)}
+            got = bool(_wff_eval(overflow_expr, env))
+            checked += 1
+            if got != want:
+                problems.append(f"steps_overflow 프리셋 {option_id} steps {steps}: 식 {got} != 실제 {want} ({text!r})")
+                break
+    # 시스템 목표 — 여러 [STEP_GOAL] 값
+    for goal in (1000, 2000, 3000, 5000, 8000, 10000, 12000, 15000, 20000, 30000, 50000):
+        step_samples = list(range(0, 1000, 1)) + list(range(1000, 60000, 53))
+        step_samples += [goal - 1, goal, goal + 1, 9900, 9999, 10000, 10001, 11111, 100000, 123456, 999999, 1234567]
+        for steps in step_samples:
+            pct = round(max(0.0, min(100.0, steps * 100.0 / goal)))
+            text = f"{steps:,} / {goal:,} ({pct}%)"
+            want = _font_advance(text, STEPS_SIZE) > box_w
+            env = {"[STEP_COUNT]": steps, "[STEP_GOAL]": goal, "[CONFIGURATION.step_goal]": "0"}
+            got = bool(_wff_eval(overflow_expr, env))
+            checked += 1
+            if got != want:
+                problems.append(f"steps_overflow 시스템 목표 {goal} steps {steps}: 식 {got} != 실제 {want} ({text!r})")
+                break
+
+    # 배지 폭 — 1~99 + 100·120·198 (99+)
+    width_expr = expr_notify_badge_width()
+    badge_widths = {}
+    for count in list(range(1, 100)) + [100, 120, 198]:
+        got = int(_wff_eval(width_expr, {"[UNREAD_NOTIFICATION_COUNT]": count}))
+        if count > 99:
+            ink = _font_advance(NOTIFY_BADGE_TEXT_LONG, NOTIFY_BADGE_TEXT_SIZE)
+            # 99+는 확정 시안처럼 32 고정
+            want = 32
+        else:
+            from PIL import Image, ImageDraw, ImageFont
+            font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/galmuri_11_bold.ttf"), NOTIFY_BADGE_TEXT_SIZE)
+            img = Image.new("L", (100, 40), 0)
+            ImageDraw.Draw(img).text((10, 30), str(count), font=font, fill=255, anchor="ls")
+            import numpy as np
+            xs = np.nonzero(np.array(img) > 0)[1]
+            ink_w = int(xs.max() - xs.min() + 1)
+            want = max(14, ink_w + 8)
+        badge_widths[count] = got
+        if got != want:
+            problems.append(f"배지 폭 {count}: 식 {got} != 확정 시안 {want}")
+    # 12px 폴백 문장이 상자 안에 들어가는지 (최대 표본)
+    for text in ("1,234,567 / 20,000 (100%)", "123,456 / 20,000 (100%)", "999,999 / 20,000 (100%)",
+                 "10,000 / 10,000 (100%)", "25,000 / 20,000 (100%)"):
+        if _font_advance(text, STEPS_LONG_SIZE) > box_w:
+            problems.append(f"12px 폴백 {text!r} advance {_font_advance(text, STEPS_LONG_SIZE):.0f}px > 상자 {box_w}px")
+    info = {"checked": checked, "badge_widths": badge_widths,
+            "overflow_expr_len": len(overflow_expr), "width_expr_len": len(width_expr)}
+    return problems, info
+
+
 def verify_text_layout() -> tuple[list[str], dict]:
     """v1.9 Galmuri11-Bold 레이아웃 검증 — 모든 가능한 문자열이 상자·필 안에 잘림/겹침 0px, AA 0px."""
     import numpy as np
@@ -1429,7 +1743,6 @@ def verify_text_layout() -> tuple[list[str], dict]:
     hr_badge_off = _pill_mask(offset_box(EXTRA_BOXES["hr_badge"], 0, HEART_ROW_DY_NO_DATE),
                               HEART_BADGE_RADIUS)
     hud_row = _pill_mask(EXTRA_BOXES["hud_badge_row"], 22)
-    hud_pct = _pill_mask(EXTRA_BOXES["hud_badge_pct"], 12)
     arc = _arc_border_mask()
     heart_icon = _rect_mask(LAYOUT["heart_icon"])
     # 날씨 아이콘은 20×20 상자 모서리가 투명하므로 실제 불투명 픽셀 합집합으로 검사한다(10종 모두)
@@ -1491,16 +1804,24 @@ def verify_text_layout() -> tuple[list[str], dict]:
     hr_rows = np.nonzero(hr_badge.any(axis=1))[0]
     gap_date_hr = int(hr_rows.min()) - int(date_box_rect[3])
 
-    # ---- 3) 걸음수 24px ----
+    # ---- 3) 걸음수 + 진행률 한 줄 `5,000 / 10,000 (50%)` (v1.10) — 24px, 280px 상자를 넘을 때만 12px 폴백 ----
     steps_box = LAYOUT["steps"]
     steps_pads = None
-    for text in ("0 / 3,000", "5,000 / 10,000", "10,000 / 10,000", "99,999 / 20,000",
-                 "123,456 / 20,000", "1,234,567 / 20,000"):
-        _white, ink, _adv = render("걸음수", text, STEPS_SIZE, steps_box, "CENTER", HUD_SHADOW_OFFSETS)
+    steps_samples_info = {}
+    for text in ("0 / 3,000 (0%)", "1,117 / 6,000 (19%)", "5,000 / 10,000 (50%)",
+                 "5,001 / 10,000 (50%)", "9,999 / 10,000 (100%)", "3,899 / 20,000 (19%)",
+                 "3,900 / 20,000 (20%)", "10,000 / 10,000 (100%)", "25,000 / 20,000 (100%)",
+                 "99,999 / 20,000 (100%)", "123,456 / 20,000 (100%)", "1,234,567 / 20,000 (100%)"):
+        # 24px advance가 상자 폭(280px)을 넘으면 12px 폴백 — expr_steps_overflow()와 같은 기준
+        adv24 = _font_advance(text, STEPS_SIZE)
+        size = STEPS_LONG_SIZE if adv24 > steps_box[2] else STEPS_SIZE
+        _white, ink, adv = render(f"걸음수({size}px)", text, size, steps_box, "CENTER", HUD_SHADOW_OFFSETS)
         outside = overlap(ink, ~hud_row)
         if outside:
-            problems.append(f"걸음수 {text!r} 잉크가 hud_badge_row 밖으로 {outside}px")
-        if text == "5,000 / 10,000":
+            problems.append(f"걸음수 {text!r} ({size}px) 잉크가 hud_badge_row 밖으로 {outside}px")
+        steps_samples_info[text] = {"size": size, "advance": round(adv, 1), "ink": bbox(ink),
+                                    "outside_px": outside}
+        if text == "5,000 / 10,000 (50%)":
             b = bbox(ink)
             px0, py0, pw, ph = EXTRA_BOXES["hud_badge_row"]
             steps_pads = {"left": b[0] - px0, "right": (px0 + pw) - b[2],
@@ -1534,20 +1855,29 @@ def verify_text_layout() -> tuple[list[str], dict]:
     off_rows = np.nonzero(hr_badge_off.any(axis=1))[0]
     gap_time_hr_off = int(off_rows.min()) - int(t_ink_box[3])
 
-    # ---- 5) 진행률 — 0~99% 24px, 100% 12px 폴백 ----
-    pct_box = LAYOUT["progress_text"]
+    # ---- 5) AOD 진행률(v1.10: 진행률 필·인터랙티브 텍스트 삭제) · 6시 Now Bar(y > 402) 공백 ----
+    pct_box = AOD_PCT_BOX
     pct_ink = np.zeros((CANVAS, CANVAS), dtype=bool)
-    for text in ("0%", "9%", "50%", "99%"):
-        _white, ink, _adv = render("진행률", text, PCT_SIZE, pct_box, "CENTER", PCT_SHADOW_OFFSETS)
+    for text in ("0%", "9%", "50%", "99%", "100%"):
+        _white, ink, _adv = render("AOD 진행률", text, PCT_SIZE, pct_box, "CENTER")
         pct_ink |= ink
-    _white, pct_long_ink, _adv = render("진행률", "100%", PCT_LONG_SIZE, pct_box, "CENTER", PCT_SHADOW_OFFSETS)
-    pct_ink |= pct_long_ink
-    if overlap(pct_ink, ~hud_pct):
-        problems.append(f"진행률 잉크가 hud_badge_pct 밖으로 {overlap(pct_ink, ~hud_pct)}px")
-    pct_pads = None
-    b = bbox(_wff_masks("50%", PCT_SIZE, pct_box, "CENTER", PCT_SHADOW_OFFSETS)[1])
-    px0, py0, pw, ph = EXTRA_BOXES["hud_badge_pct"]
-    pct_pads = {"left": b[0] - px0, "right": (px0 + pw) - b[2], "top": b[1] - py0, "bottom": (py0 + ph) - b[3]}
+    b = bbox(_wff_masks("100%", PCT_SIZE, pct_box, "CENTER")[1])
+    pct_pads = {"left": b[0] - pct_box[0], "right": (pct_box[0] + pct_box[2]) - b[2],
+                "top": b[1] - pct_box[1], "bottom": (pct_box[1] + pct_box[3]) - b[3]}
+    # 6시 Now Bar(y > 402) — 인터랙티브 모드에서 진행바 아래(y ≥ 402)에서 시작하는 요소가 없어야 한다.
+    # (AOD 전方便 progress_ambient는 alpha=0으로 인터랙티브에서 숨으므로 제외 — AOD에는 Now Bar가 없다.)
+    nowbar_hits = []
+    interactive_boxes = {}
+    for name in ("hud_badge_row", "steps", "progress_bg", "progress_fill", "shoe_icon", "finish_flag"):
+        interactive_boxes[name] = EXTRA_BOXES.get(name, LAYOUT.get(name))
+    interactive_boxes.update({f"scene {k}": v for k, v in EXTRA_BOXES.items() if k != "aod_pct"})
+    interactive_boxes.update({f"§3 {k}": v for k, v in LAYOUT.items()})
+    for name, box in interactive_boxes.items():
+        if box[1] >= 402:
+            nowbar_hits.append(f"{name} y {box[1]}..{box[1] + box[3]}")
+    if nowbar_hits:
+        problems.append(f"6시 Now Bar(y > 402)에 인터랙티브 요소가 남음: {nowbar_hits}")
+    nowbar_lowest = max(box[1] + box[3] for box in interactive_boxes.values())
 
     # ---- 6) 배터리 % — 0~99% 24px, 100% 12px 폴백 ----
     bat_ink = np.zeros((CANVAS, CANVAS), dtype=bool)
@@ -1611,26 +1941,45 @@ def verify_text_layout() -> tuple[list[str], dict]:
     am_pm_box = bbox(am_pm_ink)
     gap_time12_ampm = int(am_pm_box[0]) - int(bbox(time12_ink)[2])
 
-    # ---- 9) 알림 말풍선 숫자 24px(1·12·99) · 99+ 12px 폴백 (v1.9.1) ----
-    bubble_rgba = np.array(Image.open(ROOT / "app/src/main/res/drawable-nodpi/bubble_notification.png").convert("RGBA"))
-    bubble_inner = np.zeros((CANVAS, CANVAS), dtype=bool)
-    rgb = bubble_rgba[..., :3]
-    interior = (bubble_rgba[..., 3] == 255) & (
-        ((rgb[..., 0] == 255) & (rgb[..., 1] == 255) & (rgb[..., 2] == 255)) |
-        ((rgb[..., 0] == 220) & (rgb[..., 1] == 227) & (rgb[..., 2] == 236)))
-    bubble_inner[0:BUBBLE_H, 0:BUBBLE_W] = interior
-    bubble_samples = [("1", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX), ("2", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX),
-                      ("9", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX), ("10", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX),
-                      ("12", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX), ("99", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX),
-                      (BUBBLE_COUNT_LONG_TEXT, BUBBLE_COUNT_LONG_SIZE, BUBBLE_COUNT_LONG_BOX)]
-    bubble_samples_info = {}
-    for text, size, box in bubble_samples:
-        _white, ink, _adv = render("알림 숫자", text, size, box, "CENTER")
-        outside = overlap(ink, ~bubble_inner)
+    # ---- 9) 9시 방향 편지봉투 + 우상단 빨간 배지 (v1.10 확정 1안) ----
+    ex, ey, ew, eh = ENVELOPE_BOX
+    envelope_rgba = np.array(Image.open(
+        ROOT / "app/src/main/res/drawable-nodpi/icon_notification_envelope.png").convert("RGBA"))
+    if envelope_rgba.shape[:2] != (eh, ew):
+        problems.append(f"편지봉투 스프라이트 크기 {envelope_rgba.shape[1]}×{envelope_rgba.shape[0]} != {ew}×{eh}")
+    envelope_mask = np.zeros((CANVAS, CANVAS), dtype=bool)
+    envelope_mask[ey:ey + eh, ex:ex + ew] = envelope_rgba[..., 3] > 0
+    if overlap(envelope_mask, _rect_mask((0, 218, 19, 17))):
+        problems.append("편지봉투가 시스템 주황 점 영역(x 0..18, y 218..234)을 침범")
+
+    badge_samples_info = {}
+    badge_union = np.zeros((CANVAS, CANVAS), dtype=bool)
+    for count in (1, 2, 9, 10, 11, 12, 21, 99, 100, 120):
+        w = int(_wff_eval(expr_notify_badge_width(), {"[UNREAD_NOTIFICATION_COUNT]": count}))
+        bx = NOTIFY_BADGE_RIGHT - w
+        by = NOTIFY_BADGE_Y
+        box = (bx, by, w, NOTIFY_BADGE_H)
+        text = NOTIFY_BADGE_TEXT_LONG if count > 99 else str(count)
+        _white, ink, _adv = render("알림 배지 숫자", text, NOTIFY_BADGE_TEXT_SIZE, box, "CENTER")
+        inner = np.zeros((CANVAS, CANVAS), dtype=bool)
+        inner[by + 2:by + NOTIFY_BADGE_H - 2, bx + 2:bx + w - 2] = True
+        outside = overlap(ink, ~inner)
         if outside:
-            problems.append(f"알림 숫자 {text!r} ({size}px)가 말풍선 내부 밖으로 {outside}px")
-        b = bbox(ink)
-        bubble_samples_info[text] = {"size": size, "ink": b, "outside_px": outside}
+            problems.append(f"배지 숫자 {text!r} 잉크가 배지 채움 밖으로 {outside}px")
+        badge_union[by:by + NOTIFY_BADGE_H, bx:bx + w] = True
+        badge_samples_info[text] = {"w": w, "ink": bbox(ink), "outside_px": outside}
+    bg = {"envelope": envelope_mask, "badge": badge_union}
+    for name, mask in (("time", time_ink), ("date", date_ink), ("hr_badge", hr_badge),
+                       ("battery_pct_pill", bat_pill), ("weather_pill", wx_pill),
+                       ("hud_badge_row", hud_row), ("arc", arc), ("am_pm", am_pm_ink),
+                       ("weather_icon", wx_icon)):
+        for part_name, part_mask in bg.items():
+            hits = overlap(part_mask, mask)
+            if hits:
+                problems.append(f"{part_name}이(가) {name}와 겹침 {hits}px")
+    # 시스템 주황 점 시뮬(x 0..18, y 218..234)과 배지도 0px
+    if overlap(badge_union, _rect_mask((0, 218, 19, 17))):
+        problems.append("알림 배지가 시스템 주황 점 영역을 침범")
 
     if aa_total:
         problems.append(f"전체 텍스트 안티앨리어싱 {aa_total}px — AA 0.0% 아님")
@@ -1660,15 +2009,17 @@ def verify_text_layout() -> tuple[list[str], dict]:
                  "date_hr_badge": gap_date_hr, "hr_icon_2digit": gap_hr_icon_2,
                  "hr_icon_3digit": gap_hr_icon_3, "time_hr_badge_no_date": gap_time_hr_off,
                  "weather_icon_24px": gap_wx_icon_24, "weather_icon_12px": gap_wx_icon_long},
-        "pads": {"steps": steps_pads, "pct": pct_pads, "battery": bat_pads, "weather": wx_pads},
+        "pads": {"steps": steps_pads, "aod_pct": pct_pads, "battery": bat_pads, "weather": wx_pads},
+        "nowbar_lowest_ty": nowbar_lowest,
         "aa_total": aa_total,
-        "bubble_samples": bubble_samples_info,
+        "steps_samples": steps_samples_info,
+        "badge_samples": badge_samples_info,
     }
     return problems, info
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.9.1)")
+    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.10)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="출력 watchface.xml 경로")
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 검증만 한다")
     parser.add_argument("--schema", type=Path, default=None,
@@ -1709,22 +2060,33 @@ def main() -> int:
     text_problems, text_info = verify_text_layout()
     for problem in text_problems:
         print(f"텍스트 레이아웃 검증 실패: {problem}", file=sys.stderr)
+    expression_problems, expression_info = verify_v110_expressions()
+    for problem in expression_problems:
+        print(f"v1.10 식 검증 실패: {problem}", file=sys.stderr)
     print(f"텍스트 잉크(그림자 포함) — 시간 {text_info['time_rect']} · 날짜 {text_info['date_rect']} · "
           f"AM/PM {text_info['am_pm_rect']} · AA {text_info['aa_total']}px")
     print(f"  {text_info['time_note']}")
     print(f"  {text_info['weather_note']}")
     print("  간격(px):", ", ".join(f"{k} {v}" for k, v in text_info["gaps"].items()))
-    print("  여백(px):", ", ".join(f"{k} {v}" for k, v in text_info["pads"].items()))
+    print("  여백(px):", ", ".join(f"{k} {v}" for k, v in text_info["pads"].items()),
+          "· 인터랙티브 최저 y", text_info["nowbar_lowest_ty"], "(6시 Now Bar y>402 비음)")
     print("  날씨 온도 advance:", ", ".join(f"{k} {v:.0f}px"
                                          for k, v in text_info["weather_temp_advances"].items()))
-    print("  알림 말풍선 숫자:", ", ".join(
-        f"{k!r} {v['size']}px 잉크 {v['ink']} 밖 {v['outside_px']}px"
-        for k, v in text_info["bubble_samples"].items()))
+    print("  걸음수+진행률 한 줄:", ", ".join(
+        f"{k!r} {v['size']}px adv {v['advance']}px 밖 {v['outside_px']}px"
+        for k, v in text_info["steps_samples"].items()))
+    print("  알림 배지 숫자:", ", ".join(
+        f"{k!r} 배지 w{v['w']} 잉크 {v['ink']} 밖 {v['outside_px']}px"
+        for k, v in text_info["badge_samples"].items()))
+    print(f"  v1.10 식 검산 {expression_info['checked']}건 · overflow 식 {expression_info['overflow_expr_len']}자 · "
+          f"배지 폭 식 {expression_info['width_expr_len']}자 · 1→{expression_info['badge_widths'][1]} "
+          f"12→{expression_info['badge_widths'][12]} 99→{expression_info['badge_widths'][99]} "
+          f"99+→{expression_info['badge_widths'][100]}")
     for failure in failures:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 
     if (failures or macro_problems or font_effect_problems or weather_condition_problems
-            or battery_problems or text_problems):
+            or battery_problems or text_problems or expression_problems):
         return 1
 
     # 4) 파일 쓰기
