@@ -157,7 +157,7 @@ def build_guide() -> Image.Image:
                 f"DATE {dx_},{dy_} {dw_}×{dh_} {gw.DATE_SIZE}px")
     outline_box(gw.LAYOUT["am_pm"], HUD_COLORS["am_pm"], f"AM/PM {ax_},{ay_}")
     outline_box(gw.LAYOUT["steps"], HUD_COLORS["steps"],
-                f"STEPS 86,333 280×40 {gw.STEPS_SIZE}px `5,000 / 10,000 (50%)`"
+                f"STEPS 86,333 280×40 {gw.STEPS_SIZE}px `5,000/10,000 (50%)`"
                 f" (24px≥ adv>280→{gw.STEPS_LONG_SIZE}px)")
     # v1.9 심박수 행 — 날짜 아래 중앙(2·3자리 공용 필) 과 날짜 OFF 자리(아래 상자)
     hx, hy, hw, hh = gw.EXTRA_BOXES["hr_badge"]

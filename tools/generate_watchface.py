@@ -23,7 +23,7 @@
        날짜 아래 중앙 심박수 행(하트 24×24 + 24px 숫자, 4방향 ±2px 그림자 PartText 4장 + 미니 다크 필),
        진행바(24px, 100%는 12px 폴백) — <Font>의 <Outline>/<Shadow> 대신 별도 그림자 PartText 레이어
        (0.1.2 Wear OS 5 중복 렌더링 버그 회피). v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필·텍스트를
-       걸음수 한 줄 `5,000 / 10,000 (50%)`로 통합했다(24px로 280px 상자를 넘을 때만 12px 폴백)
+       걸음수 한 줄 `5,000/10,000 (50%)`로 통합했다(24px로 280px 상자를 넘을 때만 12px 폴백)
      - 상단 <Arc> 배터리 게이지(중심 225,225 ±33°, 테두리·트랙·3단계 채움 + 24px % 숫자 4방향 그림자,
        미니 다크 필, 100%는 12px 폴백, AOD 숨김)
      - 상단 우측 날씨·온도(v1.8 1안) — Condition [WEATHER.IS_AVAILABLE], [WEATHER.CONDITION] 0~15 아이콘 + [WEATHER.IS_DAY],
@@ -67,7 +67,7 @@ LAYOUT = {
     #   양옆 확대 필(배터리 80..142 · 날씨 306..374)과 0px 겹침 (가장 넓은 23:59 잉크 153..297, 그림자 151..299)
     "time": (107, 76, 240, 72),            # 17:20 단독, 중앙 정렬 (48px, 잉크 중심 225,110)
     "date": (106, 133, 240, 34),           # 설정에서 켠 경우만, 시간 아래 24px (영어 잉크 중심 225,151)
-    "steps": (86, 333, 280, 40),           # v1.10 하단 RPG 상태 바 단독 중앙 정렬 24px `5,000 / 10,000 (50%)` (배지 필 77..373 안, 시각 cy 354)
+    "steps": (86, 333, 280, 40),           # v1.10 하단 RPG 상태 바 단독 중앙 정렬 24px `5,000/10,000 (50%)` (배지 필 77..373 안, 시각 cy 354)
     # v1.9 심박수 행 — 날짜 박스 아래 중앙(시각 중심 cy 185). 2자리·3자리 모두 같은 필(187..265)과 하트(195,174),
     #   숫자 박스 중심 x 243 (88 잉크 227..257 · 100 잉크 222..262 — 하트와 3px~8px 간격, 필 안)
     "heart_icon": (195, 174, 24, 24),      # 하트 아이콘 24×24 (5구간 색, 불투명 픽셀 중심 cy 185)
@@ -366,11 +366,11 @@ def expr_battery_end_angle() -> str:
 
 
 def expr_pct() -> str:
-    """v1.10 표시용 진행률 = round(P) — `5,000 / 10,000 (50%)`의 괄호 안 숫자."""
+    """v1.10 표시용 진행률 = round(P) — `5,000/10,000 (50%)`의 괄호 안 숫자."""
     return f"round({expr_p()})"
 
 
-# v1.10 · 걸음수 한 줄 `[STEP_COUNT] / [STEP_GOAL] ([PROGRESS]%)` 폭 검증 — SPEC §3
+# v1.10 · 걸음수 한 줄 `[STEP_COUNT]/[STEP_GOAL] ([PROGRESS]%)` 폭 검증 — SPEC §3
 def _expr_digit_width(value: str, max_power: int, ones_max_power: int,
                       comma_powers: tuple[int, ...] = (3, 6)) -> str:
     """천 단위 쉼표가 들어간 정수를 Galmuri11-Bold 24px로 그릴 때의 advance(px) WFF 식.
@@ -393,9 +393,9 @@ def _expr_digit_width(value: str, max_power: int, ones_max_power: int,
 
 
 def expr_steps_width() -> str:
-    """`5,000 / 10,000 (50%)` 한 줄의 Galmuri11-Bold 24px advance(px) 추정 WFF 식.
+    """`5,000/10,000 (50%)` 한 줄의 Galmuri11-Bold 24px advance(px) 추정 WFF 식.
 
-    고정 부분 ` / `(34) + ` (`(20) + `%)`(34) = 88px + 숫자부 3개의 폭.
+    고정 부분 `/`(14) + ` (`(20) + `%)`(34) = 68px + 숫자부 3개의 폭.
       · 걸음수: [STEP_COUNT] (7자리까지)
       · 목표: 설정 프리셋은 상수 폭(74/84/90), 시스템 목표([STEP_GOAL])는 숫자 폭 식
       · 진행률: round(clamp(…, 0, 100)) 0~100 정수 (자릿수 3개까지)
@@ -409,7 +409,7 @@ def expr_steps_width() -> str:
                   f'({goal_config} == "11" ? 90 : 74)))')
     pct = expr_pct()
     pct_width = _expr_digit_width(pct, 2, 2, comma_powers=())
-    return f"({steps_width} + {goal_width} + {pct_width} + 88)"
+    return f"({steps_width} + {goal_width} + {pct_width} + 68)"
 
 
 def expr_steps_overflow() -> str:
@@ -855,19 +855,19 @@ def build_badges(scene: ET.Element) -> None:
 
 
 def build_steps(scene: ET.Element) -> None:
-    """11. 하단 RPG 상태 바 단독 중앙: `5,000 / 10,000 (50%)` (v1.10 — 진행률까지 한 줄로 통합).
+    """11. 하단 RPG 상태 바 단독 중앙: `5,000/10,000 (50%)` (v1.10 — 진행률까지 한 줄로 통합).
 
     v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필·텍스트를 없애고, 진행률을 걸음수 한 줄
-    `[STEP_COUNT] / [STEP_GOAL] ([PROGRESS]%)`로 합쳤다. 24px로 steps 상자(280px)를 넘을 때만
+    `[STEP_COUNT]/[STEP_GOAL] ([PROGRESS]%)`로 합쳤다. 24px로 steps 상자(280px)를 넘을 때만
     12px 폴백 — 조건은 24px advance를 WFF 식으로 계산한 `expr_steps_overflow()`다(≈ 280px 초과).
     """
-    comment(scene, "11. 하단 RPG 상태 바 — 걸음수+진행률 '5,000 / 10,000 (50%)' 단독 중앙 정렬 "
+    comment(scene, "11. 하단 RPG 상태 바 — 걸음수+진행률 '5,000/10,000 (50%)' 단독 중앙 정렬 "
                    "(v1.10 24px, 86,333 280×40 — 24px advance > 280px이면 12px 폴백, (+2,+2) 그림자 PartText 1장)")
     x, y, w, h = LAYOUT["steps"]
     steps_value = 'numberFormat("#,###", [STEP_COUNT])'
     goal_value = f'numberFormat("#,###", {expr_goal()})'
     pct_value = expr_pct()
-    template = "%s / %s (%d%%)"
+    template = "%s/%s (%d%%)"
     params = [steps_value, goal_value, pct_value]
 
     def steps_part(size: int, suffix: str):
@@ -966,7 +966,7 @@ def build_progress(scene: ET.Element) -> None:
     """12. 진행바(신발 아이콘·채움·도착 깃발 아이콘) — v1.10: 인터랙티브 진행률 텍스트·필 없음.
 
     v1.10: 6시 Now Bar(y > 402)를 비우려고 진행률 필(hud_badge_pct)·텍스트(progress_text)를
-    삭제하고 진행률을 걸음수 한 줄(`5,000 / 10,000 (50%)`)에 합쳤다. 입체 진행률 숫자는 AOD 전용
+    삭제하고 진행률을 걸음수 한 줄(`5,000/10,000 (50%)`)에 합쳤다. 입체 진행률 숫자는 AOD 전용
     `progress_ambient`(어두운 회색 24px, 인터랙티브 alpha=0)로만 남긴다 — AOD에는 Now Bar가 없다.
     """
     comment(scene, "12. 진행바 — 좌측 신발 아이콘 + 녹색 채움 + 우측 흰 깃발 아이콘 "
@@ -1657,7 +1657,7 @@ def verify_v110_expressions() -> tuple[list[str], dict]:
         step_samples += [goal - 1, goal, goal + 1, goal - 13, 9999, 10000, 10001, 11111, 10011, 3900, 3901, 3902]
         for steps in step_samples:
             pct = round(max(0.0, min(100.0, steps * 100.0 / goal)))
-            text = f"{steps:,} / {goal:,} ({pct}%)"
+            text = f"{steps:,}/{goal:,} ({pct}%)"
             want = _font_advance(text, STEPS_SIZE) > box_w
             env = {"[STEP_COUNT]": steps, "[STEP_GOAL]": goal,
                    "[CONFIGURATION.step_goal]": str(option_id)}
@@ -1672,7 +1672,7 @@ def verify_v110_expressions() -> tuple[list[str], dict]:
         step_samples += [goal - 1, goal, goal + 1, 9900, 9999, 10000, 10001, 11111, 100000, 123456, 999999, 1234567]
         for steps in step_samples:
             pct = round(max(0.0, min(100.0, steps * 100.0 / goal)))
-            text = f"{steps:,} / {goal:,} ({pct}%)"
+            text = f"{steps:,}/{goal:,} ({pct}%)"
             want = _font_advance(text, STEPS_SIZE) > box_w
             env = {"[STEP_COUNT]": steps, "[STEP_GOAL]": goal, "[CONFIGURATION.step_goal]": "0"}
             got = bool(_wff_eval(overflow_expr, env))
@@ -1703,8 +1703,8 @@ def verify_v110_expressions() -> tuple[list[str], dict]:
         if got != want:
             problems.append(f"배지 폭 {count}: 식 {got} != 확정 시안 {want}")
     # 12px 폴백 문장이 상자 안에 들어가는지 (최대 표본)
-    for text in ("1,234,567 / 20,000 (100%)", "123,456 / 20,000 (100%)", "999,999 / 20,000 (100%)",
-                 "10,000 / 10,000 (100%)", "25,000 / 20,000 (100%)"):
+    for text in ("1,234,567/20,000 (100%)", "123,456/20,000 (100%)", "999,999/20,000 (100%)",
+                 "10,000/10,000 (100%)", "25,000/20,000 (100%)"):
         if _font_advance(text, STEPS_LONG_SIZE) > box_w:
             problems.append(f"12px 폴백 {text!r} advance {_font_advance(text, STEPS_LONG_SIZE):.0f}px > 상자 {box_w}px")
     info = {"checked": checked, "badge_widths": badge_widths,
@@ -1804,14 +1804,14 @@ def verify_text_layout() -> tuple[list[str], dict]:
     hr_rows = np.nonzero(hr_badge.any(axis=1))[0]
     gap_date_hr = int(hr_rows.min()) - int(date_box_rect[3])
 
-    # ---- 3) 걸음수 + 진행률 한 줄 `5,000 / 10,000 (50%)` (v1.10) — 24px, 280px 상자를 넘을 때만 12px 폴백 ----
+    # ---- 3) 걸음수 + 진행률 한 줄 `5,000/10,000 (50%)` (v1.10) — 24px, 280px 상자를 넘을 때만 12px 폴백 ----
     steps_box = LAYOUT["steps"]
     steps_pads = None
     steps_samples_info = {}
-    for text in ("0 / 3,000 (0%)", "1,117 / 6,000 (19%)", "5,000 / 10,000 (50%)",
-                 "5,001 / 10,000 (50%)", "9,999 / 10,000 (100%)", "3,899 / 20,000 (19%)",
-                 "3,900 / 20,000 (20%)", "10,000 / 10,000 (100%)", "25,000 / 20,000 (100%)",
-                 "99,999 / 20,000 (100%)", "123,456 / 20,000 (100%)", "1,234,567 / 20,000 (100%)"):
+    for text in ("0/3,000 (0%)", "1,117/6,000 (19%)", "5,000/10,000 (50%)",
+                 "5,001/10,000 (50%)", "9,999/10,000 (100%)", "3,899/20,000 (19%)",
+                 "3,900/20,000 (20%)", "10,000/10,000 (100%)", "25,000/20,000 (100%)",
+                 "99,999/20,000 (100%)", "123,456/20,000 (100%)", "1,234,567/20,000 (100%)"):
         # 24px advance가 상자 폭(280px)을 넘으면 12px 폴백 — expr_steps_overflow()와 같은 기준
         adv24 = _font_advance(text, STEPS_SIZE)
         size = STEPS_LONG_SIZE if adv24 > steps_box[2] else STEPS_SIZE
@@ -1821,7 +1821,7 @@ def verify_text_layout() -> tuple[list[str], dict]:
             problems.append(f"걸음수 {text!r} ({size}px) 잉크가 hud_badge_row 밖으로 {outside}px")
         steps_samples_info[text] = {"size": size, "advance": round(adv, 1), "ink": bbox(ink),
                                     "outside_px": outside}
-        if text == "5,000 / 10,000 (50%)":
+        if text == "5,000/10,000 (50%)":
             b = bbox(ink)
             px0, py0, pw, ph = EXTRA_BOXES["hud_badge_row"]
             steps_pads = {"left": b[0] - px0, "right": (px0 + pw) - b[2],
