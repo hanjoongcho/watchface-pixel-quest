@@ -6,7 +6,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](./LICENSE)
 [![Spec](https://img.shields.io/badge/docs-SPEC-blue)](./SPEC.md)
 
-A retro pixel RPG watch face for the **Galaxy Watch 7** in one APK across **six map skins** — **Forest Village**, **Beach Lighthouse**, **Snowy Cabin**, **Desert Oasis**, **Space Base** and **Blossom Village** — picked on the watch in **Customize (꾸미기)**. Built with the **Watch Face Format (WFF) v2** for **Wear OS 5+** — the watch draws it itself from XML, six pixel-art maps, character frames, icons and one font, with no executable code. Your step goal becomes a walk along the same road on every map, and the sky changes through four stages while the map stays put. Every map, character frame and map icon is drawn on a true **2 px dot grid**, and all text uses **Galmuri11-Bold** in whole multiples of its 12 px cell — 48 px / 24 px, with a 12 px fallback for the rare long value — so the glyph edges have zero anti-aliasing.
+A retro pixel RPG watch face for the **Galaxy Watch 7** in one APK across **six map skins** — **Forest Village**, **Beach Lighthouse**, **Snowy Cabin**, **Desert Oasis**, **Space Base** and **Blossom Village** — picked on the watch in **Customize (꾸미기)**. Built with the **Watch Face Format (WFF) v2** for **Wear OS 5+** — the watch draws it itself from XML, six pixel-art maps, character frames, icons and one font, with no executable code. Your step goal becomes a walk along the same road on every map, and the sky changes through four stages while the map stays put. The six maps are drawn on a true **3 px dot grid** in 28 colours, the character frames and map icons on a **2 px dot grid**, and all text uses **Galmuri11-Bold** in whole multiples of its 12 px cell — 48 px / 24 px, with a 12 px fallback for the rare long value — so the glyph edges have zero anti-aliasing.
 
 Current version: **0.1.5** (`versionCode 6`).
 
@@ -70,8 +70,8 @@ In ambient mode the watch keeps only the dotted path, the still silhouette, the 
 - **Step counter** — the bottom RPG status bar shows `5,000 / 10,000` centred on its own in 24px type on a dark pill, with the progress bar and 24px percentage below (`100%` steps down to 12px to stay inside its pill).
 - **Top battery gauge** — an `<Arc>` gauge along the top rim (±33°) fills with the battery level in three colours: red 20% or below, yellow 21–50%, green 51% and above. Below its left end a 24px `%` figure sits on a small dark pill in white (light red at 20% or below); `100%` steps down to 12px.
 - **Weather & temperature** — when the watch has weather data, a small dark pill at the top right mirrors the battery pill: a 20 × 20 pixel icon for every `[WEATHER.CONDITION]` value from 0 to 15 (day/night-aware for clear and partly cloudy) and the 24px temperature (`12°`, `24°`, `-9°`; four-character values such as `-12°` or `100°` step down from 24px to 12px to fit). Hidden when no weather data is available.
-- **2 px dot art & crisp type** — the six maps (36 colours), thirteen character frames (16 colours, alpha cut at 128) and six map icons (29–32 colours) are drawn as 2×2 pixel blocks with no anti-aliasing, and every letter size is a whole multiple of Galmuri11-Bold's 12 px cell, so glyph edges are hard pixels too.
-- **Notification bubble** — when there are unread notifications, a small yellow pixel speech bubble floats over the character's head with the 12px count and follows the character; it stays hidden when there are none.
+- **Dot art & crisp type** — the six maps are drawn as 3×3 pixel blocks with no anti-aliasing (3 px dots, 28 colours); the thirteen character frames (2 px, 16 colours, alpha cut at 128) and six map icons (2 px, 29–32 colours) use 2×2 pixel blocks, and every letter size is a whole multiple of Galmuri11-Bold's 12 px cell, so glyph edges are hard pixels too.
+- **Notification bubble** — when there are unread notifications, a classic oval white pixel speech bubble (50 × 39, 1 px dots: `#FFFFFF` fill, `#DCE3EC` bottom shade, `#12161D` outline) floats over the character's head with the count in 24 px type (`99+` in 12 px for 100 or more) and follows the character. It sits above the character and below the HUD, so it never covers the heart-rate or date text. Hidden when there are none.
 - **Ambient mode** — black background with only the dotted path, still silhouette, arrival flag, dim clock and progress; lit pixels target 15% or less.
 - **Languages** — Korean and English watch strings, date format and TalkBack descriptions.
 - **Not in v1** — complication slots, notification content, vibration, a companion app and per-day history.
@@ -118,8 +118,8 @@ More detail lives in [`SPEC.md`](SPEC.md) (Korean — the design source of truth
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | Product decisions, the 450 × 450 layout with px sizes, the six maps, the four-stage sky, character states and path, the step-goal formula and checkpoints, heart-rate bands, weather icons, user configurations, layers, assets, AOD, memory, accessibility, licensing and the QA matrix |
 | [`AGENTS.md`](AGENTS.md) | Working rules for AI agents: what is canonical (SSOT), which files are generated, and the checks to run before a change |
-| [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | The v1.9 coordinate guide drawn over the circular bezel (r = 225) and the safe circle (r = 215) |
-| [`tools/`](tools/) | `generate_watchface.py` (builds and validates `res/raw/watchface.xml`), `generate_guide.py`, `check_assets.py` and `pixelate_assets.py` (2 px dot conversion) |
+| [`design/guides/guide_450x450.png`](design/guides/guide_450x450.png) | The v1.9.1 coordinate guide drawn over the circular bezel (r = 225) and the safe circle (r = 215) |
+| [`tools/`](tools/) | `generate_watchface.py` (builds and validates `res/raw/watchface.xml`), `generate_guide.py`, `check_assets.py` and `pixelate_assets.py` (3 px maps, 2 px characters/icons and the notification bubble) |
 | [`LICENSES/`](LICENSES/README.md) | Font, icon and library licences — currently Galmuri11-Bold (SIL OFL 1.1) and no third-party artwork |
 
 ## Build it yourself
@@ -135,6 +135,6 @@ Gradle needs JDK 17 and Android SDK `platforms;android-35`.
 ## Credits
 
 - **Font:** Galmuri11-Bold v2.40.4 (© 2019–2025 Lee Minseo, [quiple/galmuri](https://github.com/quiple/galmuri)), SIL Open Font License 1.1 — see [`LICENSES/OFL-1.1-Galmuri.txt`](LICENSES/OFL-1.1-Galmuri.txt). The copy in the APK is subsetted to the 107 code points the face uses (ASCII, `°`, `월화수목금토일`, `오전`, `오후`).
-- **Pixel art:** all maps, character frames, HUD icons, weather icons, flags, confetti and AOD silhouettes are original artwork drawn for this repository — no third-party assets. Maps, characters and map icons are converted to a 2 px dot grid by `tools/pixelate_assets.py`.
+- **Pixel art:** all maps, character frames, HUD icons, weather icons, flags, confetti and AOD silhouettes are original artwork drawn for this repository — no third-party assets. `tools/pixelate_assets.py` converts the maps to the 3 px dot grid (28 colours) and the characters and map icons to the 2 px dot grid, and builds the notification bubble sprite.
 - **Privacy:** collects no personal data. Steps and heart rate stay on the device and are used only for the display.
 - **Code and XML:** GPL-3.0, like the rest of this repository.

@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.9 |
+| 문서 버전 | 1.9.1 |
 | 최종 개정일 | 2026-12-31 (최초 작성 2026-12-22) |
-| 상태 | 제작 진행 중 (v1.9 — Galmuri11-Bold 정수배 글자 48/24/12px · 2px 도트 에셋 · 확대 필) |
+| 상태 | 제작 진행 중 (v1.9.1 — Galmuri11-Bold 정수배 글자 48/24/12px · 맵 3px 도트 28색 · 흰색 타원형 말풍선 50×39 · 확대 필) |
 | 플랫폼 | Wear OS, Watch Face Format(WFF) |
 | 기준 해상도 | 450 × 450, 원형 디스플레이 |
 | 앱 이름 | Pixel Quest |
@@ -12,6 +12,18 @@
 > **문서 안내** — 이 문서는 `#mashup-labs` 스레드에 공유된 *Pixel Quest 워치페이스 제작 사양서 v1.0* 전문(1/5~5/5)을 마크다운으로 정리한 정본에, 확정 시안 v4(A안)에 맞춘 v1.1 레이아웃 보정을 반영한 것이다.
 > `design/concepts/maps-1-forest-beach-snow.webp`, `maps-2-desert-space-blossom.webp`는 제작 방향을 보여 주는 **컨셉 시안**이며 최종 에셋이 아니다(4절 "AI 생성 시안을 그대로 최종 에셋으로 쓰지 않는다").
 > `design/concepts/forest_mockup_v4.png`는 사용자가 확정한 **최종 레이아웃 시안(v4)** 이고, `design/guides/guide_450x450.png`는 v1.9 좌표를 원형 베젤 위에 그린 제작 가이드이다.
+
+### v1.9.1 변경 사항 (2026-12-31)
+
+v0.1.5(PR #6) 검수에서 사용자가 확정한 **배경 맵 3px 도트 28색(B안)** · **클래식 타원형 흰색 알림 말풍선 50×39(3안)** · **Wear OS 폰트 캐시 방지 리네임**을 반영했다. `versionName 0.1.5` · `versionCode 6`은 그대로다.
+
+- **배경 맵 3px 도트 28색 (B안)** — 맵 6종 `map_*.png`를 v0.1.4 원본(`4df6af7af`, 450×450)에서 **150×150 평균 다운샘플 → Median-Cut 28색 → ×3 NEAREST**(450×450)로 다시 만들었다. v1.9의 2px 맵을 다시 다운샘플하지 않는다(이중 열화 금지). 6종 모두 28색이고 3×3 블록이 같은 RGBA·알파 0/255다(불투명 셀: 숲 13,377 · 해변 13,075 · 설산 13,389 · 사막 12,989 · 우주 22,500 · 벚꽃 13,760 — 숲·해변·설산·사막·벚꽃은 하늘 투명, 우주는 배경 포함). `tools/pixelate_assets.py`의 맵 규칙(`MAP_BLOCK = 3`, `MAP_COLORS = 28`)과 `tools/check_assets.py`의 `dot3`(3×3 블록 정렬·알파 0/255·≤28색)로 검증한다. 캐릭터 13종(2px·15~16색)과 맵 아이콘 6종(2px·29~32색)은 v1.9 그대로다.
+- **알림 말풍선 — 확정 3안: 클래식 타원형(오벌) 흰색 말풍선 50×39** — `bubble_notification.png`를 1px 도트 격자(초타원 power 2.4, AA 0%)로 그렸다: `#FFFFFF` 내부 + 하단 2px 음영 `#DCE3EC` + 2px 외곽선 `#12161D` + 우하단 대각선 꼬리(본체 50×34 아래 5행, 흰색 내부 1,106px · 음영 92px · 외곽선 267px · 투명 485px). 색은 `#FFFFFF`·`#DCE3EC`·`#12161D` 3색뿐이고 알파는 0/255다(AA 0px).
+  - `Group name="notification_bubble"` 초기 박스 **(168, 250, 50×39)**, `<Transform x>` = **FOOT_X − 35** · `<Transform y>` = **FOOT_Y − 100** (0.6초 `EASE_IN_OUT` 15fps). 꼬리 마지막 행(32..37열) 중심 x 34.5가 캐릭터 머리 중심 x(FOOT_X − 0.5)에 정렬되고, 꼬리 끝 아래 1px이 캐릭터 머리 첫 불투명 행(FOOT_Y − 60) 위에 온다 — 경로 0~100% 전 구간에서 말풍선–캐릭터 픽셀 겹침 0px다.
+  - 숫자는 `#12161D` Galmuri11-Bold **24px** CENTER(박스 `(2, 3, 48×30)`, 기준선 28, 그림자 없음): `1` 잉크 x 21..26 · `12` 13..36 · `99` 10..39, y 6..27 — 모두 말풍선 내부(흰색+음영) 안으로 밖 0px · AA 0px. 100개 이상(`[UNREAD_NOTIFICATION_COUNT] > 99`)은 **`99+` 12px 폴백**(박스 `(0, 2, 50×30)`, 기준선 22, 잉크 x 13..36 · y 11..21, advance 25px, 밖 0px · AA 0px).
+  - **레이어 순서**: 캐릭터 바로 위 · HUD(배지 필·시간·날짜·HR) 아래다(v1.6의 "scene 최상단"에서 변경). 경로 중반 67~86%에서 말풍선 박스가 HR 배지 필과, 날짜 ON일 때 71~100%에서 날짜 글자와 겹치지만 말풍선이 뒤에 깔리므로 HR 숫자(`105` 등)와 날짜가 가려지지 않는다(겹쳐도 HUD가 항상 위). AOD에서는 `Variant mode="AMBIENT" alpha="0"`으로 숨긴다.
+- **폰트 파일 리네임 — `res/font/pixel_quest.ttf` → `res/font/galmuri_11_bold.ttf`** — Wear OS 5 워치7 실기기에서 v0.1.4 → v0.1.5 덮어쓰기 설치 때 `res/font/pixel_quest.ttf` 경로가 같아 이전 Unifont가 캐시로 남아 보이는 현상을 겪었다. 파일명·WFF `<Font family="galmuri_11_bold">`(101곳)·`tools/check_assets.py`·`release-apk.yml`·문서 참조를 함께 바꿨다. 폰트 내용은 Galmuri11-Bold v2.40.4 서브셋 그대로(107 코드포인트, 10,356 bytes)다.
+- **도구·문서·프리뷰** — `tools/pixelate_assets.py`(맵 3px·28색 + 말풍선 50×39 빌더), `tools/check_assets.py`(58/58 OK · 맵 `dot3` · 말풍선 3색 AA 0%), `tools/generate_watchface.py`(WFF v2 XSD 통과 · `<Outline>/<Shadow>` 0개 · 말풍선 숫자 4종 내부 밖 0px · AA 0px · 꼬리 정렬 검증), `tools/generate_guide.py`(guide_450x450.png), `docs/images/demo-*.png` 6장 · `preview-aod-watch.png` · `res/drawable-nodpi/preview.png` 재생성(검수 시트 `downloads/watchface-pixel-quest/v015-v2-readme-demo-sheet.png`), `SPEC.md` v1.9.1 · `README.md`/`README_ko.md` 1:1 대칭 · `AGENTS.md` · 위키 미러 현행화.
 
 ### v1.9 변경 사항 (2026-12-31)
 
@@ -148,7 +160,7 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 7. 심박수는 날짜(또는 날짜를 끄면 시간) 아래 중앙에 표시하고, 하트 아이콘의 색으로 구간을 표현한다.
 8. v1에는 컴플리케이션 슬롯, 알림 내용 표시, 진동, 별도 컴패니언 앱을 넣지 않는다(v1.6부터 읽지 않은 알림 **개수 말풍선**을 표시하고, v1.8부터 WFF v2 기본 **날씨·온도**를 표시한다).
 9. 상단 우측에 날씨 아이콘·온도를 WFF v2 `[WEATHER.*]`로 표시한다(데이터가 없으면 숨김).
-10. 글자는 Galmuri11-Bold(SIL OFL 1.1) 정수배 크기만 쓴다 — 시간 48px · 본문 24px · 드문 긴 값 12px, AA 0%(v1.9). 맵·캐릭터·맵 아이콘은 2px 도트(v1.9).
+10. 글자는 Galmuri11-Bold(SIL OFL 1.1) 정수배 크기만 쓴다 — 시간 48px · 본문 24px · 드문 긴 값 12px, AA 0%(v1.9). 맵은 3px 도트 28색(v1.9.1), 캐릭터·맵 아이콘은 2px 도트(v1.9).
 
 ### 비목표
 
@@ -194,9 +206,9 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 | 날씨 미니 필 | 306 | 71 | 68 | 28 | v1.9 1안 — 반투명 다크 필(`#990F172A`) + 테두리(`#66CBD5E1` 1px), 반지름 11, AOD 숨김, `[WEATHER.IS_AVAILABLE]`일 때만 |
 | 날씨 아이콘 | 308 | 75 | 20 | 20 | v1.9 — 20 × 20(10 × 10 논리 픽셀 × 2), `[WEATHER.CONDITION]` 0~15 + `[WEATHER.IS_DAY]` (시안 B 310에서 −2px) |
 | 날씨 온도 | 328 | 72 | 46 | 28 | v1.9 — CENTER(중심 x 351 · 기준선 y 96), `%d°`, 24px(4글자 `-10°` 이하·`100°` 이상은 12px 폴백), 4방향 ±1px 그림자 `#cc0b1020`, AOD 숨김 |
-| 알림 말풍선 | 동적 | 동적 | 28 | 22 | 캐릭터 머리 위 `(FOOT_X − 14, FOOT_Y − 86)`, `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만, 숫자 12px `#12161D` CENTER(v1.9, 박스 `(0, 1, 28 × 18)`), 그림자 없음, AOD 숨김 |
+| 알림 말풍선 | 동적 | 동적 | 50 | 39 | v1.9.1 확정 3안 — 캐릭터 머리 위 `(FOOT_X − 35, FOOT_Y − 100)`, `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만, 흰색 타원형(오벌) 1px 도트 · AA 0%(#FFFFFF·#DCE3EC·#12161D), 숫자 `#12161D` 24px CENTER(박스 `(2, 3, 48 × 30)`) · 100개 이상은 `99+` 12px 폴백(박스 `(0, 2, 50 × 30)`), 그림자 없음, 캐릭터 위·HUD 아래 레이어, AOD 숨김 |
 
-> 위 표(v1.9)의 모든 박스는 원형 베젤(중심 225,225 · 반지름 225) 안쪽 **최소 10px 여유(r ≤ 215)** 를 만족한다. 가장 타이트한 박스는 v1.9 `weather_pill` `(306, 71, 68 × 28)`(최악 모서리 (374, 71) · r=214.3 · **여유 10.72px**)이고, `goal_zone` 10.76px · `weather_temp` 11.44px · `hud_badge_pct` 11.73px · `battery_pct_pill` 12.02px · `progress_text` 12.92px · `shoe_icon`·`finish_flag` 13.32px · `hud_badge_row` 13.56px다. `hr_badge` 여유 155.80px(날짜 ON)·127.4px(날짜 OFF), 시간 박스 `(107, 76, 240 × 72)` 32.43px, 날짜 `(106, 133, 240 × 34)` 73.00px, AM/PM `(311, 100, 44 × 24)` 44.65px, `steps` 20.59px. 배터리 게이지는 테두리 바깥 반지름 211(여유 14px), 알림 말풍선은 경로 전 구간 최소 여유 91.40px(100% 지점)다. 수학 검증은 `tools/generate_watchface.py`가, 시각 확인은 `design/guides/guide_450x450.png`가 담당한다.
+> 위 표(v1.9)의 모든 박스는 원형 베젤(중심 225,225 · 반지름 225) 안쪽 **최소 10px 여유(r ≤ 215)** 를 만족한다. 가장 타이트한 박스는 v1.9 `weather_pill` `(306, 71, 68 × 28)`(최악 모서리 (374, 71) · r=214.3 · **여유 10.72px**)이고, `goal_zone` 10.76px · `weather_temp` 11.44px · `hud_badge_pct` 11.73px · `battery_pct_pill` 12.02px · `progress_text` 12.92px · `shoe_icon`·`finish_flag` 13.32px · `hud_badge_row` 13.56px다. `hr_badge` 여유 155.80px(날짜 ON)·127.4px(날짜 OFF), 시간 박스 `(107, 76, 240 × 72)` 32.43px, 날짜 `(106, 133, 240 × 34)` 73.00px, AM/PM `(311, 100, 44 × 24)` 44.65px, `steps` 20.59px. 배터리 게이지는 테두리 바깥 반지름 211(여유 14px), 알림 말풍선은 경로 전 구간 최소 여유 81.82px(100% 지점)다. 수학 검증은 `tools/generate_watchface.py`가, 시각 확인은 `design/guides/guide_450x450.png`가 담당한다.
 
 ### HUD 표시 규칙
 
@@ -208,7 +220,7 @@ v0.1.3 작업으로 **상단 `<Arc>` 배터리 게이지(B안)** 와 **캐릭터
 - 진행바: 좌측 신발 아이콘 `(112, 380, 24 × 24)` + 녹색 채움 + 우측 흰 깃발 아이콘 `(314, 380, 24 × 24)`, 그 아래 중앙에 진행률 `50%` `(191, 410, 70 × 24)` 24px(잉크 198..252 · y 410..432) — `hud_badge_pct` 필 `(194, 406, 62 × 30)` 중심 (225, 421)에 정중앙, 잉크(그림자 포함) 좌우 4px · 위아래 3~4px 여유. `100%`는 24px advance 66px > 필 62px라 `round(P) >= 100`에서 12px(잉크 210..242 · y 416..427)로 줄인다.
 - 배터리: 상단 외곽 `<Arc>` 게이지(중심 225,225 · ±33°)가 `[BATTERY_PERCENT]`만큼 `#F87171`(≤20%) / `#FACC15`(21~50%) / `#4ADE80`(51~100%)로 차고, 아크 왼쪽 끝 아래 미니 다크 필 `(80, 69, 62 × 32, r 11)` 위 텍스트 박스 `(81, 70, 62 × 32)`에 `24px` `69%` 숫자가 놓인다(21~100% 흰색, ≤20%만 밝은 빨강 `#FF9E9E`). `69%` 잉크 84..138 · y 74..96(필 좌우 3px · 위아래 4px 여유), `100%`는 `[BATTERY_PERCENT] >= 100`에서 12px(잉크 96..128). AOD에서는 숨긴다.
 - 날씨: `[WEATHER.IS_AVAILABLE]`이 참일 때만 상단 오른쪽 미니 다크 필 `(306, 71, 68 × 28, r 11)` 위에 `20 × 20` 날씨 아이콘 `(308, 75)`과 온도 `(328, 72, 46 × 28)` 24px(`12°` 잉크 332..367 · `24°`·`99°` 329..370 · `-9°` 331..368)가 놓인다. 네 글자가 되는 온도(`round([WEATHER.TEMPERATURE]) <= -10 || >= 100` — `-10°`·`-11°`·`-12°`·`-99°`·`-100°`·`100°`·`999°`)는 12px(잉크 336..363 등, 아이콘과 7~11px)로 줄인다. 데이터가 없으면 필·아이콘·온도가 모두 숨는다. `[WEATHER.IS_ERROR]` 참이어도 `IS_AVAILABLE`이 참인 stale 데이터는 그대로 보여 준다. AOD에서는 숨긴다.
-- 알림: `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만 캐릭터 머리 위에 `28 × 22` 노란 픽셀 말풍선이 떠서 `12px` 숫자(박스 `(0, 1, 28 × 18)`, 잉크 y 4..15, `999` advance 24px)로 개수를 보여주고, 캐릭터와 같은 꺾은선 경로(`FOOT_X − 14`, `FOOT_Y − 86`)를 0.6초 `EASE_IN_OUT` 15fps로 따라간다. 0개면 완전히 숨는다. AOD에서는 숨긴다.
+- 알림: `[UNREAD_NOTIFICATION_COUNT] > 0`일 때만 캐릭터 머리 위(캐릭터 위 · HUD 아래 레이어)에 `50 × 39` 흰색 타원형(오벌) 픽셀 말풍선이 뜬다. 숫자는 `#12161D` 24px(박스 `(2, 3, 48 × 30)`, 기준선 28, 그림자 없음 — `1` 잉크 x 21..26 · `12` 13..36 · `99` 10..39, y 6..27)로 개수를 보여주고, 100개 이상(`[UNREAD_NOTIFICATION_COUNT] > 99`)은 `99+` 12px 폴백(박스 `(0, 2, 50 × 30)`, 기준선 22, 잉크 x 13..36 · y 11..21)이다. 모두 말풍선 내부 밖 0px · AA 0px. 말풍선은 캐릭터와 같은 꺾은선 경로(`FOOT_X − 35`, `FOOT_Y − 100`)를 0.6초 `EASE_IN_OUT` 15fps로 따라가며, 꼬리 마지막 행(32..37열) 중심이 머리 중심(FOOT_X − 0.5) 위 1px에 온다. 0개면 완전히 숨고 AOD에서도 숨긴다.
 - HUD 텍스트에는 글자 외곽선(`#ff0b1020`)과 반투명 검은 그림자가 들어간다(위 규칙). WFF `<Font>`의 `<Shadow>`·`<Outline>` 자식은 쓰지 않고 별도 `PartText` 그림자 레이어로 그린다.
 
 ### 날씨 아이콘 매핑 (v1.8)
@@ -242,7 +254,7 @@ WFF v2 `[WEATHER.CONDITION]` enum 0~15를 빠짐없이 매핑한다. 맑음·구
 
 ### 맵 제작 규칙
 
-- 맵 전경 이미지는 450 × 450 PNG이며 하늘 영역은 투명하게 비운다. v1.9부터 **2px 도트**: 225×225 평균 다운샘플 → Median-Cut 36색 → ×2 NEAREST(2×2 블록 동일 색·알파 0/255)로 `tools/pixelate_assets.py`가 만든다. 길·깃발·다리·집 좌표는 2×2 블록 경계에서만 다운샘플하므로 그대로 유지된다.
+- 맵 전경 이미지는 450 × 450 PNG이며 하늘 영역은 투명하게 비운다. v1.9.1부터 **3px 도트 28색(B안)**: v0.1.4 원본(450×450)에서 150×150 평균 다운샘플 → Median-Cut 28색 → ×3 NEAREST(3×3 블록 동일 색·알파 0/255)로 `tools/pixelate_assets.py`가 만든다. 길·깃발·다리·집 좌표는 3×3 블록 경계에서 다운샘플한다.
 - 길은 모든 맵에서 같은 중심선을 따라 그린다. 길의 재질만 흙길, 모래길, 눈길, 돌길 등으로 바꾼다.
 - 도착 건물은 대략 x 318~418, y 132~238 영역 안에 둔다(최악 모서리 (418, 132) r=214.2 · 여유 10.76px).
 - 출발 표지판 또는 출발 오브젝트는 대략 x 58~128, y 288~356 영역 안에 둔다(v1.1 원형 안전 보정: v1.0의 x 42~118, y 292~372는 베젤 밖으로 나갔다).
@@ -418,8 +430,8 @@ CHARACTER_Y = FOOT_Y - 64
 알림 말풍선(v1.6)도 캐릭터와 같은 발 기준점을 따른다.
 
 ```
-BUBBLE_X = FOOT_X - 14      # 초기값 189 (0% 지점)
-BUBBLE_Y = FOOT_Y - 86      # 초기값 264 (0% 지점)
+BUBBLE_X = FOOT_X - 35      # 초기값 168 (0% 지점) — 꼬리 마지막 행(32..37열) 중심 34.5가 머리 중심(FOOT_X − 0.5)
+BUBBLE_Y = FOOT_Y - 100     # 초기값 250 (0% 지점) — 꼬리 끝 아래 1px이 머리 첫 불투명 행(FOOT_Y − 60) 위
 ```
 
 진행바 채움 너비는 다음과 같다(v1.1: 진행바 내부 최대 너비 148 = 152 − 2 × 2 테두리).
@@ -517,16 +529,16 @@ v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == 
 6. 도착 깃발(0~99% `flag_off` · 100% 이상 `flag_on`과 폭죽, v1.8: 75% 불빛 없음)
 7. AOD 점선 길 (`aod_path`, 앰비언트 전용 — 캐릭터 실루엣 아래에 그리려고 캐릭터 그룹 바로 앞에 둔다)
 8. 캐릭터 그림자 + 캐릭터 애니메이션(걷기/달리기/축하) + AOD 정지 실루엣 — 한 `Group name="character"` 안에서 같은 `Transform x/y`를 쓴다
-9. HUD 배지 필 (`hud_badge_row`·`hud_badge_pct`, `PartDraw > RoundRectangle` 반투명 다크 필, AOD 숨김)
-10. 상단 시간·AM/PM·날짜 (`PartText` 48px/12px/24px, 12/24시간 Condition 분기, `ScreenReader`, 날짜 `Template`은 `date_format` 문자열 리소스로 언어 자동 선택)
-11. 하단 RPG 상태 바 — 걸음수 단독 중앙 24px(v1.9 `(86, 333, 280 × 40)`)과 날짜 아래 중앙 심박수 행(`Group name="heart_rate_row"` + `Transform target="y"`, 하트 아이콘 `(195, 174)` + 24px 숫자(200~255는 12px) + 미니 다크 필 `(187, 170, 80 × 30)`)
-12. 진행바(신발 아이콘 · 채움 · 도착 깃발 아이콘)와 진행률 텍스트(Condition `round(P) >= 100` → 12px `100%`, 기본 24px)
-13. AOD 전용 텍스트 — 시간·진행률 (`Variant mode="AMBIENT"` 트윈)
-14. 상단 `<Arc>` 배터리 게이지 (v1.6) — `battery_arc_base`(테두리·트랙) + `battery_pct_pill`(v1.9 `(80, 69, 62 × 32)` r11 % 미니 필) + 3단계 Condition(채움 `<Arc>`·24px % 숫자, 100%는 12px 폴백), AOD 숨김
-15. 상단 우측 날씨·온도 (v1.9 1안) — `Condition [WEATHER.IS_AVAILABLE]` 안 `weather_pill`(306, 71, 68×28, r11) + `[WEATHER.CONDITION]` 0~15 아이콘 Condition(낮/밤 `[WEATHER.IS_DAY]`, `(308, 75, 20×20)`) + 온도 Condition(24px / `round()` 기준 `-10` 이하·`100` 이상은 12px, 4방향 ±1px 그림자 4장, `ScreenReader sr_weather`), AOD 숨김
-16. 캐릭터 머리 위 알림 말풍선 (v1.6) — `Condition [UNREAD_NOTIFICATION_COUNT] > 0` 안 `Group name="notification_bubble"`(숫자 12px, v1.9), scene 최상단, AOD 숨김
+9. 캐릭터 머리 위 알림 말풍선 (v1.9.1) — `Condition [UNREAD_NOTIFICATION_COUNT] > 0` 안 `Group name="notification_bubble"`(168, 250, 50×39 · `Transform` FOOT_X−35/FOOT_Y−100), 흰색 타원형 50×39, 숫자 24px · `99+` 12px 폴백. **캐릭터 위 · HUD(배지 필·시간·날짜·HR) 아래** 레이어, AOD 숨김
+10. HUD 배지 필 (`hud_badge_row`·`hud_badge_pct`, `PartDraw > RoundRectangle` 반투명 다크 필, AOD 숨김)
+11. 상단 시간·AM/PM·날짜 (`PartText` 48px/12px/24px, 12/24시간 Condition 분기, `ScreenReader`, 날짜 `Template`은 `date_format` 문자열 리소스로 언어 자동 선택)
+12. 하단 RPG 상태 바 — 걸음수 단독 중앙 24px(v1.9 `(86, 333, 280 × 40)`)과 날짜 아래 중앙 심박수 행(`Group name="heart_rate_row"` + `Transform target="y"`, 하트 아이콘 `(195, 174)` + 24px 숫자(200~255는 12px) + 미니 다크 필 `(187, 170, 80 × 30)`)
+13. 진행바(신발 아이콘 · 채움 · 도착 깃발 아이콘)와 진행률 텍스트(Condition `round(P) >= 100` → 12px `100%`, 기본 24px)
+14. AOD 전용 텍스트 — 시간·진행률 (`Variant mode="AMBIENT"` 트윈)
+15. 상단 `<Arc>` 배터리 게이지 (v1.6) — `battery_arc_base`(테두리·트랙) + `battery_pct_pill`(v1.9 `(80, 69, 62 × 32)` r11 % 미니 필) + 3단계 Condition(채움 `<Arc>`·24px % 숫자, 100%는 12px 폴백), AOD 숨김
+16. 상단 우측 날씨·온도 (v1.9 1안) — `Condition [WEATHER.IS_AVAILABLE]` 안 `weather_pill`(306, 71, 68×28, r11) + `[WEATHER.CONDITION]` 0~15 아이콘 Condition(낮/밤 `[WEATHER.IS_DAY]`, `(308, 75, 20×20)`) + 온도 Condition(24px / `round()` 기준 `-10` 이하·`100` 이상은 12px, 4방향 ±1px 그림자 4장, `ScreenReader sr_weather`), AOD 숨김
 
-맵 선택은 `ListConfiguration` 구조로 구현한다. 하늘 단계, 체크포인트, 캐릭터 상태, 심박수 색, 12/24시간 분기, 배터리 3단계 색, 알림 유무, 날씨 유무·조건(`[WEATHER.CONDITION]` 0~15)·낮/밤(`[WEATHER.IS_DAY]`)·온도 길이(`round([WEATHER.TEMPERATURE]) <= -10 || >= 100`), `show_date`·`show_heart_rate`의 `== "TRUE"`, v1.9의 12px 폴백(`[BATTERY_PERCENT] >= 100` · `round(P) >= 100` · `[HEART_RATE] >= 200`) 분기는 `Condition`으로 구현한다. 캐릭터·알림 말풍선 위치, 진행바 너비, 배터리 채움 각도(`Transform target="endAngle"`)는 `Transform`으로 구현한다. 앰비언트 숨김/표시는 `Variant mode="AMBIENT"`로 한다.
+맵 선택은 `ListConfiguration` 구조로 구현한다. 하늘 단계, 체크포인트, 캐릭터 상태, 심박수 색, 12/24시간 분기, 배터리 3단계 색, 알림 유무, 날씨 유무·조건(`[WEATHER.CONDITION]` 0~15)·낮/밤(`[WEATHER.IS_DAY]`)·온도 길이(`round([WEATHER.TEMPERATURE]) <= -10 || >= 100`), `show_date`·`show_heart_rate`의 `== "TRUE"`, v1.9/v1.9.1의 12px 폴백(`[BATTERY_PERCENT] >= 100` · `round(P) >= 100` · `[HEART_RATE] >= 200` · `[UNREAD_NOTIFICATION_COUNT] > 99` → `99+`) 분기는 `Condition`으로 구현한다. 캐릭터·알림 말풍선 위치, 진행바 너비, 배터리 채움 각도(`Transform target="endAngle"`)는 `Transform`으로 구현한다. 앰비언트 숨김/표시는 `Variant mode="AMBIENT"`로 한다.
 
 글자 외곽선·그림자는 WFF `<Font>`의 `<Outline>`·`<Shadow>` 자식 대신, 같은 글자를 offset만큼 민 별도 `PartText` 그림자 레이어 여러 장으로 그린다(뒤에 그림자 레이어 → 맨 위 흰 본문 1장). Wear OS 5 엔진이 `<Font>` 안의 `<Outline>`·`<Shadow>`를 만나면 글자를 겹치지 않고 가로로 두 번 그리는 버그(0.1.2 실기기 확인) 때문에 `<Outline>`/`<Shadow>` 태그는 `watchface.xml` 전체에 0개여야 한다. WFF v2 XSD의 `TimeText > Font`에도 이 자식들이 없어, 상단 시간은 `PartText`로 만든다.
 
@@ -548,16 +560,16 @@ v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == 
 
 모든 픽셀 아트는 정수 배율로 확대하고, 보간으로 흐려지지 않게 nearest-neighbor 방식으로 내보낸다.
 
-**v1.9 2px 도트 규칙** — `tools/pixelate_assets.py`가 맵 6종(450×450 ← 225×225 평균 다운샘플 → Median-Cut **36색** → ×2 NEAREST), 캐릭터 13종(52×64 ← 26×32 → **16색**(celebrate_3은 15색) · 알파 평균 128 기준 0/255 이진화 → ×2), 맵 아이콘 6종(96×96 ← 48×48 → **29~32색** → ×2)을 만들고, `aod_character.png`은 `character_idle`의 2px 실루엣을 1색 `#8A93A6`으로 복사한다. 모든 2×2 블록이 같은 RGBA 값이고 알파는 0/255뿐이다(안티앨리어싱 0). 이미 2px 도트이고 색 수가 목표 이하인 파일은 그대로 두므로 두 번 실행해도 결과가 같다(멱등). 깃발·구름·별·폭죽·HUD 아이콘·날씨 아이콘·말풍선·그림자는 v1.4/v1.8 에셋 그대로다.
+**v1.9.1 도트 규칙(맵 3px · 캐릭터/아이콘 2px · 말풍선 1px)** — `tools/pixelate_assets.py`가 맵 6종(450×450 ← 원본 150×150 평균 다운샘플 → Median-Cut **28색** → ×3 NEAREST), 캐릭터 13종(52×64 ← 26×32 → **16색**(celebrate_3은 15색) · 알파 평균 128 기준 0/255 이진화 → ×2), 맵 아이콘 6종(96×96 ← 48×48 → **29~32색** → ×2)을 만들고, `aod_character.png`은 `character_idle`의 2px 실루엣을 1색 `#8A93A6`으로 복사한다. 맵은 모든 3×3 블록이, 캐릭터·맵 아이콘·AOD 실루엣은 모든 2×2 블록이 같은 RGBA 값이고 알파는 0/255뿐이다(안티앨리어싱 0). 알림 말풍선은 1px 격자 직접 작성 스프라이트(50×39, 3색 `#FFFFFF`·`#DCE3EC`·`#12161D`, 알파 0/255)를 같은 도구가 생성한다. 이미 목표 도트이고 색 수가 목표 이하인 파일은 그대로 두므로 두 번 실행해도 결과가 같다(멱등). 깃발·구름·별·폭죽·HUD 아이콘·날씨 아이콘·그림자는 v1.4/v1.8 에셋 그대로다.
 
 | 파일명 | 크기 | 수량 | 비고 |
 | --- | --- | --- | --- |
-| `map_forest.png` | 450 × 450 | 1 | 하늘 투명 · v1.9 2px 도트 36색 |
-| `map_beach.png` | 450 × 450 | 1 | 하늘 투명 · v1.9 2px 도트 36색 |
-| `map_snow.png` | 450 × 450 | 1 | 하늘 투명 · v1.9 2px 도트 36색 |
-| `map_desert.png` | 450 × 450 | 1 | 하늘 투명 · v1.9 2px 도트 36색 |
-| `map_space.png` | 450 × 450 | 1 | 우주 배경 포함 가능 · v1.9 2px 도트 36색 |
-| `map_blossom.png` | 450 × 450 | 1 | 하늘 투명 · v1.9 2px 도트 36색 |
+| `map_forest.png` | 450 × 450 | 1 | 하늘 투명 · v1.9.1 3px 도트 28색 |
+| `map_beach.png` | 450 × 450 | 1 | 하늘 투명 · v1.9.1 3px 도트 28색 |
+| `map_snow.png` | 450 × 450 | 1 | 하늘 투명 · v1.9.1 3px 도트 28색 |
+| `map_desert.png` | 450 × 450 | 1 | 하늘 투명 · v1.9.1 3px 도트 28색 |
+| `map_space.png` | 450 × 450 | 1 | 우주 배경 포함 가능 · v1.9.1 3px 도트 28색 |
+| `map_blossom.png` | 450 × 450 | 1 | 하늘 투명 · v1.9.1 3px 도트 28색 |
 | `icon_map_*.png` | 96 × 96 | 6 | 설정 화면용 축소본 · v1.9 2px 도트 29~32색 |
 | `character_walk_0.png`~`_3.png` | 52 × 64 | 4 | 걷기 · v1.9 2px 도트 16색 |
 | `character_run_0.png`~`_3.png` | 52 × 64 | 4 | 달리기 · v1.9 2px 도트 16색 |
@@ -574,12 +586,12 @@ v1.8: `show_heart_rate`·`show_date` Condition은 `[CONFIGURATION.show_date] == 
 | `icon_finish_flag.png` | 24 × 24 | 1 | 진행바 우측 흰 도착 깃발 (v1.1) |
 | `aod_character.png` | 52 × 64 | 1 | 단색 실루엣 `#8A93A6` — v1.9 `character_idle` 2px 실루엣 |
 | `aod_path.png` | 450 × 450 | 1 | 점선 길과 도착 깃발만 표시 (불투명 픽셀 15% 이하) |
-| `bubble_notification.png` | 28 × 22 | 1 | 캐릭터 머리 위 알림 말풍선 (v1.6 — `#12161D` 외곽선 · `#FDE047` 본체 · `#FEF9C3` 하이라이트) |
+| `bubble_notification.png` | 50 × 39 | 1 | 캐릭터 머리 위 알림 말풍선 (v1.9.1 확정 3안 — 1px 도트 · AA 0% 클래식 타원형 흰색 말풍선: `#FFFFFF` 내부 · 하단 2px `#DCE3EC` 음영 · 2px `#12161D` 외곽선 · 우하단 대각선 꼬리) |
 | `preview.png` | 450 × 450 | 1 | `watch_face_info.xml`·매니페스트 피커 미리보기 |
 
-폰트는 숫자 가독성이 좋은 픽셀 폰트(`res/font/pixel_quest.ttf`, WFF family `pixel_quest`)를 사용한다. v1.9부터 **Galmuri11-Bold v2.40.4**(`quiple/galmuri`, © 2019–2025 Lee Minseo, SIL Open Font License 1.1) 서브셋으로 ASCII(`0x20–0x7E`)·NBSP·`°`(U+00B0)·한글 `월화수목금토일오전후`를 담는다(**107 코드포인트, 10,356 bytes**). 네이티브 12px 격자의 정수배(48/24/12px)만 쓴다. 배포 전에 폰트 라이선스 원문을 확인하고 라이선스 파일(`LICENSES/OFL-1.1-Galmuri.txt`)을 저장소에 포함한다. 한국어 설정 문자열은 시스템 폰트로 표시해도 된다.
+폰트는 숫자 가독성이 좋은 픽셀 폰트(`res/font/galmuri_11_bold.ttf`, WFF family `galmuri_11_bold` — v1.9.1 리네임, Wear OS 폰트 캐시 방지)를 사용한다. v1.9부터 **Galmuri11-Bold v2.40.4**(`quiple/galmuri`, © 2019–2025 Lee Minseo, SIL Open Font License 1.1) 서브셋으로 ASCII(`0x20–0x7E`)·NBSP·`°`(U+00B0)·한글 `월화수목금토일오전후`를 담는다(**107 코드포인트, 10,356 bytes**). 네이티브 12px 격자의 정수배(48/24/12px)만 쓴다. 배포 전에 폰트 라이선스 원문을 확인하고 라이선스 파일(`LICENSES/OFL-1.1-Galmuri.txt`)을 저장소에 포함한다. 한국어 설정 문자열은 시스템 폰트로 표시해도 된다.
 
-에셋 체크리스트(57 drawables + 1 font = 58종)와 크기·투명 영역·파일명 규칙, v1.9 `dot2` 규칙(맵·캐릭터·맵 아이콘·AOD 실루엣의 2×2 블록 정렬·알파 0/255·색 상한)은 `tools/check_assets.py`로 검사한다.
+에셋 체크리스트(57 drawables + 1 font = 58종)와 크기·투명 영역·파일명 규칙, v1.9.1 도트 규칙(맵 3px 3×3 블록·≤28색, 캐릭터·맵 아이콘·AOD 실루엣 2px 2×2 블록, 모두 알파 0/255), 말풍선 3색·AA 0%는 `tools/check_assets.py`로 검사한다.
 
 ## 13. AOD(앰비언트 모드)
 
@@ -626,7 +638,7 @@ Wear OS 품질 기준은 앰비언트 모드 10MB, 인터랙티브 모드 100MB 
 - 캐릭터, 맵, 아이콘은 오리지널 에셋으로 제작한다.
 - 유명 게임의 캐릭터, 맵, UI, 효과음을 복제하지 않는다.
 - 폰트, 아이콘, 라이브러리 라이선스를 저장소의 `LICENSES/` 폴더에 보관한다.
-- **폰트** — `Galmuri11-Bold` v2.40.4 (`https://github.com/quiple/galmuri`, Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)), SIL Open Font License 1.1. 앱에 넣는 `pixel_quest.ttf`는 107자 서브셋이며 라이선스 원문·저작권 표시를 `LICENSES/OFL-1.1-Galmuri.txt`와 폰트 name 테이블에 싣는다.
+- **폰트** — `Galmuri11-Bold` v2.40.4 (`https://github.com/quiple/galmuri`, Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)), SIL Open Font License 1.1. 앱에 넣는 `galmuri_11_bold.ttf`는 107자 서브셋이며 라이선스 원문·저작권 표시를 `LICENSES/OFL-1.1-Galmuri.txt`와 폰트 name 테이블에 싣는다.
 - Android, Wear OS, Galaxy Watch 로고를 스토어 이미지와 설명에 무단으로 사용하지 않는다.
 - 앱 이름에 특정 게임명을 넣지 않는다. `Pixel Quest`는 앱 이름이며, 상표 문제가 확인되면 이름을 바꾸기 전에 상표 검색을 한다.
 - 개인정보를 수집하지 않는다. 걸음수와 심박수는 기기 안에서 표시 목적으로만 사용한다.
@@ -688,8 +700,8 @@ pixel-quest-watchface/
 - 생성된 `watchface.xml`은 직접 수정하지 않는다. 수정은 템플릿과 생성 스크립트에서 한다.
 - `tools/generate_watchface.py`는 같은 3절 v1.1 좌표로 모든 고정 박스의 원형 안전 여유(≥ 10px)를 수학적으로 검증한다(실패 시 exit 1).
 - `tools/generate_guide.py`는 같은 좌표로 `design/guides/guide_450x450.png`를 다시 그린다.
-- `tools/check_assets.py`는 필수 에셋 존재 여부, 이미지 크기, 투명 영역, 파일명 규칙과 v1.9 `dot2`(2×2 블록 정렬·알파 0/255·색 상한)를 검사한다(1단계처럼 미제작 에셋이 있을 때는 pending 경고, 기존 파일 위반은 오류).
-- `tools/pixelate_assets.py`는 맵·캐릭터·맵 아이콘을 2px 도트로 변환하고 `aod_character.png` 실루엣을 동기화한다(멱등).
+- `tools/check_assets.py`는 필수 에셋 존재 여부, 이미지 크기, 투명 영역, 파일명 규칙과 v1.9.1 도트·말풍선 검사(맵 `dot3` 3×3 블록·≤28색, 캐릭터·맵 아이콘·AOD 실루엣 `dot2` 2×2 블록, 알파 0/255, 말풍선 3색 AA 0%)를 검사한다(1단계처럼 미제작 에셋이 있을 때는 pending 경고, 기존 파일 위반은 오류).
+- `tools/pixelate_assets.py`는 맵을 3px·28색 도트로, 캐릭터·맵 아이콘을 2px 도트로 변환하고 `aod_character.png` 실루엣을 동기화하며, 알림 말풍선 50×39 스프라이트를 생성한다(멱등).
 - 빌드 전에 에셋 검사, XML 생성, WFF validator, memory footprint evaluator를 순서대로 실행한다.
 
 ## 18. QA 매트릭스
@@ -769,11 +781,13 @@ pixel-quest-watchface/
 | 배터리 84% | 게이지는 `#4ADE80`(51~100% 초록), 미니 필 위 `84%` 숫자는 흰색 `#FFFFFF` |
 | 배터리 0% | 게이지는 빈 상태(테두리·트랙만), 숫자 `0%`(24px)는 `#FF9E9E` |
 | 배터리 100% | 게이지는 가득 참, 숫자 `100%`는 12px 폴백(잉크 96..128, `[BATTERY_PERCENT] >= 100`) |
-| 읽지 않은 알림 3개 | 캐릭터 머리 위 노란 말풍선에 12px `3`(잉크 y 4..15), 캐릭터와 함께 이동 · `99`·`999`도 말풍선 안 |
+| 읽지 않은 알림 `1`·`12`·`99` | 캐릭터 머리 위 `50 × 39` 흰색 타원형 말풍선에 24px `#12161D` 숫자(잉크 x 21..26 / 13..36 / 10..39 · y 6..27), 내부 밖 0px · AA 0px, 캐릭터와 함께 이동 |
+| 읽지 않은 알림 `100` 이상 | `[UNREAD_NOTIFICATION_COUNT] > 99`에서 `99+` 12px 폴백(잉크 x 13..36 · y 11..21, 내부 밖 0px · AA 0px) |
+| 경로 중반 HUD 겹침 | 67~86%에서 HR 배지 필·날짜 ON 71~100%에서 날짜와 말풍선 박스가 겹쳐도 HUD가 말풍선 위에 그려져 `105`·날짜가 가려지지 않는다(캐릭터–말풍선 픽셀 겹침 0px) |
 | 읽지 않은 알림 0개 | 말풍선이 완전히 숨겨짐(흔적 없음) |
 | AOD | 배터리 게이지·% 숫자·알림 말풍선 모두 숨김 |
 
-### 글자 크기와 2px 도트 (v1.9)
+### 글자 크기와 도트 아트 (v1.9.1)
 
 | 조건 | 기대 결과 |
 | --- | --- |
@@ -784,7 +798,9 @@ pixel-quest-watchface/
 | 걸음수 `123,456 / 20,000` · `1,234,567 / 20,000` | 24px advance 224 / 250px ≤ 280px — 잘림 없음 |
 | 진행률 `0%`~`99%` / `100%` | 24px(advance ≤ 56px) / 12px 폴백(advance 33px, 잉크 210..242) |
 | 글자 AA | 모든 샘플 문자열 0px (48/24/12px 정수배만 사용) |
-| 2px 도트 | 맵 6종·캐릭터 13종·맵 아이콘 6종·AOD 실루엣의 모든 2×2 블록 동일 RGBA, 알파 0/255 (`tools/check_assets.py` `dot2`) |
+| 3px 도트 맵 | 맵 6종 3×3 블록 동일 RGBA·알파 0/255·각 28색 (`tools/check_assets.py` `dot3`) |
+| 2px 도트 | 캐릭터 13종·맵 아이콘 6종·AOD 실루엣의 모든 2×2 블록 동일 RGBA, 알파 0/255 (`tools/check_assets.py` `dot2`) |
+| 말풍선 | 50×39 1px 도트 AA 0%, `#FFFFFF`·`#DCE3EC`·`#12161D` 3색, 숫자 `1`·`12`·`99`·`99+` 내부 밖 0px |
 
 ### 기기와 모드
 

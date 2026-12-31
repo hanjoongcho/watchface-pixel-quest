@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel Quest 워치페이스 생성기 (SPEC v1.9)
+"""Pixel Quest 워치페이스 생성기 (SPEC v1.9.1)
 
     python3 tools/generate_watchface.py            # watchface.xml 생성 + 검증
     python3 tools/generate_watchface.py --check     # 파일을 쓰지 않고 검증만
@@ -8,7 +8,7 @@
 이 스크립트가 하는 일:
   1. SPEC.md 7·8절의 매크로(GOAL, P, FOOT_X, FOOT_Y, CHARACTER_X, CHARACTER_Y, PROGRESS_WIDTH,
      BUBBLE_X, BUBBLE_Y)를 실제 WFF 표현식으로 펼친다.
-  2. SPEC v1.9 레이아웃(§3, B안 v2 HUD · Galmuri11-Bold 12px 격자 정수배 글자 ·
+  2. SPEC v1.9.1 레이아웃(§3, B안 v2 HUD · Galmuri11-Bold 12px 격자 정수배 글자 ·
      날짜 24px·다국어 · 날짜 아래 중앙 심박수 행 · 하단 걸음수 단독 중앙 ·
      상단 <Arc> 배터리 게이지 + 24px % 다크 필 · 상단 우측 날씨·온도 미니 필(1안) ·
      캐릭터 머리 위 알림 말풍선)의 좌표로 WFF v2 watchface.xml 전체를 ElementTree로 만든다.
@@ -27,7 +27,8 @@
        미니 다크 필, 100%는 12px 폴백, AOD 숨김)
      - 상단 우측 날씨·온도(v1.8 1안) — Condition [WEATHER.IS_AVAILABLE], [WEATHER.CONDITION] 0~15 아이콘 + [WEATHER.IS_DAY],
        %d° 온도 24px(4글자 -10° 이하·100° 이상은 12px 폴백) 4방향 ±1px 그림자, 미니 다크 필, AOD 숨김
-     - 캐릭터 머리 위 알림 말풍선(Condition [UNREAD_NOTIFICATION_COUNT] > 0, FOOT_X-14/FOOT_Y-86 동행, 숫자 12px, AOD 숨김)
+     - 캐릭터 머리 위 알림 말풍선(Condition [UNREAD_NOTIFICATION_COUNT] > 0, FOOT_X-35/FOOT_Y-100 동행,
+       흰색 타원형 50×39 — 24px 숫자 · 99+는 12px 폴백, AOD 숨김)
      - AOD 레이어(점선 길, 정지 실루엣, 시간·진행률)
   3. 만든 XML을 다시 ElementTree로 파싱해 well-formed 여부를 검증한다.
   4. §3 레이아웃과 화면에 그리는 모든 고정 박스가 원형 450×450 베젤(반지름 225) 안에
@@ -56,7 +57,7 @@ CENTER = 225.0
 BEZEL_RADIUS = 225.0
 MIN_SAFE_MARGIN = 10.0  # 베젤(반지름 225) 안쪽 최소 여유. 모든 박스 모서리 반지름 ≤ 215.
 
-FONT_FAMILY = "pixel_quest"
+FONT_FAMILY = "galmuri_11_bold"
 
 # (x, y, width, height) — SPEC §3 표 그대로 (v1.9, Galmuri11-Bold 메트릭 기준 광학 중앙 정렬)
 LAYOUT = {
@@ -240,12 +241,20 @@ WEATHER_DEFAULT_ICON = "weather_cloudy"
 WEATHER_TEMP_LONG_EXPR = "round([WEATHER.TEMPERATURE]) <= -10 || round([WEATHER.TEMPERATURE]) >= 100"
 WEATHER_AVAILABLE_EXPR = "[WEATHER.IS_AVAILABLE]"
 
-# v1.6 · 캐릭터 머리 위 알림 말풍선 — SPEC §3·§11 (숫자는 v1.9에서 12px #12161D)
-BUBBLE_W, BUBBLE_H = 28, 22
-BUBBLE_COUNT_BOX = (0, 1, BUBBLE_W, 18)
-BUBBLE_COUNT_SIZE = 12
+# v1.9.1 · 캐릭터 머리 위 알림 말풍선 — SPEC §3·§11
+#   확정 3안: 클래식 타원형(오벌) 흰색 말풍선 50×39 (bubble_notification.png · 1px 도트 격자 · AA 0),
+#   숫자 #12161D Galmuri11-Bold 24px(1·12·99), 100개 이상은 "99+" 12px 폴백.
+#   꼬리 끝(마지막 행 32..37열의 중심 34.5)이 캐릭터 머리 중심(FOOT_X)에 오도록 BUBBLE_DX = -35,
+#   꼬리 끝 아래 1px이 캐릭터 머리 첫 불투명 행(FOOT_Y - 64 + 4) 위에 오도록 BUBBLE_DY = -100.
+BUBBLE_W, BUBBLE_H = 50, 39
+BUBBLE_COUNT_BOX = (2, 3, 48, 30)        # 24px CENTER — 박스 중심 x 26(잉크 중심 24.5 = 백색 몸통 중심), 기준선 28
+BUBBLE_COUNT_SIZE = 24
+BUBBLE_COUNT_LONG_BOX = (0, 2, 50, 30)   # 12px 폴백 "99+" CENTER — 박스 중심 x 25, 기준선 22
+BUBBLE_COUNT_LONG_SIZE = 12
+BUBBLE_COUNT_LONG_TEXT = "99+"
+BUBBLE_COUNT_LONG_EXPR = "[UNREAD_NOTIFICATION_COUNT] > 99"
 COLOR_BUBBLE_INK = "#ff12161d"
-BUBBLE_DX, BUBBLE_DY = -14, -86    # 말풍선 박스 좌상단 = (FOOT_X - 14, FOOT_Y - 86)
+BUBBLE_DX, BUBBLE_DY = -35, -100   # 말풍선 박스 좌상단 = (FOOT_X - 35, FOOT_Y - 100)
 
 # ---------------------------------------------------------------------------
 # SPEC §7·§8 매크로 → WFF 표현식
@@ -337,12 +346,12 @@ def expr_progress_width() -> str:
 
 
 def expr_bubble_x() -> str:
-    """SPEC §8 BUBBLE_X = FOOT_X - 14 (v1.6 알림 말풍선이 캐릭터와 함께 이동)."""
+    """SPEC §8 BUBBLE_X = FOOT_X - 35 (v1.9.1 알림 말풍선이 캐릭터와 함께 이동)."""
     return f"(({expr_foot_x()}) - {abs(BUBBLE_DX)})"
 
 
 def expr_bubble_y() -> str:
-    """SPEC §8 BUBBLE_Y = FOOT_Y - 86 (말풍선 꼬리 끝이 머리 꼭대기 위에 온다)."""
+    """SPEC §8 BUBBLE_Y = FOOT_Y - 100 (말풍선 꼬리 끝이 머리 꼭대기 위 1px에 온다)."""
     return f"(({expr_foot_y()}) - {abs(BUBBLE_DY)})"
 
 
@@ -1060,23 +1069,27 @@ def build_weather(scene: ET.Element) -> None:
 
 
 def build_notification_bubble(scene: ET.Element) -> None:
-    """14. 캐릭터 머리 위 미니 픽셀 알림 말풍선 (v1.6) — SPEC §3·§11.
+    """16. 캐릭터 머리 위 픽셀 알림 말풍선 (v1.9.1 확정 3안) — SPEC §3·§11.
 
     Condition [UNREAD_NOTIFICATION_COUNT] > 0 안에만 두고 Default는 없다 — 0개면 완전히 숨는다.
-    Group 초기 박스 (189, 264, 28×22)에 <Transform target="x"> FOOT_X - 14 / <Transform target="y">
-    FOOT_Y - 86(캐릭터와 같은 0.6초 EASE_IN_OUT · 15fps)을 붙여 캐릭터 머리 위를 따라다닌다.
-    말풍선 안 숫자는 12px #12161D CENTER(박스 (0, 1, 28×18)), 그림자 없음. AOD에서는 숨기고 scene 최상단에 둔다.
+    Group 초기 박스 (168, 250, 50×39)에 <Transform target="x"> FOOT_X - 35 / <Transform target="y">
+    FOOT_Y - 100(캐릭터와 같은 0.6초 EASE_IN_OUT · 15fps)을 붙여 캐릭터 머리 위를 따라다닌다.
+    말풍선은 흰색 타원형(오벌) 50×39 스프라이트(1px 도트 격자 · AA 0%) — #FFFFFF 내부 + 하단 2px #DCE3EC 음영
+    + 2px #12161D 외곽선 + 우하단 대각선 꼬리. 숫자는 #12161D Galmuri11-Bold 24px CENTER(박스 (2, 3, 48×30),
+    기준선 28 · 그림자 없음)이고, 100개 이상([UNREAD_NOTIFICATION_COUNT] > 99)은 "99+" 12px 폴백(박스 (0, 2, 50×30),
+    기준선 22)이다. 레이어는 캐릭터 바로 위이자 HUD(배지 필·시간·날짜·HR) 아래다 — 말풍선이 경로 중반
+    HR 필·날짜와 겹치는 구간에서도 HUD 글자가 말풍선 뒤로 가려지지 않는다. AOD에서는 숨긴다.
     """
-    comment(scene, "14. 캐릭터 머리 위 알림 말풍선 (v1.6) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, "
-                   "Group (189, 264, 28×22) + Transform x=FOOT_X-14 / y=FOOT_Y-86 (0.6초 EASE_IN_OUT 15fps), "
-                   "숫자 12px #12161D, AOD 숨김, 최상단 레이어")
+    comment(scene, "16. 캐릭터 머리 위 알림 말풍선 (v1.9.1 확정 3안) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, "
+                   "Group (168, 250, 50×39) + Transform x=FOOT_X-35 / y=FOOT_Y-100 (0.6초 EASE_IN_OUT 15fps), "
+                   "흰색 타원형 말풍선(1px 도트·AA 0%), 숫자 24px #12161D(>99는 99+ 12px 폴백), AOD 숨김, 캐릭터 위·HUD 아래 레이어")
     cond = tag(scene, "Condition")
     exprs = tag(cond, "Expressions")
     expr_el(exprs, "has_unread_notifications", "[UNREAD_NOTIFICATION_COUNT] > 0")
     cmp_ = tag(cond, "Compare", expression="has_unread_notifications")
 
-    base_x = WAYPOINTS[0][1] + BUBBLE_DX    # 203 - 14 = 189
-    base_y = WAYPOINTS[0][2] + BUBBLE_DY    # 350 - 86 = 264
+    base_x = WAYPOINTS[0][1] + BUBBLE_DX    # 203 - 35 = 168
+    base_y = WAYPOINTS[0][2] + BUBBLE_DY    # 350 - 100 = 250
     group = tag(cmp_, "Group", name="notification_bubble", x=base_x, y=base_y,
                 width=BUBBLE_W, height=BUBBLE_H)
     variant_ambient(group, 0)
@@ -1086,10 +1099,20 @@ def build_notification_bubble(scene: ET.Element) -> None:
     tag(move_y, "Animation", duration="0.6", interpolation="EASE_IN_OUT", fps="15")
 
     part_image(group, "bubble_icon", (0, 0, BUBBLE_W, BUBBLE_H), "bubble_notification")
-    part_text(group, "notification_count", BUBBLE_COUNT_BOX, align="CENTER",
-              size=BUBBLE_COUNT_SIZE, color=COLOR_BUBBLE_INK, template="%d",
-              params=["[UNREAD_NOTIFICATION_COUNT]"], amb_alpha=0,
-              sr=("sr_notifications", ["[UNREAD_NOTIFICATION_COUNT]"]))
+
+    def count_part(name: str, box, size: int):
+        def build(parent: ET.Element) -> None:
+            part_text(parent, name, box, align="CENTER", size=size, color=COLOR_BUBBLE_INK,
+                      template=None if name.endswith("_many") else "%d",
+                      params=None if name.endswith("_many") else ["[UNREAD_NOTIFICATION_COUNT]"],
+                      static=BUBBLE_COUNT_LONG_TEXT if name.endswith("_many") else None,
+                      amb_alpha=0, sr=("sr_notifications", ["[UNREAD_NOTIFICATION_COUNT]"]))
+        return build
+
+    condition(group, [("unread_many", BUBBLE_COUNT_LONG_EXPR)],
+              [("unread_many", count_part("notification_count_many", BUBBLE_COUNT_LONG_BOX,
+                                          BUBBLE_COUNT_LONG_SIZE))],
+              default=count_part("notification_count", BUBBLE_COUNT_BOX, BUBBLE_COUNT_SIZE))
 
 
 def build_watchface() -> ET.Element:
@@ -1106,6 +1129,7 @@ def build_watchface() -> ET.Element:
     build_arrival(scene)
     build_aod_path(scene)
     build_character(scene)
+    build_notification_bubble(scene)   # v1.9.1: 캐릭터 위 · HUD(배지 필·시간·날짜·HR) 아래 — HUD 글자를 가리지 않는다
     build_badges(scene)
     build_time(scene)
     build_date(scene)
@@ -1114,7 +1138,6 @@ def build_watchface() -> ET.Element:
     build_progress(scene)
     build_battery_gauge(scene)
     build_weather(scene)
-    build_notification_bubble(scene)
     return wf
 
 
@@ -1123,15 +1146,15 @@ def build_watchface() -> ET.Element:
 # ---------------------------------------------------------------------------
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.9).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.9.1).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.9)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.9.1)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
-  레이어 순서(SPEC §11): 하늘 → 그 밤/구름·별 → 맵 → 체크포인트 깃발 → 도착 깃발·폭죽
-  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
-  → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
-  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 상단 우측 날씨·온도(1안) → 캐릭터 머리 위 알림 말풍선.
+  레이어 순서(SPEC §11, v1.9.1): 하늘 → 그 밤/구름·별 → 맵 → 체크포인트 깃발 → 도착 깃발·폭죽
+  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → 캐릭터 머리 위 알림 말풍선(캐릭터 위 · HUD 아래)
+  → HUD 배지 필 → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
+  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 상단 우측 날씨·온도(1안).
 -->
 
 """
@@ -1231,6 +1254,20 @@ def verify_macros() -> list[str]:
     # PROGRESS_WIDTH: 0% → 0, 50% → 74, 100% → 148
     if abs(148 * 50 / 100 - 74) > 1e-9 or abs(148 * 100 / 100 - 148) > 1e-9:
         problems.append("PROGRESS_WIDTH 계수 확인 필요")
+
+    # v1.9.1 알림 말풍선 꼬리 정렬 — 꼬리 마지막 행(32..37열) 중심 x 34.5 = 캐릭터 머리 중심 x(스프라이트 25.5),
+    # 말풍선 마지막 행 y 38 아래 1px이 캐릭터 머리 첫 불투명 행(스프라이트 y 4) 위에 온다 — 전 경로 확인.
+    tail_tip_x = (32 + 37) / 2.0            # bubble_notification.png row 38 cols 32..37
+    head_center_x = -CHARACTER_W // 2 + 25.5  # sprite cols 16..35 중심
+    head_top_y = -CHARACTER_H + 4             # sprite 첫 불투명 행 y=4
+    for percent, fx, fy in WAYPOINTS:
+        tip_x = fx + BUBBLE_DX + tail_tip_x
+        head_x = fx + head_center_x
+        if abs(tip_x - head_x) > 1e-6:
+            problems.append(f"말풍선 꼬리 x 정렬 {percent}%: 꼬리 {tip_x} != 머리 중심 {head_x}")
+        gap = (fy + head_top_y) - (fy + BUBBLE_DY + BUBBLE_H - 1) - 1
+        if gap != 1:
+            problems.append(f"말풍선 꼬리 ↔ 머리 위 간격 {percent}%: {gap}px (기대 1px)")
     return problems
 
 
@@ -1273,7 +1310,7 @@ def _text_ink_rect(text: str, size: int, box, align: str = "CENTER"):
     """
     from PIL import Image, ImageDraw, ImageFont
     x, y, w, h = box
-    font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/pixel_quest.ttf"), size)
+    font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/galmuri_11_bold.ttf"), size)
     ascent, descent = font.getmetrics()
     advance = font.getlength(text)
     baseline = y + h / 2 + (ascent - descent) / 2
@@ -1296,7 +1333,7 @@ def _wff_masks(text: str, size: int, box, align: str = "CENTER", shadow_offsets=
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
     x, y, w, h = box
-    font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/pixel_quest.ttf"), size)
+    font = ImageFont.truetype(str(ROOT / "app/src/main/res/font/galmuri_11_bold.ttf"), size)
     ascent, descent = font.getmetrics()
     advance = font.getlength(text)
     baseline = y + h / 2 + (ascent - descent) / 2
@@ -1574,14 +1611,26 @@ def verify_text_layout() -> tuple[list[str], dict]:
     am_pm_box = bbox(am_pm_ink)
     gap_time12_ampm = int(am_pm_box[0]) - int(bbox(time12_ink)[2])
 
-    # ---- 9) 알림 말풍선 숫자 12px ----
-    bubble_alpha = np.array(Image.open(ROOT / "app/src/main/res/drawable-nodpi/bubble_notification.png").convert("RGBA"))[..., 3] > 0
-    bubble_mask = np.zeros((CANVAS, CANVAS), dtype=bool)
-    bubble_mask[0:BUBBLE_H, 0:BUBBLE_W] = bubble_alpha
-    for text in ("0", "1", "9", "12", "99", "999"):
-        _white, ink, _adv = render("알림 숫자", text, BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX, "CENTER")
-        if overlap(ink, ~bubble_mask):
-            problems.append(f"알림 숫자 {text!r}가 말풍선 밖으로 {overlap(ink, ~bubble_mask)}px")
+    # ---- 9) 알림 말풍선 숫자 24px(1·12·99) · 99+ 12px 폴백 (v1.9.1) ----
+    bubble_rgba = np.array(Image.open(ROOT / "app/src/main/res/drawable-nodpi/bubble_notification.png").convert("RGBA"))
+    bubble_inner = np.zeros((CANVAS, CANVAS), dtype=bool)
+    rgb = bubble_rgba[..., :3]
+    interior = (bubble_rgba[..., 3] == 255) & (
+        ((rgb[..., 0] == 255) & (rgb[..., 1] == 255) & (rgb[..., 2] == 255)) |
+        ((rgb[..., 0] == 220) & (rgb[..., 1] == 227) & (rgb[..., 2] == 236)))
+    bubble_inner[0:BUBBLE_H, 0:BUBBLE_W] = interior
+    bubble_samples = [("1", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX), ("2", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX),
+                      ("9", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX), ("10", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX),
+                      ("12", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX), ("99", BUBBLE_COUNT_SIZE, BUBBLE_COUNT_BOX),
+                      (BUBBLE_COUNT_LONG_TEXT, BUBBLE_COUNT_LONG_SIZE, BUBBLE_COUNT_LONG_BOX)]
+    bubble_samples_info = {}
+    for text, size, box in bubble_samples:
+        _white, ink, _adv = render("알림 숫자", text, size, box, "CENTER")
+        outside = overlap(ink, ~bubble_inner)
+        if outside:
+            problems.append(f"알림 숫자 {text!r} ({size}px)가 말풍선 내부 밖으로 {outside}px")
+        b = bbox(ink)
+        bubble_samples_info[text] = {"size": size, "ink": b, "outside_px": outside}
 
     if aa_total:
         problems.append(f"전체 텍스트 안티앨리어싱 {aa_total}px — AA 0.0% 아님")
@@ -1613,12 +1662,13 @@ def verify_text_layout() -> tuple[list[str], dict]:
                  "weather_icon_24px": gap_wx_icon_24, "weather_icon_12px": gap_wx_icon_long},
         "pads": {"steps": steps_pads, "pct": pct_pads, "battery": bat_pads, "weather": wx_pads},
         "aa_total": aa_total,
+        "bubble_samples": bubble_samples_info,
     }
     return problems, info
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.9)")
+    parser = argparse.ArgumentParser(description="Generate Pixel Quest watchface.xml (SPEC v1.9.1)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="출력 watchface.xml 경로")
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 검증만 한다")
     parser.add_argument("--schema", type=Path, default=None,
@@ -1667,6 +1717,9 @@ def main() -> int:
     print("  여백(px):", ", ".join(f"{k} {v}" for k, v in text_info["pads"].items()))
     print("  날씨 온도 advance:", ", ".join(f"{k} {v:.0f}px"
                                          for k, v in text_info["weather_temp_advances"].items()))
+    print("  알림 말풍선 숫자:", ", ".join(
+        f"{k!r} {v['size']}px 잉크 {v['ink']} 밖 {v['outside_px']}px"
+        for k, v in text_info["bubble_samples"].items()))
     for failure in failures:
         print(f"원형 안전 검증 실패: {failure}", file=sys.stderr)
 

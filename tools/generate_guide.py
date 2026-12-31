@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.9 §3)
+"""Pixel Quest 450×450 가이드 이미지 생성기 (SPEC v1.9.1 §3)
 
     python3 tools/generate_guide.py
 
 design/guides/guide_450x450.png 를 만든다. 레이아웃 좌표는 tools/generate_watchface.py 의
 LAYOUT · EXTRA_BOXES · WAYPOINTS 를 그대로 가져오므로, 가이드와 watchface.xml 은
-항상 같은 v1.9 좌표를 쓴다.
+항상 같은 v1.9.1 좌표를 쓴다.
 
 그리는 내용:
   · 원형 베젤 r=225(흰 원), 안전 여유 10px 선 r=215(노란 원)
@@ -88,7 +88,7 @@ def build_guide() -> Image.Image:
         if pct in (0, 50, 100):
             box = (fx + gw.BUBBLE_DX, fy + gw.BUBBLE_DY, gw.BUBBLE_W, gw.BUBBLE_H)
             bubble_boxes.append((pct, box))
-            fill_box(box, "#FDE047", 80)
+            fill_box(box, "#FFFFFF", 80)
     for key in ("time", "date", "steps", "heart_icon", "heart_rate", "shoe_icon",
                 "progress_bg", "progress_fill", "finish_flag", "progress_text", "am_pm"):
         fill_box(gw.LAYOUT[key], HUD_COLORS[key], 60)
@@ -202,9 +202,9 @@ def build_guide() -> Image.Image:
     outline_box(gw.EXTRA_BOXES["weather_temp"], "#FFFFFF", f"temp {gw.WEATHER_TEMP_SIZE}px {tx_},{ty_}",
                 label_pos=(tx_, ty_ + th_ + 10))
 
-    # v1.6 알림 말풍선 — (FOOT_X-14, FOOT_Y-86, 28×22), 0% · 50% · 100% 자리
+    # v1.9.1 알림 말풍선 — (FOOT_X-35, FOOT_Y-100, 50×39), 0% · 50% · 100% 자리
     for pct, box in bubble_boxes:
-        outline_box(box, "#FDE047", f"BUBBLE {pct}% 28×22", label_pos=(box[0] + 2, box[1] + 2))
+        outline_box(box, "#FFFFFF", f"BUBBLE {pct}% {gw.BUBBLE_W}×{gw.BUBBLE_H}", label_pos=(box[0] + 2, box[1] + 2))
 
     # 안전 여유 원(r=215)과 베젤(r=225)
     cx = cy = gw.CENTER
@@ -213,7 +213,7 @@ def build_guide() -> Image.Image:
                  outline=(255, 220, 100, 190), width=1)
     draw.text((8, 226), "bezel r=225", font=font_small, fill=(255, 220, 100, 255))
     draw.text((8, 236), "safe r=215 (10px margin)", font=font_small, fill=(255, 220, 100, 255))
-    draw.text((8, 246), "SPEC v1.9 · 450×450 · Galmuri11-Bold", font=font_small, fill=(255, 220, 100, 255))
+    draw.text((8, 246), "SPEC v1.9.1 · 450×450 · Galmuri11-Bold", font=font_small, fill=(255, 220, 100, 255))
 
     # 원 밖은 검게 (실제 원형 디스플레이처럼) — 베젤 테두리는 마스킹 뒤에 다시 그린다
     mask = Image.new("L", (gw.CANVAS, gw.CANVAS), 0)

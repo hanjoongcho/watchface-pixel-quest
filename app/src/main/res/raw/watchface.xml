@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.9).
+  Pixel Quest — Wear OS Watch Face Format(WFF) v2 워치페이스 (SPEC v1.9.1).
 
   이 파일은 tools/generate_watchface.py가 생성한 결과물이다. 직접 수정하지 말고
-  도구의 레이아웃 상수(SPEC §3 v1.9)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
+  도구의 레이아웃 상수(SPEC §3 v1.9.1)와 매크로(SPEC §5·§7·§8)를 고쳐 다시 생성한다.
 
-  레이어 순서(SPEC §11): 하늘 → 그 밤/구름·별 → 맵 → 체크포인트 깃발 → 도착 깃발·폭죽
-  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → HUD 배지 필
-  → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
-  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 상단 우측 날씨·온도(1안) → 캐릭터 머리 위 알림 말풍선.
+  레이어 순서(SPEC §11, v1.9.1): 하늘 → 그 밤/구름·별 → 맵 → 체크포인트 깃발 → 도착 깃발·폭죽
+  → AOD 점선 길 → 캐릭터(그림자·애니메이션·AOD 실루엣) → 캐릭터 머리 위 알림 말풍선(캐릭터 위 · HUD 아래)
+  → HUD 배지 필 → HUD 외곽선·그림자 텍스트 → 날짜 아래 중앙 심박수 행 → 진행바·진행률 → AOD 텍스트
+  → 상단 <Arc> 배터리 게이지 + % 미니 필 → 상단 우측 날씨·온도(1안).
 -->
 
 <WatchFace width="450" height="450" clipShape="CIRCLE">
@@ -346,6 +346,57 @@
         <Image resource="aod_character" />
       </PartImage>
     </Group>
+    <!-- 16. 캐릭터 머리 위 알림 말풍선 (v1.9.1 확정 3안) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, Group (168, 250, 50×39) + Transform x=FOOT_X-35 / y=FOOT_Y-100 (0.6초 EASE_IN_OUT 15fps), 흰색 타원형 말풍선(1px 도트·AA 0%), 숫자 24px #12161D(>99는 99+ 12px 폴백), AOD 숨김, 캐릭터 위·HUD 아래 레이어 -->
+    <Condition>
+      <Expressions>
+        <Expression name="has_unread_notifications"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 0]]></Expression>
+      </Expressions>
+      <Compare expression="has_unread_notifications">
+        <Group name="notification_bubble" x="168" y="250" width="50" height="39">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="x" value="((clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 10 ? 203 + 1.8 * clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 20 ? 221 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 10) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 30 ? 240 + 1.8 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 20) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 40 ? 258 + 2.1 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 30) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 50 ? 279 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 40) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 60 ? 298 + 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 50) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 70 ? 310 - 1.4 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 60) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 80 ? 296 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 70) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 90 ? 284 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 80) : 303 + 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 90)) - 35)">
+            <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
+          </Transform>
+          <Transform target="y" value="((clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 10 ? 350 - 1.3 * clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 20 ? 337 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 10) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 30 ? 325 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 20) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 40 ? 313 - 0.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 30) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 50 ? 304 - 1.0 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 40) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 60 ? 294 - 1.7 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 50) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 70 ? 277 - 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 60) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 80 ? 262 - 0.7 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 70) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 90 ? 255 - 0.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 80) : 246 - 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 90)) - 100)">
+            <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
+          </Transform>
+          <PartImage x="0" y="0" width="50" height="39" name="bubble_icon">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Image resource="bubble_notification" />
+          </PartImage>
+          <Condition>
+            <Expressions>
+              <Expression name="unread_many"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 99]]></Expression>
+            </Expressions>
+            <Compare expression="unread_many">
+              <PartText x="0" y="2" width="50" height="30" name="notification_count_many">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Text align="CENTER">
+                  <Font family="galmuri_11_bold" size="12" color="#ff12161d">99+</Font>
+                </Text>
+                <ScreenReader stringId="sr_notifications">
+                  <Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
+                </ScreenReader>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartText x="2" y="3" width="48" height="30" name="notification_count">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Text align="CENTER">
+                  <Font family="galmuri_11_bold" size="24" color="#ff12161d">
+                    <Template>%d<Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
+                    </Template>
+                  </Font>
+                </Text>
+                <ScreenReader stringId="sr_notifications">
+                  <Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
+                </ScreenReader>
+              </PartText>
+            </Default>
+          </Condition>
+        </Group>
+      </Compare>
+    </Condition>
     <!-- 11. 하단 배지 필 — 반투명 다크 필(#990F172A) + 옅은 테두리(#66CBD5E1), AOD 숨김 -->
     <PartDraw x="0" y="0" width="450" height="450" name="hud_badge_row">
       <Variant mode="AMBIENT" target="alpha" value="0" />
@@ -370,7 +421,7 @@
         <PartText x="105" y="76" width="240" height="72" name="time_24_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -380,7 +431,7 @@
         <PartText x="109" y="76" width="240" height="72" name="time_24_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -390,7 +441,7 @@
         <PartText x="107" y="74" width="240" height="72" name="time_24_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -400,7 +451,7 @@
         <PartText x="107" y="78" width="240" height="72" name="time_24_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -410,7 +461,7 @@
         <PartText x="107" y="76" width="240" height="72" name="time_24">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#ffffffff">
+            <Font family="galmuri_11_bold" size="48" color="#ffffffff">
               <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -424,7 +475,7 @@
         <PartText x="107" y="76" width="240" height="72" name="time_24_ambient" alpha="0">
           <Variant mode="AMBIENT" target="alpha" value="255" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#ff8a93a6">
+            <Font family="galmuri_11_bold" size="48" color="#ff8a93a6">
               <Template>%s:%s<Parameter expression="[HOUR_0_23_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -436,7 +487,7 @@
         <PartText x="105" y="76" width="240" height="72" name="time_12_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -446,7 +497,7 @@
         <PartText x="109" y="76" width="240" height="72" name="time_12_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -456,7 +507,7 @@
         <PartText x="107" y="74" width="240" height="72" name="time_12_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -466,7 +517,7 @@
         <PartText x="107" y="78" width="240" height="72" name="time_12_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="48" color="#cc0b1020">
               <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -476,7 +527,7 @@
         <PartText x="107" y="76" width="240" height="72" name="time_12">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#ffffffff">
+            <Font family="galmuri_11_bold" size="48" color="#ffffffff">
               <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -490,7 +541,7 @@
         <PartText x="107" y="76" width="240" height="72" name="time_12_ambient" alpha="0">
           <Variant mode="AMBIENT" target="alpha" value="255" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="48" color="#ff8a93a6">
+            <Font family="galmuri_11_bold" size="48" color="#ff8a93a6">
               <Template>%s:%s<Parameter expression="[HOUR_1_12_Z]" />
                 <Parameter expression="[MINUTE_Z]" />
               </Template>
@@ -507,7 +558,7 @@
         <PartText x="310" y="100" width="44" height="24" name="am_pm_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
-            <Font family="pixel_quest" size="12" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
               <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
               </Template>
             </Font>
@@ -516,7 +567,7 @@
         <PartText x="312" y="100" width="44" height="24" name="am_pm_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
-            <Font family="pixel_quest" size="12" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
               <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
               </Template>
             </Font>
@@ -525,7 +576,7 @@
         <PartText x="311" y="99" width="44" height="24" name="am_pm_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
-            <Font family="pixel_quest" size="12" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
               <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
               </Template>
             </Font>
@@ -534,7 +585,7 @@
         <PartText x="311" y="101" width="44" height="24" name="am_pm_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
-            <Font family="pixel_quest" size="12" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
               <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
               </Template>
             </Font>
@@ -543,7 +594,7 @@
         <PartText x="311" y="100" width="44" height="24" name="am_pm">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="START">
-            <Font family="pixel_quest" size="12" color="#ffffffff">
+            <Font family="galmuri_11_bold" size="12" color="#ffffffff">
               <Template>%s<Parameter expression="[AMPM_STRING_SHORT]" />
               </Template>
             </Font>
@@ -560,7 +611,7 @@
         <PartText x="104" y="133" width="240" height="34" name="date_sh_w">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="24" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
               <Template>date_format<Parameter expression="[MONTH_S]" />
                 <Parameter expression="[DAY]" />
                 <Parameter expression="[DAY_OF_WEEK_S]" />
@@ -571,7 +622,7 @@
         <PartText x="108" y="133" width="240" height="34" name="date_sh_e">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="24" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
               <Template>date_format<Parameter expression="[MONTH_S]" />
                 <Parameter expression="[DAY]" />
                 <Parameter expression="[DAY_OF_WEEK_S]" />
@@ -582,7 +633,7 @@
         <PartText x="106" y="131" width="240" height="34" name="date_sh_n">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="24" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
               <Template>date_format<Parameter expression="[MONTH_S]" />
                 <Parameter expression="[DAY]" />
                 <Parameter expression="[DAY_OF_WEEK_S]" />
@@ -593,7 +644,7 @@
         <PartText x="106" y="135" width="240" height="34" name="date_sh_s">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="24" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
               <Template>date_format<Parameter expression="[MONTH_S]" />
                 <Parameter expression="[DAY]" />
                 <Parameter expression="[DAY_OF_WEEK_S]" />
@@ -604,7 +655,7 @@
         <PartText x="106" y="133" width="240" height="34" name="date">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="24" color="#ffffffff">
+            <Font family="galmuri_11_bold" size="24" color="#ffffffff">
               <Template>date_format<Parameter expression="[MONTH_S]" />
                 <Parameter expression="[DAY]" />
                 <Parameter expression="[DAY_OF_WEEK_S]" />
@@ -618,7 +669,7 @@
     <PartText x="88" y="335" width="280" height="40" name="steps_sh_se">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Text align="CENTER">
-        <Font family="pixel_quest" size="24" color="#cc0b1020">
+        <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
           <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
             <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
           </Template>
@@ -628,7 +679,7 @@
     <PartText x="86" y="333" width="280" height="40" name="steps">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <Text align="CENTER">
-        <Font family="pixel_quest" size="24" color="#ffffffff">
+        <Font family="galmuri_11_bold" size="24" color="#ffffffff">
           <Template>%s / %s<Parameter expression="numberFormat(&quot;#,###&quot;, [STEP_COUNT])" />
             <Parameter expression="numberFormat(&quot;#,###&quot;, ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000))" />
           </Template>
@@ -669,31 +720,31 @@
               <PartText x="219" y="171" width="44" height="30" name="heart_rate_gray_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
               <PartText x="223" y="171" width="44" height="30" name="heart_rate_gray_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
               <PartText x="221" y="169" width="44" height="30" name="heart_rate_gray_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
               <PartText x="221" y="173" width="44" height="30" name="heart_rate_gray_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">--</Font>
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">--</Font>
                 </Text>
               </PartText>
               <PartText x="221" y="171" width="44" height="30" name="heart_rate_gray">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#ffc7ced8">--</Font>
+                  <Font family="galmuri_11_bold" size="24" color="#ffc7ced8">--</Font>
                 </Text>
                 <ScreenReader stringId="sr_heart_rate_none" />
               </PartText>
@@ -706,7 +757,7 @@
               <PartText x="219" y="171" width="44" height="30" name="heart_rate_blue_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -715,7 +766,7 @@
               <PartText x="223" y="171" width="44" height="30" name="heart_rate_blue_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -724,7 +775,7 @@
               <PartText x="221" y="169" width="44" height="30" name="heart_rate_blue_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -733,7 +784,7 @@
               <PartText x="221" y="173" width="44" height="30" name="heart_rate_blue_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -742,7 +793,7 @@
               <PartText x="221" y="171" width="44" height="30" name="heart_rate_blue">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#ffffffff">
+                  <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -760,7 +811,7 @@
               <PartText x="219" y="171" width="44" height="30" name="heart_rate_green_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -769,7 +820,7 @@
               <PartText x="223" y="171" width="44" height="30" name="heart_rate_green_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -778,7 +829,7 @@
               <PartText x="221" y="169" width="44" height="30" name="heart_rate_green_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -787,7 +838,7 @@
               <PartText x="221" y="173" width="44" height="30" name="heart_rate_green_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -796,7 +847,7 @@
               <PartText x="221" y="171" width="44" height="30" name="heart_rate_green">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#ffffffff">
+                  <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -814,7 +865,7 @@
               <PartText x="219" y="171" width="44" height="30" name="heart_rate_yellow_sh_w">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -823,7 +874,7 @@
               <PartText x="223" y="171" width="44" height="30" name="heart_rate_yellow_sh_e">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -832,7 +883,7 @@
               <PartText x="221" y="169" width="44" height="30" name="heart_rate_yellow_sh_n">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -841,7 +892,7 @@
               <PartText x="221" y="173" width="44" height="30" name="heart_rate_yellow_sh_s">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#cc0b1020">
+                  <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -850,7 +901,7 @@
               <PartText x="221" y="171" width="44" height="30" name="heart_rate_yellow">
                 <Variant mode="AMBIENT" target="alpha" value="0" />
                 <Text align="CENTER">
-                  <Font family="pixel_quest" size="24" color="#ffffffff">
+                  <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                     <Template>%d<Parameter expression="round([HEART_RATE])" />
                     </Template>
                   </Font>
@@ -873,7 +924,7 @@
                   <PartText x="219" y="171" width="44" height="30" name="heart_rate_red_long_sh_w">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="12" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -882,7 +933,7 @@
                   <PartText x="223" y="171" width="44" height="30" name="heart_rate_red_long_sh_e">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="12" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -891,7 +942,7 @@
                   <PartText x="221" y="169" width="44" height="30" name="heart_rate_red_long_sh_n">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="12" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -900,7 +951,7 @@
                   <PartText x="221" y="173" width="44" height="30" name="heart_rate_red_long_sh_s">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="12" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -909,7 +960,7 @@
                   <PartText x="221" y="171" width="44" height="30" name="heart_rate_red_long">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="12" color="#ffffffff">
+                      <Font family="galmuri_11_bold" size="12" color="#ffffffff">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -923,7 +974,7 @@
                   <PartText x="219" y="171" width="44" height="30" name="heart_rate_red_sh_w">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -932,7 +983,7 @@
                   <PartText x="223" y="171" width="44" height="30" name="heart_rate_red_sh_e">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -941,7 +992,7 @@
                   <PartText x="221" y="169" width="44" height="30" name="heart_rate_red_sh_n">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -950,7 +1001,7 @@
                   <PartText x="221" y="173" width="44" height="30" name="heart_rate_red_sh_s">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="24" color="#cc0b1020">
+                      <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -959,7 +1010,7 @@
                   <PartText x="221" y="171" width="44" height="30" name="heart_rate_red">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
                     <Text align="CENTER">
-                      <Font family="pixel_quest" size="24" color="#ffffffff">
+                      <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                         <Template>%d<Parameter expression="round([HEART_RATE])" />
                         </Template>
                       </Font>
@@ -1008,7 +1059,7 @@
         <PartText x="192" y="411" width="70" height="24" name="progress_text_full_sh_se">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="12" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
               <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
               </Template>
             </Font>
@@ -1017,7 +1068,7 @@
         <PartText x="191" y="410" width="70" height="24" name="progress_text_full">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="12" color="#ffffffff">
+            <Font family="galmuri_11_bold" size="12" color="#ffffffff">
               <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
               </Template>
             </Font>
@@ -1031,7 +1082,7 @@
         <PartText x="192" y="411" width="70" height="24" name="progress_text_sh_se">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="24" color="#cc0b1020">
+            <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
               <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
               </Template>
             </Font>
@@ -1040,7 +1091,7 @@
         <PartText x="191" y="410" width="70" height="24" name="progress_text">
           <Variant mode="AMBIENT" target="alpha" value="0" />
           <Text align="CENTER">
-            <Font family="pixel_quest" size="24" color="#ffffffff">
+            <Font family="galmuri_11_bold" size="24" color="#ffffffff">
               <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
               </Template>
             </Font>
@@ -1054,7 +1105,7 @@
     <PartText x="191" y="410" width="70" height="24" name="progress_text_ambient" alpha="0">
       <Variant mode="AMBIENT" target="alpha" value="255" />
       <Text align="CENTER">
-        <Font family="pixel_quest" size="24" color="#ff8a93a6">
+        <Font family="galmuri_11_bold" size="24" color="#ff8a93a6">
           <Template>%d%%<Parameter expression="round(clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100))" />
           </Template>
         </Font>
@@ -1100,7 +1151,7 @@
             <PartText x="80" y="70" width="62" height="32" name="battery_pct_low_full_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1109,7 +1160,7 @@
             <PartText x="82" y="70" width="62" height="32" name="battery_pct_low_full_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1118,7 +1169,7 @@
             <PartText x="81" y="69" width="62" height="32" name="battery_pct_low_full_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1127,7 +1178,7 @@
             <PartText x="81" y="71" width="62" height="32" name="battery_pct_low_full_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1136,7 +1187,7 @@
             <PartText x="81" y="70" width="62" height="32" name="battery_pct_low_full">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#ffff9e9e">
+                <Font family="galmuri_11_bold" size="12" color="#ffff9e9e">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1150,7 +1201,7 @@
             <PartText x="80" y="70" width="62" height="32" name="battery_pct_low_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1159,7 +1210,7 @@
             <PartText x="82" y="70" width="62" height="32" name="battery_pct_low_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1168,7 +1219,7 @@
             <PartText x="81" y="69" width="62" height="32" name="battery_pct_low_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1177,7 +1228,7 @@
             <PartText x="81" y="71" width="62" height="32" name="battery_pct_low_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1186,7 +1237,7 @@
             <PartText x="81" y="70" width="62" height="32" name="battery_pct_low">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#ffff9e9e">
+                <Font family="galmuri_11_bold" size="24" color="#ffff9e9e">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1216,7 +1267,7 @@
             <PartText x="80" y="70" width="62" height="32" name="battery_pct_mid_full_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1225,7 +1276,7 @@
             <PartText x="82" y="70" width="62" height="32" name="battery_pct_mid_full_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1234,7 +1285,7 @@
             <PartText x="81" y="69" width="62" height="32" name="battery_pct_mid_full_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1243,7 +1294,7 @@
             <PartText x="81" y="71" width="62" height="32" name="battery_pct_mid_full_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1252,7 +1303,7 @@
             <PartText x="81" y="70" width="62" height="32" name="battery_pct_mid_full">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#ffffffff">
+                <Font family="galmuri_11_bold" size="12" color="#ffffffff">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1266,7 +1317,7 @@
             <PartText x="80" y="70" width="62" height="32" name="battery_pct_mid_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1275,7 +1326,7 @@
             <PartText x="82" y="70" width="62" height="32" name="battery_pct_mid_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1284,7 +1335,7 @@
             <PartText x="81" y="69" width="62" height="32" name="battery_pct_mid_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1293,7 +1344,7 @@
             <PartText x="81" y="71" width="62" height="32" name="battery_pct_mid_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1302,7 +1353,7 @@
             <PartText x="81" y="70" width="62" height="32" name="battery_pct_mid">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#ffffffff">
+                <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1332,7 +1383,7 @@
             <PartText x="80" y="70" width="62" height="32" name="battery_pct_high_full_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1341,7 +1392,7 @@
             <PartText x="82" y="70" width="62" height="32" name="battery_pct_high_full_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1350,7 +1401,7 @@
             <PartText x="81" y="69" width="62" height="32" name="battery_pct_high_full_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1359,7 +1410,7 @@
             <PartText x="81" y="71" width="62" height="32" name="battery_pct_high_full_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1368,7 +1419,7 @@
             <PartText x="81" y="70" width="62" height="32" name="battery_pct_high_full">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#ffffffff">
+                <Font family="galmuri_11_bold" size="12" color="#ffffffff">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1382,7 +1433,7 @@
             <PartText x="80" y="70" width="62" height="32" name="battery_pct_high_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1391,7 +1442,7 @@
             <PartText x="82" y="70" width="62" height="32" name="battery_pct_high_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1400,7 +1451,7 @@
             <PartText x="81" y="69" width="62" height="32" name="battery_pct_high_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1409,7 +1460,7 @@
             <PartText x="81" y="71" width="62" height="32" name="battery_pct_high_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1418,7 +1469,7 @@
             <PartText x="81" y="70" width="62" height="32" name="battery_pct_high">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#ffffffff">
+                <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                   <Template>%d%%<Parameter expression="[BATTERY_PERCENT]" />
                   </Template>
                 </Font>
@@ -1544,7 +1595,7 @@
             <PartText x="327" y="72" width="46" height="28" name="weather_temp_long_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1553,7 +1604,7 @@
             <PartText x="329" y="72" width="46" height="28" name="weather_temp_long_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1562,7 +1613,7 @@
             <PartText x="328" y="71" width="46" height="28" name="weather_temp_long_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1571,7 +1622,7 @@
             <PartText x="328" y="73" width="46" height="28" name="weather_temp_long_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="12" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1580,7 +1631,7 @@
             <PartText x="328" y="72" width="46" height="28" name="weather_temp_long">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="12" color="#ffffffff">
+                <Font family="galmuri_11_bold" size="12" color="#ffffffff">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1595,7 +1646,7 @@
             <PartText x="327" y="72" width="46" height="28" name="weather_temp_sh_w">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1604,7 +1655,7 @@
             <PartText x="329" y="72" width="46" height="28" name="weather_temp_sh_e">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1613,7 +1664,7 @@
             <PartText x="328" y="71" width="46" height="28" name="weather_temp_sh_n">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1622,7 +1673,7 @@
             <PartText x="328" y="73" width="46" height="28" name="weather_temp_sh_s">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#cc0b1020">
+                <Font family="galmuri_11_bold" size="24" color="#cc0b1020">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1631,7 +1682,7 @@
             <PartText x="328" y="72" width="46" height="28" name="weather_temp">
               <Variant mode="AMBIENT" target="alpha" value="0" />
               <Text align="CENTER">
-                <Font family="pixel_quest" size="24" color="#ffffffff">
+                <Font family="galmuri_11_bold" size="24" color="#ffffffff">
                   <Template>%d°<Parameter expression="round([WEATHER.TEMPERATURE])" />
                   </Template>
                 </Font>
@@ -1643,39 +1694,6 @@
             </PartText>
           </Default>
         </Condition>
-      </Compare>
-    </Condition>
-    <!-- 14. 캐릭터 머리 위 알림 말풍선 (v1.6) — Condition [UNREAD_NOTIFICATION_COUNT] > 0, Group (189, 264, 28×22) + Transform x=FOOT_X-14 / y=FOOT_Y-86 (0.6초 EASE_IN_OUT 15fps), 숫자 12px #12161D, AOD 숨김, 최상단 레이어 -->
-    <Condition>
-      <Expressions>
-        <Expression name="has_unread_notifications"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 0]]></Expression>
-      </Expressions>
-      <Compare expression="has_unread_notifications">
-        <Group name="notification_bubble" x="189" y="264" width="28" height="22">
-          <Variant mode="AMBIENT" target="alpha" value="0" />
-          <Transform target="x" value="((clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 10 ? 203 + 1.8 * clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 20 ? 221 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 10) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 30 ? 240 + 1.8 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 20) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 40 ? 258 + 2.1 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 30) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 50 ? 279 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 40) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 60 ? 298 + 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 50) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 70 ? 310 - 1.4 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 60) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 80 ? 296 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 70) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 90 ? 284 + 1.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 80) : 303 + 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 90)) - 14)">
-            <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
-          </Transform>
-          <Transform target="y" value="((clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 10 ? 350 - 1.3 * clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 20 ? 337 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 10) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 30 ? 325 - 1.2 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 20) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 40 ? 313 - 0.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 30) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 50 ? 304 - 1.0 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 40) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 60 ? 294 - 1.7 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 50) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 70 ? 277 - 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 60) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 80 ? 262 - 0.7 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 70) : clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) &lt; 90 ? 255 - 0.9 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 80) : 246 - 1.5 * (clamp([STEP_COUNT] * 100.0 / ([CONFIGURATION.step_goal] == &quot;0&quot; ? [STEP_GOAL] : [CONFIGURATION.step_goal] == &quot;1&quot; ? 3000 : [CONFIGURATION.step_goal] == &quot;2&quot; ? 4000 : [CONFIGURATION.step_goal] == &quot;3&quot; ? 5000 : [CONFIGURATION.step_goal] == &quot;4&quot; ? 6000 : [CONFIGURATION.step_goal] == &quot;5&quot; ? 7000 : [CONFIGURATION.step_goal] == &quot;6&quot; ? 8000 : [CONFIGURATION.step_goal] == &quot;7&quot; ? 9000 : [CONFIGURATION.step_goal] == &quot;8&quot; ? 10000 : [CONFIGURATION.step_goal] == &quot;9&quot; ? 12000 : [CONFIGURATION.step_goal] == &quot;10&quot; ? 15000 : 20000), 0, 100) - 90)) - 86)">
-            <Animation duration="0.6" interpolation="EASE_IN_OUT" fps="15" />
-          </Transform>
-          <PartImage x="0" y="0" width="28" height="22" name="bubble_icon">
-            <Variant mode="AMBIENT" target="alpha" value="0" />
-            <Image resource="bubble_notification" />
-          </PartImage>
-          <PartText x="0" y="1" width="28" height="18" name="notification_count">
-            <Variant mode="AMBIENT" target="alpha" value="0" />
-            <Text align="CENTER">
-              <Font family="pixel_quest" size="12" color="#ff12161d">
-                <Template>%d<Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
-                </Template>
-              </Font>
-            </Text>
-            <ScreenReader stringId="sr_notifications">
-              <Parameter expression="[UNREAD_NOTIFICATION_COUNT]" />
-            </ScreenReader>
-          </PartText>
-        </Group>
       </Compare>
     </Condition>
   </Scene>
