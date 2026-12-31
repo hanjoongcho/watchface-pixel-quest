@@ -8,7 +8,7 @@
 
 A retro pixel RPG watch face for the **Galaxy Watch 7** in one APK across **six map skins** — **Forest Village**, **Beach Lighthouse**, **Snowy Cabin**, **Desert Oasis**, **Space Base** and **Blossom Village** — picked on the watch in **Customize (꾸미기)**. Built with the **Watch Face Format (WFF) v2** for **Wear OS 5+** — the watch draws it itself from XML, six pixel-art maps, character frames, icons and one font, with no executable code. Your step goal becomes a walk along the same road on every map, and the sky changes through four stages while the map stays put. The six maps are drawn on a true **3 px dot grid** in 28 colours, the character frames, map icons and weather icons on a **2 px dot grid**, the slim thermometers on a **1 px dot grid**, and all text uses **Galmuri11-Bold** in whole multiples of its 12 px cell — 48 px / 24 px, with a 12 px fallback for the rare long value — so the glyph edges have zero anti-aliasing.
 
-Current version: **0.1.7** (`versionCode 8`).
+Current version: **0.1.8** (`versionCode 9`).
 
 ## The six maps
 
@@ -91,7 +91,7 @@ Picked on the watch in **Customize (꾸미기)**, in this order:
 
 [![Download APK](https://img.shields.io/badge/Download-APK-FF6B35)](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)
 
-- The latest APK is [`watchface-pixel-quest-0.1.7.apk`](https://github.com/hanjoongcho/watchface-pixel-quest/releases/download/v0.1.7/watchface-pixel-quest-0.1.7.apk) on [GitHub Releases](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest). The latest release is [v0.1.7](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.7); the first official signed release is [v0.1.1](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.1).
+- The latest APK is [`watchface-pixel-quest-0.1.8.apk`](https://github.com/hanjoongcho/watchface-pixel-quest/releases/download/v0.1.8/watchface-pixel-quest-0.1.8.apk) on [GitHub Releases](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest). The latest release is [v0.1.8](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.8); the first official signed release is [v0.1.1](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.1).
 - Releases ship as SemVer `v*` tags; pushing a tag makes GitHub Actions build a signed release APK and attach it to the GitHub Release. A release can also be run by hand from **Actions → Release APK → Run workflow**.
 - Requirements: a Galaxy Watch 7, or any watch on **Wear OS 5+** (WFF version 2, `minSdk 34`).
 
@@ -103,7 +103,7 @@ Picked on the watch in **Customize (꾸미기)**, in this order:
    ```bash
    adb pair 192.168.0.42:37251      # pairing IP:port, then the 6-digit code
    adb connect 192.168.0.42:40001   # the IP:port on the wireless debugging screen
-   adb install -r watchface-pixel-quest-0.1.7.apk
+   adb install -r watchface-pixel-quest-0.1.8.apk
    ```
 
 3. **On the watch**: long-press the current watch face → swipe to the end → **Add watch face** → **Pixel Quest**, then **Customize** to choose the map, step goal, heart rate and date.
@@ -135,6 +135,6 @@ Gradle needs JDK 17 and Android SDK `platforms;android-35`.
 ## Credits
 
 - **Font:** Galmuri11-Bold v2.40.4 (© 2019–2025 Lee Minseo, [quiple/galmuri](https://github.com/quiple/galmuri)), SIL Open Font License 1.1 — see [`LICENSES/OFL-1.1-Galmuri.txt`](LICENSES/OFL-1.1-Galmuri.txt). The copy in the APK is subsetted to the 107 code points the face uses (ASCII, `°`, `월화수목금토일`, `오전`, `오후`).
-- **Pixel art:** all maps, character frames, HUD icons, weather icons, thermometers, flags, confetti and AOD silhouettes are original artwork drawn for this repository — no third-party assets. `tools/pixelate_assets.py` converts the maps to the 3 px dot grid (28 colours) and the characters and map icons to the 2 px dot grid, and builds the notification envelope, progress-bar icon and slim thermometer sprites.
+- **Pixel art:** all maps, character frames, HUD icons, weather icons, thermometers, flags, confetti and AOD silhouettes are original artwork drawn for this repository — no third-party assets. `tools/pixelate_assets.py` converts the maps to the 3 px dot grid (28 colours) and the characters and map icons to the 2 px dot grid, and builds the notification envelope, progress-bar icon, slim thermometer and fog weather icon sprites.
 - **Privacy:** collects no personal data. Steps and heart rate stay on the device and are used only for the display.
 - **Code and XML:** GPL-3.0, like the rest of this repository.

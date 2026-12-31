@@ -8,7 +8,7 @@
 
 **갤럭시 워치 7**을 위한 레트로 픽셀 RPG 워치페이스입니다. **맵 스킨 여섯 가지** — **숲 마을**, **해변 등대**, **설산 오두막**, **사막 오아시스**, **우주 기지**, **벚꽃 마을** — 를 워치의 **꾸미기(Customize)** 에서 고릅니다. **Wear OS 5 이상**을 위한 **Watch Face Format(WFF) v2**로 만들었고, 그림은 워치가 직접 그립니다 — APK 안에는 XML, 픽셀 아트 맵 여섯 장, 캐릭터 프레임, 아이콘, 폰트 하나가 전부이고 실행 코드는 없습니다. 오늘의 걸음 목표가 어느 맵에서든 같은 길을 걷는 여정이 되고, 하늘은 새벽·낮·노을·밤 네 단계로 바뀌며 맵은 그대로 남습니다. 맵 여섯 장은 **3px 도트 28색**, 캐릭터 13프레임과 맵 아이콘·날씨 아이콘은 **2px 도트**, 슬림 온도계는 **1px 도트** 격자로 그리고, 글자는 **Galmuri11-Bold** 12px 격자의 정수배 — 48px / 24px, 드문 긴 값만 12px 폴백 — 만 써서 글자 가장자리에도 안티앨리어싱이 없습니다.
 
-현재 버전은 **0.1.7** (`versionCode 8`)입니다.
+현재 버전은 **0.1.8** (`versionCode 9`)입니다.
 
 ## 여섯 개의 맵
 
@@ -91,7 +91,7 @@ AOD(앰비언트 모드)에서는 검은 바탕에 점선 길, 정지 실루엣,
 
 [![Download APK](https://img.shields.io/badge/Download-APK-FF6B35)](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)
 
-- 최신 APK는 [GitHub Releases](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)의 [`watchface-pixel-quest-0.1.7.apk`](https://github.com/hanjoongcho/watchface-pixel-quest/releases/download/v0.1.7/watchface-pixel-quest-0.1.7.apk)입니다. 최신 릴리스는 [v0.1.7](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.7)이고, 첫 정식 서명 릴리스는 [v0.1.1](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.1)입니다.
+- 최신 APK는 [GitHub Releases](https://github.com/hanjoongcho/watchface-pixel-quest/releases/latest)의 [`watchface-pixel-quest-0.1.8.apk`](https://github.com/hanjoongcho/watchface-pixel-quest/releases/download/v0.1.8/watchface-pixel-quest-0.1.8.apk)입니다. 최신 릴리스는 [v0.1.8](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.8)이고, 첫 정식 서명 릴리스는 [v0.1.1](https://github.com/hanjoongcho/watchface-pixel-quest/releases/tag/v0.1.1)입니다.
 - 릴리스는 SemVer `v*` 태그로 배포합니다. 태그를 푸시하면 GitHub Actions가 서명된 릴리스 APK를 빌드해 GitHub Release에 첨부하고, **Actions → Release APK → Run workflow**로 직접 실행할 수도 있습니다.
 - 필요한 것: 갤럭시 워치 7, 또는 **Wear OS 5 이상** 아무 워치 (WFF 버전 2, `minSdk 34`).
 
@@ -103,7 +103,7 @@ AOD(앰비언트 모드)에서는 검은 바탕에 점선 길, 정지 실루엣,
    ```bash
    adb pair 192.168.0.42:37251      # 페어링 IP:포트, 이어서 6자리 코드 입력
    adb connect 192.168.0.42:40001   # 무선 디버깅 화면의 IP:포트
-   adb install -r watchface-pixel-quest-0.1.7.apk
+   adb install -r watchface-pixel-quest-0.1.8.apk
    ```
 
 3. **워치에서**: 현재 워치페이스를 길게 누르고 끝까지 스와이프 → **워치페이스 추가** → **Pixel Quest**를 고른 뒤, **꾸미기**에서 맵·목표 걸음수·심박수·날짜를 정합니다.
@@ -135,6 +135,6 @@ Gradle 빌드에는 JDK 17과 Android SDK `platforms;android-35`가 필요합니
 ## 크레딧
 
 - **폰트:** Galmuri11-Bold v2.40.4 (© 2019–2025 Lee Minseo, [quiple/galmuri](https://github.com/quiple/galmuri)), SIL Open Font License 1.1 — [`LICENSES/OFL-1.1-Galmuri.txt`](LICENSES/OFL-1.1-Galmuri.txt). APK의 사본은 워치페이스가 쓰는 107개 코드포인트(ASCII, `°`, `월화수목금토일`, `오전`, `오후`)만 남겨 서브셋했습니다.
-- **픽셀 아트:** 맵, 캐릭터 프레임, HUD 아이콘, 날씨 아이콘, 온도계, 깃발, 폭죽, AOD 실루엣은 모두 이 저장소를 위해 새로 그린 오리지널 아트입니다 — 제3자 에셋 없음. 맵은 3px 도트 28색, 캐릭터·맵 아이콘은 2px 도트로 `tools/pixelate_assets.py`가 변환하고 알림 편지봉투·진행바 아이콘·슬림 온도계 스프라이트도 이 도구가 생성합니다.
+- **픽셀 아트:** 맵, 캐릭터 프레임, HUD 아이콘, 날씨 아이콘, 온도계, 깃발, 폭죽, AOD 실루엣은 모두 이 저장소를 위해 새로 그린 오리지널 아트입니다 — 제3자 에셋 없음. 맵은 3px 도트 28색, 캐릭터·맵 아이콘은 2px 도트로 `tools/pixelate_assets.py`가 변환하고 알림 편지봉투·진행바 아이콘·슬림 온도계·안개 날씨 아이콘 스프라이트도 이 도구가 생성합니다.
 - **개인정보:** 개인정보를 수집하지 않습니다. 걸음수와 심박수는 기기 안에서 표시 목적으로만 사용합니다.
 - **코드와 XML:** 이 저장소와 같은 GPL-3.0.

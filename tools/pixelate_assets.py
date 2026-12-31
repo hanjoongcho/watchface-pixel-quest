@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Pixel Quest 도트 에셋 변환기 (SPEC v1.11 §12)
+"""Pixel Quest 도트 에셋 변환기 (SPEC v1.12 §12)
 
-    python3 tools/pixelate_assets.py              # 도트화 + 편지봉투·온도계 생성 + 보고서
+    python3 tools/pixelate_assets.py              # 도트화 + 편지봉투·온도계·안개 생성 + 보고서
     python3 tools/pixelate_assets.py --check      # 파일을 쓰지 않고 현재 상태만 검사
 
 v0.1.5(v1.9)에서 캐릭터·맵 아이콘을 2px 도트로, v1.9.1(v0.1.5 v2)에서 맵 6종을 **3px 도트(28색)** 로,
 v1.10(v0.1.6)에서 알림 편지봉투 44×30(2px 도트 22×15)과 하단 진행바 좌우 아이콘 32×32(등산화·체커 깃발)를,
 v1.11(v0.1.7)에서 슬림 도트 온도계 4종을 16×24 (1px 도트)로 바꿨다.
+v1.12(v0.1.8)에서 weather_fog.png 36×36(18×18 논리 × 2px 도트)을 구름 + 어긋난 안개선 3줄로 다시 그렸다.
   1. 맵 6종  map_*.png       450×450 → 150×150 평균 다운샘플 → Median-Cut 28색 → ×3 NEAREST 450×450
      (v1.9.1 3px 재생성은 2px(v1.9) 맵에 다시 돌린 것이 아니라, v0.1.4 원본 450×450에서 한 번에 변환한 것이다 —
       이중 열화 금지. 이미 3px·≤28색이면 SKIP하므로 두 번 실행해도 결과가 같다.)
@@ -22,6 +23,9 @@ v1.11(v0.1.7)에서 슬림 도트 온도계 4종을 16×24 (1px 도트)로 바�
      슬림 유리관 8px + 둥근 구부 14px + 얇은 중앙 수은 기둥 2px + 우측 유리 안 눈금 + 왼쪽 하이라이트/오른쪽 연회색 음영.
      수은주 색 4구간(≤0 #38BDF8 · 1–19 #4ADE80 · 20–29 #FACC15 · ≥30 #F87171)과 기둥 높이가 구간별로 다르다
      (cold 낮게 → hot 높게).
+  8. 안개 아이콘 weather_fog.png 36×36 — 18×18 논리 × 2px 도트 직접 작성 스프라이트(α 0/255, AA 0%, 5색):
+     v0.1.7의 밥그릇/접시 모양 안개 덩어리를 확정 A안(구름 #12161D 외곽선 + #FFFFFF/#DCEBFA 음영 +
+     아래 어긋난 회색 안개선 3줄 #CBD5E1·#94A3B8, 2px 두께)으로 바꾼다.
 
 이미 목표 도트이고 색 수가 목표 이하인 파일은 그대로 둔다(두 번 실행해도 같은 결과 — 멱등).
 픽셀 아트의 길·깃발·다리·집 좌표는 다운샘플이 블록 경계에서만 이뤄지므로 그대로 유지된다.
@@ -378,6 +382,57 @@ def build_thermometer(name: str):
     return img
 
 
+# v1.12(v0.1.8) weather_fog.png 36×36 — 18×18 논리 × 2px 도트 (α 0/255 · AA 0px)
+#   확정 A안: 12시 구름 + 아래 어긋난 얇은 안개선 3줄(2px), 밥그릇/접시 제거.
+#   팔레트는 v1.10 날씨 팔레트뿐 — #12161D 외곽선 · #FFFFFF 구름 · #DCEBFA 아래 음영 · #CBD5E1/#94A3B8 안개선.
+WEATHER_FOG_CELL = 2
+WEATHER_FOG_GRID = [
+    "..................",
+    "......KKKKKKKK....",
+    "....KKKWWWWWWKKK..",
+    "..KKKWWWWWWWWWWKK.",
+    ".KKWWWWWWWWWWWWWKK",
+    "KKWWWWWWWWWWWWWWWK",
+    "KWWWWWWWWWWWWWWWWK",
+    "KWWWWWWWWWWWWWWSSK",
+    "KKSSSSSSSSSSSSSSKK",
+    ".KKKKKKKKKKKKKKKK.",
+    "..................",
+    "..LLLLLLLLLLLL....",
+    "..................",
+    ".....DDDDDDDDDDDD.",
+    "..................",
+    ".LLLLLLLLL........",
+    "..................",
+    "..................",
+]
+WEATHER_FOG_PALETTE = {
+    "K": (18, 22, 29, 255),      # #12161D 외곽선
+    "W": (255, 255, 255, 255),   # #FFFFFF 구름
+    "S": (220, 235, 250, 255),   # #DCEBFA 구름 아래 음영
+    "L": (203, 213, 225, 255),   # #CBD5E1 안개선
+    "D": (148, 163, 184, 255),   # #94A3B8 안개선(가운데, 살짝 어둡게)
+}
+
+
+def build_weather_fog():
+    """36×36 weather_fog — 18×18 논리 × 2px 도트 · 5색 · α 0/255 · AA 0px."""
+    from PIL import Image
+
+    assert len(WEATHER_FOG_GRID) == 18 and all(len(row) == 18 for row in WEATHER_FOG_GRID)
+    img = Image.new("RGBA", (18 * WEATHER_FOG_CELL, 18 * WEATHER_FOG_CELL), (0, 0, 0, 0))
+    px = img.load()
+    for cy, row in enumerate(WEATHER_FOG_GRID):
+        for cx, ch in enumerate(row):
+            color = WEATHER_FOG_PALETTE.get(ch)
+            if color is None:
+                continue
+            for dy in range(WEATHER_FOG_CELL):
+                for dx in range(WEATHER_FOG_CELL):
+                    px[cx * WEATHER_FOG_CELL + dx, cy * WEATHER_FOG_CELL + dy] = color
+    return img
+
+
 def process(directory: Path, *, check: bool) -> list[str]:
     from PIL import Image
 
@@ -479,6 +534,22 @@ def process(directory: Path, *, check: bool) -> list[str]:
             if not check:
                 expected_thermo.save(thermo_path)
             rows.append(f"  DOT   {name}.png — v1.11 슬림 온도계 16×24 새로 생성")
+    # v1.12 안개 아이콘 36×36 (18×18 논리 × 2px 도트 · 5색 · AA 0) — 멱등
+    fog_path = directory / "weather_fog.png"
+    expected_fog = build_weather_fog()
+    if fog_path.exists():
+        current_fog = Image.open(fog_path).convert("RGBA")
+        if current_fog.size == expected_fog.size and \
+                np.array_equal(np.array(current_fog), np.array(expected_fog)):
+            rows.append("  SKIP  weather_fog.png — 이미 v1.12 안개 36×36 (18×18 논리 × 2px, 5색, AA 0)")
+        else:
+            if not check:
+                expected_fog.save(fog_path)
+            rows.append("  DOT   weather_fog.png — v1.12 구름 + 안개선 3줄 36×36로 재생성")
+    else:
+        if not check:
+            expected_fog.save(fog_path)
+        rows.append("  DOT   weather_fog.png — v1.12 구름 + 안개선 3줄 36×36 새로 생성")
     print("\n".join(rows))
     return problems
 
